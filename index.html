@@ -592,12 +592,12 @@ const SCENES = {
     place:"Ogallala, Nebraska", lat:41.16, lon:-101.72, km:26,
     after:{item:"S2B_MSIL2A_20260703T172859_R055_T14TKL_20260703T211158", date:"2026-07-03"},
     thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
-    look:"Farmland around Ogallala, Nebraska, in early July. The water near the top is Lake McConaughy, a reservoir on the North Platte River. Each circle is one field, watered by a long sprinkler arm that sweeps around its center. Rain alone is not enough for corn here, so most of these fields pump from the Ogallala aquifer, a huge underground store of water that is named after this town and refills very slowly.",
-    ask:"Which circles are being watered right now? How sure are you?",
-    lens:"cir", lensHint:"Try Color infrared. Healthy leaves bounce back near infrared light, so a watered crop glows red while ripe wheat and dry grass stay dull. The lake goes almost black.",
+    look:"Farmland around Ogallala, Nebraska, in early July. The water near the top is Lake McConaughy, a reservoir on the North Platte River. The town of Ogallala sits below it, on the South Platte River, and the pale land north of the lake is the grass-covered dunes of the Sandhills. Each circle is one field, watered by a long sprinkler arm that sweeps around its center. Rain alone is not enough for corn here, so most of these fields pump from the Ogallala aquifer, which is named after this town and refills very slowly.",
+    ask:"Find the lake, the town, the grassland and the watered fields. Which circles are being watered right now? How sure are you?",
+    lens:"cir", lensHint:"Try Color infrared. Healthy leaves bounce back near infrared light, so a watered crop glows red while ripe wheat and dry grass stay dull. The lake goes almost black and the town turns blue-gray.",
     index:"ndvi", thr:0.6, measure:"Leaves soak up red light and bounce back near infrared. Compare the two and every pixel gets a greenness score between -1 and 1. Out here in July, very green usually means watered. Water scores below zero.",
-    classes:["Irrigated crops","Not irrigated land","Water"],
-    teachHint:"Look for a field it got wrong, paint the right answer there, and watch the whole map update.",
+    classes:["Irrigated crops","Water","Town and roads","Grass and dry fields"],
+    teachHint:"The town is the hard one: roofs, roads and bare soil reflect light alike. Paint a few blocks of Ogallala, see what the computer confuses with it, and correct it.",
     each:{km2:0.5, name:"sprinkler circles"},
     heat:"The lake is the coolest thing here, and watered fields run cooler than dry ones, because evaporating water carries heat away. Scientists turn that cooling into an estimate of how much water each field is using.",
     radarSay:"Radar echoes change with how rough and how wet the surface is, so tall wet crops and bare soil look different, day or night. The calm lake bounces the pulse away and looks black.",
@@ -689,7 +689,7 @@ const RAMPS = {
   heat: ["#0B0724","#4B0C6B","#A52C60","#ED6925","#F7D13D","#FCFFA4"],
   soil: ["#7A4A1E","#C9A25A","#EAE3A6","#7CC6A0","#2C7FB8","#143C8C"]
 };
-const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F"];
+const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F","#A8F04A","#FF8A1F"];
 const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
 const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: your turn"];
 

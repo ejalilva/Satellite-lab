@@ -78,18 +78,29 @@ The top of the `<script>` in `index.html` has two blocks marked EDIT ME.
 ## NISAR soil moisture
 
 The Soil moisture tab in "More eyes" shows NISAR at 200 m for any scene that has an entry in
-`nisar-data.js`. A scene without one shows the coarse SMAP map instead. NISAR soil moisture is
-not offered by any open map service yet and the files need an Earthdata login, so the page
-cannot fetch it live. It is stored with the page.
+`nisar-data.js`. A scene without one shows the coarse SMAP map instead. NISAR soil moisture
+files need an Earthdata login and no open map service offers them yet, so the page cannot
+fetch them live. A small image per scene is stored with the page.
 
-To add a scene, export the soil moisture layer of a NISAR L3 soil moisture granule as a
-georeferenced raster in m3/m3 (GeoTIFF is easiest, any projection), then:
+For the farms scene (Ogallala, 3 July 2026) NISAR passed over the same day. The two frames
+that cover it, in the NISAR Provisional Soil Moisture collection at ASF, are:
 
-    pip install rasterio numpy pillow
-    python tools/bake_nisar.py --scene farms --input nisar_sm.tif --date 2026-07-14
+    NISAR_L3_PR_SME2_024_099_D_067_4005_DHDH_A_20260703T014824_20260703T014859_P05038_N_F_J_001.h5
+    NISAR_L3_PR_SME2_024_099_D_068_4005_DHDH_A_20260703T014858_20260703T014933_P05038_N_F_J_001.h5
 
-That crops it to the scene's square and rewrites `nisar-data.js`. Commit the file and the tab
-switches to NISAR. Scene names are `farms`, `flood`, `fire`, `bloom`.
+Download them from https://search.asf.alaska.edu (about 88 MB each), then:
+
+    pip install rasterio numpy pillow h5py
+    python tools/bake_nisar.py --scene farms --date 2026-07-03 --input NISAR_L3_PR_SME2_024_099_D_06*.h5
+
+That crops the data to the scene's square and rewrites `nisar-data.js`. Commit the file and
+the tab switches to NISAR. If a file holds one layer per retrieval algorithm, choose with
+`--algorithm DSG`, `PMI` or `TSR`. `--list` prints what a file contains, and `--dataset` takes
+an exact HDF5 path. A GeoTIFF of soil moisture in m3/m3 works as `--input` too.
+Scene names are `farms`, `flood`, `fire`, `bloom`.
+
+The .h5 reader was written without a real NISAR file to test against. If it cannot find the
+layer or the grid coordinates it says so and stops.
 
 ## Where the data comes from
 

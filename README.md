@@ -50,9 +50,20 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
 | 5 to 7 | Look: what can you tell from a normal picture, and what can't you? |
 | 7 to 10 | Change the lens: infrared presets, then tap two different things and compare curves. |
 | 10 to 13 | Measure: move the line. Let them disagree about where it goes. |
-| 13 to 17 | Teach a computer: paint examples, fix a mistake, flip Before and After. |
-| 17 to 19 | More eyes: radar, heat, soil moisture. |
+| 13 to 17 | Teach a computer: let it sort the pixels by itself, then paint examples and fix a mistake. |
+| 17 to 19 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
 | 19 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
+
+## Looks
+
+The page has three looks. Add one of these to the address to preview it:
+
+- nothing, or `?look=map`: a topographic map sheet (the default)
+- `?look=poster`: dark, false color
+- `?look=notebook`: a field notebook
+
+To switch the default for everyone, change `DEFAULT_LOOK` near the top of `index.html`.
+Combine with the presenter view like this: `?look=poster&presenter`.
 
 ## Changing things
 
@@ -87,5 +98,6 @@ switches to NISAR. Scene names are `farms`, `flood`, `fire`, `bloom`.
 - Soil moisture is NISAR (NASA and ISRO, from the Alaska Satellite Facility) where a scene has
   it, otherwise NASA SMAP Level 4 served by NASA GIBS.
 - Place search uses the Open-Meteo geocoding service.
-- The model in the Teach step is a softmax regression on nine Sentinel-2 bands. It runs in the
+- The Teach step runs two things in the browser: k-means clustering (unsupervised) and a
+  logistic regression (supervised), both on nine Sentinel-2 bands. It runs in the
   student's browser. Nothing a student paints or types is sent anywhere.

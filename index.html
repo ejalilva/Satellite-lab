@@ -7,35 +7,73 @@
 <meta name="description" content="A hands-on lab: pick a real problem, look at it through a satellite, and teach a computer to map it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Which look the page wears: "map" (topographic map sheet), "poster" (false color) or "notebook" (field book).
+   Change DEFAULT_LOOK to switch it for everyone, or add ?look=poster to the address to preview one. */
+(function(){
+  var DEFAULT_LOOK="map";
+  var FONTS={
+    map:["Archivo:wdth,wght@62..125,400..900","Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400","Libre+Caslon+Text:ital@0;1"],
+    poster:["Barlow+Condensed:wght@600;700;800","Barlow:wght@400;500;600;700"],
+    notebook:["Shantell+Sans:wght@500;700","Atkinson+Hyperlegible:wght@400;700"]
+  };
+  var q=new URLSearchParams(location.search).get("look"), look=FONTS[q]?q:DEFAULT_LOOK;
+  document.documentElement.setAttribute("data-look",look);
+  FONTS[look].forEach(function(f){ var l=document.createElement("link"); l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap"; document.head.appendChild(l); });
+})();
+</script>
 <style>
+/* Three looks share one layout. The default is "map" (a topographic map sheet).
+   Add ?look=poster or ?look=notebook to the address to try the others. */
 :root{
-  --paper:#EDF1F5; --card:#FFFFFF; --ink:#0F1E36; --ink2:#4A5870; --line:#CBD4DF; --soft:#DCE3EC;
-  --well:#0A1524; --hot:#D4213D; --hot-dark:#A9162E; --blue:#0B5FCC;
+  --paper:#F1F4EC; --card:#FFFFFF; --field:#FFFFFF; --ink:#15171A; --ink2:#4D5560; --line:#B7C0B2; --soft:#DCE2D6;
+  --well:#0E1319; --accent:#C1272D; --accent-dark:#9A1C21; --on-accent:#FFFFFF; --link:#1B5FA6; --water:#1B6DB3;
+  --inv:#15171A; --on-inv:#FFFFFF; --on-inv2:#C8CED6; --mark:#FFD21F;
+  --r:2px; --r-lg:3px; --bw:1.5px;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Libre Franklin","Helvetica Neue",Arial,sans-serif; --note:"Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --h-weight:800; --h-stretch:116%; --h-track:-.012em; --h-case:none; --h-lh:1.06;
   --c0:#FF2E88; --c1:#19D3F3; --c2:#FFD21F;
-  --display:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;
-  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+html[data-look="poster"]{
+  color-scheme:dark;
+  --paper:#0D1124; --card:#171D3A; --field:#0F1430; --ink:#F3F5FF; --ink2:#AEB7DC; --line:#3A4380; --soft:#2A3162;
+  --well:#04060D; --accent:#FF3D6E; --accent-dark:#FF6B8F; --on-accent:#0D1124; --link:#6FD6FF; --water:#35E0E0;
+  --inv:#F3F5FF; --on-inv:#0D1124; --on-inv2:#3A4380; --mark:#C4124A;
+  --r:0px; --r-lg:0px; --bw:2px;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:"Barlow","Helvetica Neue",Arial,sans-serif; --note:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --h-weight:800; --h-stretch:100%; --h-track:.005em; --h-case:uppercase; --h-lh:.95;
+}
+html[data-look="notebook"]{
+  --paper:#EDF2E4; --card:#FFFFFF; --field:#FFFFFF; --ink:#1D2948; --ink2:#566180; --line:#B5C2AE; --soft:#DAE3D2;
+  --well:#141B2E; --accent:#C8372D; --accent-dark:#A32A22; --on-accent:#FFFFFF; --link:#1F52B0; --water:#1F52B0;
+  --inv:#1D2948; --on-inv:#FFFFFF; --on-inv2:#C9D2E8; --mark:#FFE45C;
+  --r:12px 4px 11px 5px / 5px 11px 4px 12px; --r-lg:16px 5px 14px 6px / 6px 14px 5px 16px; --bw:2px;
+  --display:"Shantell Sans","Comic Sans MS","Trebuchet MS",sans-serif; --body:"Atkinson Hyperlegible","Verdana",Arial,sans-serif; --note:"Shantell Sans","Comic Sans MS",sans-serif;
+  --h-weight:700; --h-stretch:100%; --h-track:0; --h-case:none; --h-lh:1.12;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
-h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.01em}
+html[data-look="notebook"] body{background-image:linear-gradient(rgba(60,110,80,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(60,110,80,.13) 1px,transparent 1px);background-size:22px 22px}
+h1,h2{font-family:var(--display);font-weight:var(--h-weight);font-stretch:var(--h-stretch);letter-spacing:var(--h-track);text-transform:var(--h-case);line-height:var(--h-lh);margin:0}
+h3{margin:0}
 p{margin:0}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none !important}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
-a{color:var(--blue)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+a{color:var(--link)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
 
-/* top bar: the progress line is the light spectrum */
-.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+/* top bar: the progress line is the spectrum of light, visible on the left, invisible (striped) on the right */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:var(--bw) solid var(--ink)}
 .top .wrap{display:flex;align-items:center;gap:20px;padding-top:10px;padding-bottom:10px}
-.brand{font:800 18px/1 var(--display);background:none;border:0;padding:6px 0;white-space:nowrap}
+.brand{font:var(--h-weight) 18px/1 var(--display);font-stretch:var(--h-stretch);text-transform:var(--h-case);background:none;border:0;padding:6px 0;white-space:nowrap}
 .steps{flex:1;position:relative;min-width:0}
-.steps::before{content:"";position:absolute;left:0;right:0;top:9px;height:8px;border-radius:4px;
+.steps::before{content:"";position:absolute;left:0;right:0;top:9px;height:8px;
   background:linear-gradient(90deg,#6A3FD6 0%,#2C7BE5 6%,#19B36B 12%,#F2C81A 18%,#E8452C 25%,#9B2433 38%,#6B3145 58%,#59647C 80%,#8A93A6 100%)}
-.steps::after{content:"";position:absolute;left:27%;right:0;top:9px;height:8px;border-radius:0 4px 4px 0;
+.steps::after{content:"";position:absolute;left:27%;right:0;top:9px;height:8px;
   background:repeating-linear-gradient(135deg,rgba(255,255,255,.42) 0 2px,transparent 2px 6px)}
 .steps ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative;z-index:1}
 .steps button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12.5px/1.1 var(--body);color:var(--ink2)}
@@ -44,17 +82,17 @@ a{color:var(--blue)}
 .steps button[aria-current="step"] i{background:var(--ink);transform:scale(1.12);box-shadow:0 0 0 4px var(--paper)}
 .steps button.done i{background:var(--ink2);border-color:var(--ink2)}
 .steps button:disabled{cursor:default;opacity:.55}
-.steps em{font-style:normal;font-weight:500;color:var(--hot);display:none}
+.steps em{font-style:normal;font-weight:500;color:var(--accent);display:none}
 .presenter .steps em{display:block}
 
 /* pick */
 .pick{padding-top:44px;padding-bottom:56px}
-.pick h1{font-size:clamp(38px,7vw,76px);font-weight:800;max-width:13ch}
+.pick h1{font-size:clamp(36px,6.4vw,72px);max-width:15ch}
 .pick .lead{font-size:clamp(17px,2.1vw,21px);max-width:56ch;margin-top:18px;color:var(--ink2)}
 .cards{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:34px}
-.card{grid-column:span 3;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;transition:transform .12s, box-shadow .12s}
-.card:hover{transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
-.card b{font:700 22px/1.12 var(--display)}
+.card{grid-column:span 3;text-align:left;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;transition:transform .12s, box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--ink)}
+.card b{font:var(--h-weight) 22px/1.12 var(--display);font-stretch:var(--h-stretch);text-transform:var(--h-case)}
 .card span{color:var(--ink2);font-size:14.5px}
 .card u{text-decoration:none;margin-top:auto;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px}
 .card u::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--k,#888)}
@@ -62,136 +100,199 @@ a{color:var(--blue)}
 .card.place:hover{transform:none;box-shadow:none}
 .card.place .t{flex:1 1 260px}
 .placeform{display:flex;gap:8px;flex:1 1 380px;flex-wrap:wrap}
-.placeform input{flex:1 1 200px;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;min-width:0}
+.placeform input{flex:1 1 200px;padding:11px 12px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--field);min-width:0}
 .hits{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
 .hits p{color:var(--ink2);font-size:14.5px}
 
-.btn{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-block}
-.btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
-.btn.go:hover{background:var(--hot-dark);border-color:var(--hot-dark)}
-.btn.sm{padding:6px 11px;font-size:14px;border-width:1.5px}
-.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{border:var(--bw) solid var(--ink);background:var(--card);border-radius:var(--r);padding:10px 16px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-block}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.go:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn[aria-pressed="true"]{background:var(--inv);border-color:var(--inv);color:var(--on-inv)}
 
 /* lab */
-.lab{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:28px;padding:22px 16px 48px;align-items:start}
+.lab{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:28px;padding-top:22px;padding-bottom:48px;align-items:start}
 .stage{position:sticky;top:76px}
-.well{position:relative;background:var(--well);border-radius:14px;overflow:hidden;aspect-ratio:1/1;width:100%;max-width:calc(100vh - 190px);min-width:min(100%,280px);margin:0 auto}
+.frame,.under{width:100%;max-width:calc(100vh - 200px);min-width:min(100%,280px);margin-left:auto;margin-right:auto}
+.geo{display:flex;justify-content:space-between;font:italic 400 13px/1.2 var(--note);color:var(--ink2);padding:0 1px 4px}
+.geo.s{padding:4px 1px 0;justify-content:flex-end}
+.well{position:relative;background:var(--well);border-radius:var(--r-lg);overflow:hidden;aspect-ratio:1/1;width:100%}
 .well canvas{display:block;width:100%;height:100%}
 .well.paint canvas{cursor:crosshair;touch-action:none}
-.chip{position:absolute;left:10px;top:10px;background:rgba(10,21,36,.82);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;max-width:calc(100% - 20px)}
+.chip,.scale{pointer-events:none}
+.well{-webkit-user-select:none;user-select:none}
+.chip{position:absolute;left:10px;top:10px;background:rgba(10,16,26,.84);color:#fff;border-radius:var(--r);padding:6px 10px;font-size:13px;line-height:1.3;max-width:calc(100% - 20px)}
 .chip b{display:block;font-weight:600}
 .scale{position:absolute;left:12px;bottom:12px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 2px #000}
 .scale i{display:block;height:6px;border:2px solid #fff;border-top:0;margin-bottom:3px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.busy,.fail{position:absolute;inset:0;background:rgba(10,21,36,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.busy,.fail{position:absolute;inset:0;background:rgba(10,16,26,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.fail .btn{color:#15171A;background:#fff;border-color:#fff}
 .spin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.card,.steps button i{transition:none}}
 .wms{position:absolute;inset:0;background:#0b1626}
 .wms img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .wms .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 2px #000}
 .wms .pin::after{content:"your image";position:absolute;left:18px;top:-5px;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000}
-.under{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px auto 0;max-width:calc(100vh - 190px);min-width:min(100%,280px)}
+.under{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
 .credit{font-size:12.5px;color:var(--ink2);flex:1 1 220px}
-.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg{display:inline-flex;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--card)}
 .seg button{border:0;background:none;padding:7px 14px;font-weight:600;font-size:14.5px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--inv);color:var(--on-inv)}
 
-.panel h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
-.panel .kick{font-weight:600;color:var(--hot);font-size:14.5px;margin-bottom:6px}
+.panel h2{font-size:clamp(28px,3.5vw,42px)}
+.panel .kick{font:italic 400 16px/1.3 var(--note);color:var(--water);margin-bottom:6px}
 .panel article>p{margin-top:12px;max-width:58ch}
-.panel .ask{border-left:4px solid var(--hot);padding:4px 0 4px 12px;font-weight:500}
-.pnote{display:none;margin-top:14px;border:2px dashed var(--hot);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.panel .ask{border-left:4px solid var(--accent);padding:4px 0 4px 12px;font-weight:500}
+.pnote{display:none;margin-top:14px;border:2px dashed var(--accent);border-radius:var(--r);padding:10px 12px;font-size:14.5px}
 .presenter .pnote{display:block}
-.facts{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .facts li{background:var(--card);padding:10px 12px;font-size:14.5px}
-.facts b{display:block;font:700 19px/1.2 var(--display)}
+.facts b{display:block;font:var(--h-weight) 19px/1.2 var(--display);font-stretch:var(--h-stretch)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.row label{font-size:14.5px;font-weight:600}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
-.box h3{font:700 16px/1.2 var(--body);letter-spacing:0;margin-bottom:6px}
-select{padding:7px 8px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;max-width:100%}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;margin-top:14px}
+.box h3{font:700 16px/1.25 var(--body);margin-bottom:6px}
+select{padding:7px 8px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--field);max-width:100%}
 .chan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .chan label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}
-.chan label::before{content:"";height:5px;border-radius:3px;background:var(--k)}
+.chan label::before{content:"";height:5px;background:var(--k)}
 .spec{width:100%;height:auto;display:block;margin-top:6px}
 .spec text{font:500 11.5px var(--body);fill:var(--ink2)}
 .spec .mk{cursor:pointer}
 .small{font-size:14px;color:var(--ink2)}
 .formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600;margin-top:10px}
 .formula span{font:700 20px/1 var(--display)}
-#hist{width:100%;height:84px;display:block;margin-top:10px;border-radius:6px;background:#F5F7FA}
-input[type=range]{width:100%;accent-color:var(--hot);margin:6px 0 0}
-.read{font:700 clamp(20px,2.3vw,25px)/1.2 var(--display);margin-top:12px}
-.read small{display:block;font:500 15px/1.4 var(--body);color:var(--ink2);margin-top:4px}
+#hist{width:100%;height:84px;display:block;margin-top:10px;background:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.read{font:var(--h-weight) clamp(20px,2.3vw,25px)/1.2 var(--display);font-stretch:var(--h-stretch);margin-top:12px}
+.read small{display:block;font:500 15px/1.4 var(--body);color:var(--ink2);margin-top:4px;font-stretch:100%}
 .cls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cls button{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:8px 14px 8px 10px;font-weight:600}
+.cls button{display:flex;align-items:center;gap:8px;border:var(--bw) solid var(--ink);background:var(--card);border-radius:999px;padding:8px 14px 8px 10px;font-weight:600}
 .cls button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--k);border:2px solid var(--ink)}
-.cls button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.cls button[aria-pressed="true"]::before{border-color:#fff}
+.cls button[aria-pressed="true"]{background:var(--inv);border-color:var(--inv);color:var(--on-inv)}
+.cls button[aria-pressed="true"]::before{border-color:var(--on-inv)}
+.groups{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;font-weight:600}
+.groups span{display:flex;align-items:center;gap:6px}
+.groups i{width:14px;height:14px;background:var(--k);border:1.5px solid var(--ink)}
 .bars{display:grid;gap:4px;margin-top:8px}
 .bars div{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:8px;font-size:13px}
 .bars i{display:block;height:12px;position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--ink2) calc(50% - .5px),var(--ink2) calc(50% + .5px),transparent calc(50% + .5px))}
-.bars i b{position:absolute;top:0;bottom:0;background:var(--hot);border-radius:2px}
+.bars i b{position:absolute;top:0;bottom:0;background:var(--accent)}
 .legend{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}
-.legend i{flex:1;height:10px;border-radius:5px}
-.seers{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.legend i{flex:1;height:10px}
+.seers{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);overflow:hidden}
 .seers li{background:var(--card);padding:10px 11px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
-.seers li:last-child{background:var(--ink);color:#DCE6F5}
-.seers b{display:block;font:700 15.5px/1.2 var(--display);color:var(--ink);margin-bottom:3px}
-.seers li:last-child b{color:#fff}
+.seers li:last-child{background:var(--inv);color:var(--on-inv2)}
+.seers b{display:block;font:700 15.5px/1.2 var(--body);color:var(--ink);margin-bottom:3px}
+.seers li:last-child b{color:var(--on-inv)}
 .eyes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .eyes li{padding-left:14px;border-left:3px solid var(--soft);font-size:14.5px}
 .eyes b{font-weight:700}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 
+/* the small moving diagrams in "More eyes" */
+.how svg{display:block;width:100%;height:auto;margin-bottom:10px}
+.how text{font:600 10.5px var(--body)}
+.ray{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:5 9;animation:march 1s linear infinite}
+.ray.thin{stroke-width:1.4;stroke-dasharray:3 11}
+.ray.slow{animation-duration:1.7s}
+.drift{animation:drift 9s linear infinite}
+@keyframes march{to{stroke-dashoffset:-14}}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(340px)}}
+
 /* you */
 .you{padding-top:40px;padding-bottom:64px}
-.you h1{font-size:clamp(36px,6vw,68px);font-weight:800;max-width:14ch}
+.you h1{font-size:clamp(36px,6vw,68px);max-width:14ch}
 .you .lead{font-size:clamp(17px,2vw,20px);max-width:60ch;margin-top:16px}
-.mine{margin-top:18px;font-weight:600;border-left:4px solid var(--hot);padding-left:12px;max-width:60ch}
-.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:28px}
+.mine{margin-top:18px;font-weight:600;border-left:4px solid var(--accent);padding-left:12px;max-width:60ch}
+.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);overflow:hidden;margin-top:28px}
 .who div{background:var(--card);padding:14px}
-.who b{font:700 17px/1.15 var(--display);display:block;margin-bottom:6px}
+.who b{font:700 16.5px/1.2 var(--body);display:block;margin-bottom:6px}
 .who span{font-size:14.5px;color:var(--ink2)}
-.quote{margin:44px 0 0;max-width:24ch;font:700 clamp(26px,4.2vw,46px)/1.1 var(--display)}
+.jobs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:34px}
+.jobs h3{font:700 19px/1.2 var(--body);margin-bottom:6px}
+.jobs p{max-width:52ch}
+.tags{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);padding:5px 10px;font-weight:600;font-size:14.5px}
+.jobs dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.jobs dt{font-weight:700}
+.jobs dd{margin:0;color:var(--ink2)}
+.quote{margin:44px 0 0;max-width:24ch;font:var(--h-weight) clamp(26px,4.2vw,46px)/1.1 var(--display);font-stretch:var(--h-stretch)}
 .by{margin-top:12px;color:var(--ink2);font-size:15px}
 .path{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0}
 .path li{border-top:4px solid var(--ink);padding:12px 14px 6px 0;position:relative}
 .path li::before{content:"";position:absolute;top:-10px;left:0;width:16px;height:16px;border-radius:50%;background:var(--paper);border:4px solid var(--ink)}
-.path li:last-child::before{background:var(--hot);border-color:var(--hot)}
+.path li:last-child::before{background:var(--accent);border-color:var(--accent)}
 .path small{display:block;color:var(--ink2);font-size:13px;margin-bottom:2px}
 .path b{font-weight:600;font-size:15.5px;line-height:1.3;display:block}
-.chase{margin-top:44px;background:var(--ink);color:#fff;border-radius:16px;padding:26px}
-.chase h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}
+.chase{margin-top:44px;background:var(--inv);color:var(--on-inv);border-radius:var(--r-lg);padding:26px}
+.chase h2{font-size:clamp(26px,3.6vw,38px)}
 .chase form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chase input{flex:1 1 260px;padding:12px;border-radius:10px;border:0;color:var(--ink);min-width:0}
-.chase output{display:block;font:700 clamp(22px,3vw,32px)/1.15 var(--display);margin-top:16px;color:var(--c2)}
-.chase p{margin-top:10px;color:#C9D4E5}
+.chase input{flex:1 1 260px;padding:12px;border-radius:var(--r);border:var(--bw) solid var(--on-inv);background:#fff;color:#15171A;min-width:0}
+.chase output{display:block;font:var(--h-weight) clamp(22px,3vw,32px)/1.15 var(--display);font-stretch:var(--h-stretch);margin-top:16px;color:var(--mark)}
+.chase p{margin-top:10px;color:var(--on-inv2)}
 .more{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color:var(--ink2)}
 
+/* ---- look: map sheet ---- */
+html[data-look="map"] .frame{background:var(--card);border:3px solid var(--ink);padding:7px 8px}
+html[data-look="map"] .well{border-radius:0;outline:1px solid var(--ink)}
+html[data-look="map"] .scale i{height:7px;border:1px solid #fff;background:repeating-linear-gradient(90deg,#fff 0 25%,#15171A 25% 50%)}
+html[data-look="map"] .card u::before{border-radius:0;transform:rotate(45deg)}
+html[data-look="map"] .steps button i{border-width:2.5px}
+/* ---- look: false color poster ---- */
+html[data-look="poster"] .top{border-bottom-color:var(--line)}
+html[data-look="poster"] .pick h1{font-size:clamp(46px,9vw,112px);max-width:18ch}
+html[data-look="poster"] .you h1{font-size:clamp(46px,8vw,100px)}
+html[data-look="poster"] .panel h2{font-size:clamp(36px,4.6vw,58px)}
+html[data-look="poster"] .card b{font-size:27px;line-height:1}
+html[data-look="poster"] .card,html[data-look="poster"] .btn,html[data-look="poster"] .seg,html[data-look="poster"] select,html[data-look="poster"] .cls button,html[data-look="poster"] .tags li{border-color:var(--line)}
+html[data-look="poster"] .btn.go{border-color:var(--accent)}
+html[data-look="poster"] .card:hover{box-shadow:0 5px 0 var(--accent);border-color:var(--accent)}
+html[data-look="poster"] .panel .kick{font:600 17px/1.2 var(--note);text-transform:uppercase;letter-spacing:.06em}
+html[data-look="poster"] .geo{font:600 13px/1.2 var(--note);letter-spacing:.04em}
+html[data-look="poster"] .quote{text-transform:uppercase;font-size:clamp(30px,5vw,60px);line-height:1}
+html[data-look="poster"] .read,html[data-look="poster"] .facts b{font-size:clamp(24px,2.6vw,30px);line-height:1.05}
+html[data-look="poster"] .who,html[data-look="poster"] .seers{background:var(--line);border-color:var(--line)}
+html[data-look="poster"] .path li{border-top-color:var(--line)}
+html[data-look="poster"] .path li::before{border-color:var(--ink2)}
+/* ---- look: field notebook ---- */
+html[data-look="notebook"] .panel .kick{font:500 17px/1.3 var(--note);color:var(--accent)}
+html[data-look="notebook"] .geo{font:500 13px/1.2 var(--note)}
+html[data-look="notebook"] .panel h2,html[data-look="notebook"] .pick h1,html[data-look="notebook"] .you h1{transform:rotate(-.6deg);transform-origin:left}
+html[data-look="notebook"] .panel .ask{border-left:0;padding:2px 6px;background:linear-gradient(transparent 55%,#FFE45C 55%);display:inline}
+html[data-look="notebook"] .box,html[data-look="notebook"] .facts{border:1.5px dashed var(--ink2)}
+html[data-look="notebook"] .well{border:2px solid var(--ink);border-radius:4px}
+html[data-look="notebook"] .cls button{border-radius:var(--r)}
+
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.card,.steps button i{transition:none}.ray,.drift{animation:none}}
 @media (max-width:900px){
-  .top .wrap{gap:12px}
+  .top .wrap{gap:12px;padding-bottom:26px}
   .brand{font-size:15px}
-  .steps button span{display:none}
   .steps li{position:relative}
+  .steps button span{display:none}
   .steps button[aria-current="step"] span{display:block;position:absolute;top:32px;left:50%;transform:translateX(-50%);white-space:nowrap}
   .steps li:first-child button[aria-current="step"] span{left:0;transform:none}
   .steps li:last-child button[aria-current="step"] span{left:auto;right:0;transform:none}
   .steps em{display:none !important}
-  .top .wrap{padding-bottom:26px}
   .card{grid-column:span 6}
   .lab{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:14px}
-  .stage{position:static}
-  .well,.under{max-width:min(100%,62vh)}
+  /* on phones the image stays pinned under the header while the controls scroll beneath it */
+  .stage{position:sticky;top:61px;z-index:5;background:var(--paper);padding:6px 0;border-bottom:1px solid var(--line)}
+  .frame,.under{max-width:min(100%,44vh)}
+  .under{margin-top:6px;justify-content:center}
+  .under .credit{display:none}
+  .geo{font-size:11.5px;padding-bottom:2px}
+  .geo.s{padding-top:2px}
   .who{grid-template-columns:1fr 1fr}
+  .jobs{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){
   .card{grid-column:span 12;min-height:0}
-  .well,.under{max-width:100%}
   .bars div{grid-template-columns:96px 1fr}
   .seers{grid-template-columns:1fr 1fr}
   .who{grid-template-columns:1fr}
+  .jobs dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .jobs dd{margin-bottom:8px}
 }
 </style>
 </head>
@@ -225,6 +326,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
   <!-- steps 1 to 5 -->
   <section class="lab wrap" id="lab" hidden>
     <div class="stage">
+      <div class="frame">
+      <div class="geo"><span id="geoNW"></span></div>
       <div class="well" id="well">
         <canvas id="view" width="512" height="512" role="img" aria-label="Satellite image of the place you picked"></canvas>
         <div class="wms" id="wms" hidden>
@@ -235,6 +338,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
         <div class="scale" id="scale"><i></i><span></span></div>
         <div class="busy" id="busy" hidden><div class="spin"></div><p id="busyText"></p></div>
         <div class="fail" id="fail" hidden><p id="failText"></p><button class="btn" id="retry">Try again</button></div>
+      </div>
+      <div class="geo s"><span id="geoSE"></span></div>
       </div>
       <div class="under">
         <div class="seg" id="when" hidden role="group" aria-label="Which date to show">
@@ -320,22 +425,34 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
       </article>
 
       <article data-step="4" hidden>
-        <p class="kick">Machine learning, the small version</p>
+        <p class="kick">Machine learning, in two moves</p>
         <h2>Teach a computer</h2>
-        <p>One hand-picked cut-off works for one image. To map a whole country you show a computer examples and let it work out the rule from all nine colors at once. Pick a label, then paint a few examples of it on the image.</p>
-        <div class="cls" id="clsBtns"></div>
-        <div class="row">
-          <button class="btn sm" id="showPred" aria-pressed="true">Show the computer's map</button>
-          <button class="btn sm" id="clearLab">Clear my examples</button>
+        <p>A cut-off picked by hand works for one image. To map a whole country, the computer has to find the pattern itself. There are two ways to ask it.</p>
+        <div class="box">
+          <h3>1. Let it sort the pixels by itself</h3>
+          <p class="small">No labels and no hints. The computer groups pixels that reflect light alike.</p>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="kmBtn" aria-pressed="false">Sort into 4 groups</button></div>
+          <div class="groups" id="kmLegend" hidden></div>
+          <p class="small" id="kmSay" hidden style="margin-top:8px">It found groups, but it has no idea what they are. Which one is water? Which is crops? This is unsupervised learning: patterns without names.</p>
         </div>
-        <p class="read" id="mlRead"></p>
+        <div class="box">
+          <h3>2. Show it examples</h3>
+          <p class="small">Pick a label, then paint a few spots you are sure about. This is supervised learning, and it is how most maps from satellites are made.</p>
+          <div class="cls" id="clsBtns"></div>
+          <div class="row">
+            <button class="btn sm" id="showPred" aria-pressed="true">Show the computer's map</button>
+            <button class="btn sm" id="clearLab">Clear my examples</button>
+          </div>
+          <p class="read" id="mlRead"></p>
+        </div>
         <div class="box" id="learned" hidden>
           <h3 id="learnedT"></h3>
           <p class="small">Bars to the right: brighter in that color means more likely. Bars to the left: darker means more likely. You never told it which colors matter.</p>
           <div class="bars" id="bars"></div>
+          <p class="small" style="margin-top:10px">The model is logistic regression, about the simplest learner there is: one layer that weighs the nine colors. A neural network stacks many layers like it. Deep learning models stack hundreds, and study millions of satellite images before they ever see yours, so a few examples are enough. Those are called foundation models.</p>
         </div>
         <p class="ask" id="teachHint"></p>
-        <p class="pnote">Have them find a place where the map is wrong and paint a correction there. Then flip Before and After, if this scene has both, to see the same model on a different day.</p>
+        <p class="pnote">Run the sorting first and ask what each group might be. Then have them paint, find a place where the map is wrong and correct it. If the scene has Before and After, flip it to see the same model on a different day.</p>
       </article>
 
       <article data-step="5" hidden>
@@ -349,6 +466,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
           <button class="btn sm" data-eye="soil" aria-pressed="false">Soil moisture</button>
         </div>
         <div class="box">
+          <div class="how" id="eyeHow" aria-hidden="true"></div>
           <h3 id="eyeT"></h3>
           <p id="eyeText"></p>
           <div class="legend" id="eyeLegend" hidden><span id="lgLo"></span><i id="lgBar"></i><span id="lgHi"></span></div>
@@ -383,6 +501,27 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
       <div><b>Making the map</b><span>Data scientists, programmers, mathematicians, geographers</span></div>
       <div><b>Telling people</b><span>Writers, designers, teachers, animators, policy advisers</span></div>
     </div>
+    <div class="jobs">
+      <div>
+        <h3>If the AI part pulled you in</h3>
+        <p>Teaching computers to read maps and satellite images is called geospatial AI, or GeoAI. Job titles like these are in listings right now:</p>
+        <ul class="tags">
+          <li>Geospatial AI engineer</li><li>Remote sensing scientist</li><li>Geospatial data scientist</li><li>Machine learning engineer</li>
+          <li>GIS developer</li><li>Weather radar scientist</li><li>Hydrologist</li><li>Catastrophe risk analyst</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Who hires for them</h3>
+        <dl>
+          <dt>Space and science agencies</dt><dd>NASA, NOAA, USGS, the European Space Agency</dd>
+          <dt>Satellite companies</dt><dd>Planet, Muon Space</dd>
+          <dt>AI and tech companies</dt><dd>Google DeepMind, NVIDIA, Microsoft</dd>
+          <dt>Floods, weather and risk</dt><dd>Floodbase, Climavision, insurers such as AIG</dd>
+          <dt>And many others</dt><dd>Universities, the World Bank, city governments, conservation groups</dd>
+        </dl>
+        <p class="small" style="margin-top:8px">Examples from job listings in late 2026. They are not endorsements.</p>
+      </div>
+    </div>
     <blockquote class="quote" id="quote"></blockquote>
     <p class="by" id="by"></p>
     <ol class="path" id="path"></ol>
@@ -398,6 +537,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
     <div class="more">
       <button class="btn" id="again">Try another problem</button>
       <a class="btn" href="tutorial.html">Make these maps yourself in QGIS</a>
+      <a class="btn" href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-remote-sensing" target="_blank" rel="noopener">Take NASA's free beginner course</a>
       <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
       <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
     </div>
@@ -554,13 +694,14 @@ const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
 const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: your turn"];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const view = $("#view"), ctx = view.getContext("2d");
 const frame = ctx.createImageData(SIZE,SIZE), px = frame.data;
 
 const S = { id:null, scene:null, step:0, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[],
-            ix:null, hl:false, cls:0, showPred:true, model:null, eye:"sun", token:0 };
+            ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun", token:0 };
 
 /* ---------- small helpers ---------- */
 function bboxOf(sc){
@@ -748,7 +889,7 @@ function render(){
     return;
   }
   if(S.step===3) paintIndex(img);
-  else if(S.step===4){ paintComposite(img,S.rgb,S.single!=null); paintModel(img); paintLabels(); }
+  else if(S.step===4){ paintComposite(img,S.rgb,S.single!=null); if(S.groups) paintGroups(img); else { paintModel(img); paintLabels(); } }
   else if(S.step===2) paintComposite(img,S.rgb,S.single!=null);
   else paintComposite(img,[2,1,0]);
   ctx.putImageData(frame,0,0);
@@ -781,8 +922,8 @@ function drawSpectrum(){
   ymax=Math.min(.6,Math.ceil(ymax*10)/10);
   const Y=v=>yb-Math.min(1,v/ymax)*(yb-yt);
   let s=`<defs><linearGradient id="vis" x1="0" x2="1"><stop offset="0" stop-color="#6A3FD6"/><stop offset=".3" stop-color="#2C7BE5"/><stop offset=".5" stop-color="#19B36B"/><stop offset=".7" stop-color="#F2C81A"/><stop offset="1" stop-color="#E8452C"/></linearGradient>
-  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DCE3EC"/><rect width="2" height="6" fill="#B9C4D3"/></pattern></defs>`;
-  [0,ymax/2,ymax].forEach(v=>{ s+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="#DCE3EC"/><text x="${x0-6}" y="${Y(v)+3.5}" text-anchor="end">${Math.round(v*100)}%</text>`; });
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--soft)"/><rect width="2" height="6" style="fill:var(--line)"/></pattern></defs>`;
+  [0,ymax/2,ymax].forEach(v=>{ s+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--soft)"/><text x="${x0-6}" y="${Y(v)+3.5}" text-anchor="end">${Math.round(v*100)}%</text>`; });
   s+=`<rect x="${X(400)}" y="${yb+12}" width="${X(700)-X(400)}" height="9" rx="2" fill="url(#vis)"/>`;
   s+=`<rect x="${X(700)}" y="${yb+12}" width="${x1-X(700)}" height="9" rx="2" fill="url(#hat)"/>`;
   s+=`<text x="${X(550)}" y="${yb+36}" text-anchor="middle">your eyes</text><text x="${X(800)}" y="${yb+36}" text-anchor="middle">near infrared</text><text x="${x1}" y="${yb+36}" text-anchor="end">shortwave infrared</text>`;
@@ -794,9 +935,9 @@ function drawSpectrum(){
   const chanCol=["#E8452C","#19B36B","#2C7BE5"];
   BANDS.forEach((b,i)=>{
     const ci = S.single!=null ? (S.single===i?3:-1) : S.rgb.indexOf(i), x=X(b.nm);
-    const fill = ci===3 ? "#0F1E36" : ci>=0 ? chanCol[ci] : "#fff";
-    s+=`<line x1="${x}" x2="${x}" y1="${yt}" y2="${yb}" stroke="#EEF1F5"/>`;
-    s+=`<circle class="mk" data-b="${i}" tabindex="0" role="button" aria-label="Show ${b.name} alone" cx="${x}" cy="${yb}" r="5.5" fill="${fill}" stroke="#0F1E36" stroke-width="1.5"><title>${b.name}, ${b.nm} nm</title></circle>`;
+    const fill = ci===3 ? "var(--ink)" : ci>=0 ? chanCol[ci] : "var(--card)";
+    s+=`<line x1="${x}" x2="${x}" y1="${yt}" y2="${yb}" style="stroke:var(--soft);opacity:.5"/>`;
+    s+=`<circle class="mk" data-b="${i}" tabindex="0" role="button" aria-label="Show ${b.name} alone" cx="${x}" cy="${yb}" r="5.5" style="fill:${fill};stroke:var(--ink)" stroke-width="1.5"><title>${b.name}, ${b.nm} nm</title></circle>`;
   });
   if(!S.pins.length) s+=`<text x="${(x0+x1)/2}" y="${(yt+yb)/2}" text-anchor="middle" style="font-size:13px">Tap the image to draw a pixel's curve here</text>`;
   $("#spec").innerHTML=s;
@@ -852,12 +993,52 @@ function drawHist(img){
     const h=Math.sqrt(bins[b]/mx)*(H-26);
     g.fillRect(b*bw+.5,H-20-h,bw-1,h);
   }
-  g.fillStyle="#4A5870"; g.font="20px system-ui, sans-serif"; g.textBaseline="bottom";
+  g.fillStyle=cssVar("--ink2")||"#4D5560"; g.font="20px system-ui, sans-serif"; g.textBaseline="bottom";
   g.textAlign="left"; g.fillText("-1",4,H-1); g.textAlign="center"; g.fillText("0",W/2,H-1); g.textAlign="right"; g.fillText("1",W-4,H-1);
-  g.fillStyle="#D4213D"; g.fillRect(tx-2,0,4,H-20);
+  g.fillStyle=cssVar("--accent")||"#C1272D"; g.fillRect(tx-2,0,4,H-20);
 }
 
-/* ---------- step 4: a small classifier (softmax regression on the nine colors) ---------- */
+/* ---------- step 4a: unsupervised. k-means sorts pixels into groups with no labels ---------- */
+const GROUP_COLORS=["#B07CFF","#FF9F45","#3DB8FF","#7BD389"];
+function kmeans(img){
+  if(img.cache.km) return img.cache.km;
+  const K=4, D=BANDS.length, stride=Math.max(1,Math.floor(N/6000)), pts=[];
+  for(let p=0;p<N;p+=stride) if(img.valid[p]) pts.push(p);
+  const n=pts.length, X=new Float32Array(n*D), br=new Float32Array(n);
+  for(let i=0;i<n;i++) for(let d=0;d<D;d++){ const v=(refl(img,d,pts[i])-img.mean[d])/img.sd[d]; X[i*D+d]=v; br[i]+=v; }
+  // start from four pixels spread from darkest to brightest, so everyone gets the same groups
+  const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>br[a]-br[b]), C=new Float32Array(K*D);
+  for(let k=0;k<K;k++){ const i=order[Math.min(n-1,Math.floor((k+.5)/K*n))]; for(let d=0;d<D;d++) C[k*D+d]=X[i*D+d]; }
+  const near=(get)=>{ let best=0, bd=1e18; for(let k=0;k<K;k++){ let s=0; for(let d=0;d<D;d++){ const t=get(d)-C[k*D+d]; s+=t*t; } if(s<bd){ bd=s; best=k; } } return best; };
+  const lab=new Uint8Array(n);
+  for(let it=0;it<12;it++){
+    for(let i=0;i<n;i++) lab[i]=near(d=>X[i*D+d]);
+    const sum=new Float32Array(K*D), cnt=new Uint32Array(K);
+    for(let i=0;i<n;i++){ const k=lab[i]; cnt[k]++; for(let d=0;d<D;d++) sum[k*D+d]+=X[i*D+d]; }
+    for(let k=0;k<K;k++) if(cnt[k]) for(let d=0;d<D;d++) C[k*D+d]=sum[k*D+d]/cnt[k];
+  }
+  // name the groups A to D from darkest to brightest
+  const tone=k=>{ let s=0; for(let d=0;d<D;d++) s+=C[k*D+d]; return s; };
+  const rank=[0,1,2,3].sort((a,b)=>tone(a)-tone(b)), name=[]; rank.forEach((k,i)=>name[k]=i);
+  const out=new Uint8Array(N).fill(255), cnt=new Array(K).fill(0), f=new Float32Array(D);
+  for(let p=0;p<N;p++){ if(!img.valid[p]) continue;
+    for(let d=0;d<D;d++) f[d]=(img.raw[d][p]/255*img.range[d]-img.mean[d])/img.sd[d];
+    const k=name[near(d=>f[d])]; out[p]=k; cnt[k]++; }
+  return img.cache.km={out,cnt};
+}
+function paintGroups(img){
+  const km=kmeans(img), cols=GROUP_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=km.out[p]; if(k===255) continue; const c=cols[k];
+    px[q]=px[q]*.3+c[0]*.7; px[q+1]=px[q+1]*.3+c[1]*.7; px[q+2]=px[q+2]*.3+c[2]*.7; }
+}
+function syncGroups(){
+  const b=$("#kmBtn"); b.setAttribute("aria-pressed",String(S.groups)); b.textContent=S.groups?"Hide the groups":"Sort into 4 groups";
+  const lg=$("#kmLegend"), say=$("#kmSay"), img=curImg(); lg.hidden=say.hidden=!S.groups;
+  if(S.groups && img){ const km=kmeans(img);
+    lg.innerHTML=km.cnt.map((n,k)=>`<span><i style="--k:${GROUP_COLORS[k]}"></i>Group ${"ABCD"[k]}: ${Math.round(n/Math.max(1,img.nv)*100)}%</span>`).join(""); }
+}
+
+/* ---------- step 4b: supervised. A small classifier (logistic regression on the nine colors) ---------- */
 let MODEL_V=0;
 function resetLabels(){ const sc=S.scene; sc.labels={after:new Int8Array(N).fill(-1), before:new Int8Array(N).fill(-1)}; S.model=null; }
 let lastPt=null;
@@ -974,6 +1155,38 @@ const EYES = {
   nisar:{t:"Soil moisture, NISAR", text:()=>"NISAR is a radar launched in 2025 by NASA and India's space agency. Wet soil sends back a stronger echo than dry soil, and from that NISAR estimates how much water is in the top few centimeters of the ground, in pixels 200 meters wide. That is sharp enough to tell one field from the next. Older soil moisture satellites such as SMAP see it in pixels about 9 km wide, nearly the size of this whole image. These are early, provisional data."},
   soil: {t:"Soil moisture, SMAP", text:()=>"SMAP senses faint natural microwaves from the ground, which change with how wet the soil is. It sees through clouds, but one pixel is about 9 km wide. The white square is your whole image. This map blends SMAP with a computer model to estimate water in the top meter of soil, where roots drink."}
 };
+// Small moving diagrams: what travels between the ground and the satellite for each instrument.
+function eyeHow(kind){
+  const sat=(x,y)=>`<g transform="translate(${x},${y})" stroke="#15171A"><rect x="-7" y="-5" width="14" height="10" fill="#E9EDF5" stroke-width="1.2"/><rect x="-25" y="-3.5" width="15" height="7" fill="#2C6FD6"/><rect x="10" y="-3.5" width="15" height="7" fill="#2C6FD6"/></g>`;
+  const cloud=(x,y,cls)=>`<g class="${cls||""}"><g transform="translate(${x},${y})" fill="#fff" stroke="#9AA6B8"><ellipse rx="23" ry="9"/><ellipse cx="-10" cy="-6" rx="11" ry="8"/><ellipse cx="9" cy="-8" rx="13" ry="9"/></g></g>`;
+  const land=parts=>parts.map(([x,w,c,t])=>`<rect x="${x}" y="96" width="${w}" height="22" fill="${c}"/><text x="${x+7}" y="111" fill="#fff">${t}</text>`).join("");
+  const day="#CFE4F7", night="#18203A", moon=`<circle cx="28" cy="22" r="10" fill="#F2E9C4"/><circle cx="33" cy="19" r="9" fill="${night}"/>`;
+  const open=bg=>`<svg viewBox="0 0 320 118" role="img"><rect width="320" height="118" fill="${bg}"/>`;
+  if(kind==="sun") return open(day)+`<circle cx="28" cy="22" r="11" fill="#FFC93C"/>`
+    +land([[0,210,"#5E9E45","crops"],[210,110,"#2E77C0","lake"]])
+    +`<path class="ray" d="M38,30 L116,94" stroke="#D99A00"/><path class="ray" d="M124,94 L236,30" stroke="#D99A00"/>`
+    +`<text x="48" y="80" fill="#15171A">sunlight in</text><text x="186" y="80" fill="#15171A">reflection out</text>`
+    +cloud(0,58,"drift")+sat(250,22)+`</svg>`;
+  if(kind==="radar") return open(night)+moon
+    +land([[0,236,"#5E9E45","rough field"],[236,84,"#2E77C0","calm water"]])+cloud(108,40)
+    +`<path class="ray" d="M240,32 L134,94" stroke="#5FE3F0"/><path class="ray slow" d="M122,94 L228,32" stroke="#fff"/>`
+    +`<path class="ray thin" d="M258,34 L282,94" stroke="#5FE3F0"/><path class="ray thin" d="M284,94 L318,68" stroke="#5FE3F0"/>`
+    +`<text x="126" y="88" fill="#fff" text-anchor="end">echo comes back</text><text x="176" y="88" fill="#5FE3F0">its own pulse</text><text x="318" y="58" fill="#5FE3F0" text-anchor="end">bounces away</text>`
+    +sat(250,22)+`</svg>`;
+  if(kind==="heat") return open(day)
+    +land([[0,112,"#C39A52","dry field"],[112,104,"#4E9E45","watered crop"],[216,104,"#2E77C0","lake"]])
+    +`<path class="ray" d="M58,94 L150,28" stroke="#E5482D" style="stroke-width:4.4"/><path class="ray slow" d="M164,94 L161,30" stroke="#F08A2B"/><path class="ray thin slow" d="M268,94 L172,28" stroke="#F0B32B"/>`
+    +`<text x="46" y="56" fill="#15171A">lots of heat</text><text x="232" y="56" fill="#15171A">a little</text>`+sat(160,18)+`</svg>`;
+  if(kind==="nisar") return open(night)+moon
+    +land([[0,160,"#C39A52","dry soil"],[160,160,"#6B4A2C","wet soil"]])+cloud(160,56)
+    +`<path class="ray thin" d="M150,28 L66,94" stroke="#5FE3F0"/><path class="ray thin" d="M170,28 L254,94" stroke="#5FE3F0"/>`
+    +`<path class="ray thin slow" d="M56,94 L140,28" stroke="#fff"/><path class="ray slow" d="M264,94 L180,28" stroke="#fff" style="stroke-width:4.4"/>`
+    +`<text x="34" y="56" fill="#fff">weak echo</text><text x="236" y="56" fill="#fff">strong echo</text>`+sat(160,18)+`</svg>`;
+  return open(day)                                    // SMAP: natural microwaves from the soil
+    +land([[0,160,"#C39A52","dry soil"],[160,160,"#6B4A2C","wet soil"]])+cloud(160,56)
+    +`<path class="ray slow" d="M60,94 L146,28" stroke="#8E5BD9" style="stroke-width:4.4"/><path class="ray thin slow" d="M260,94 L174,28" stroke="#8E5BD9"/>`
+    +`<text x="24" y="56" fill="#15171A">strong signal</text><text x="232" y="56" fill="#15171A">weak signal</text>`+sat(160,18)+`</svg>`;
+}
 async function findItem(collection,sc,days,ok){
   const bb=bboxOf(sc), d=sc.after.date;
   const f=await stacSearch(collection,bb,addDays(d,-days),addDays(d,days),collection==="landsat-c2-l2"?"&sortby=eo:cloud_cover":"");
@@ -1026,6 +1239,7 @@ async function setEye(kind){
   $$("#eyeBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.eye===kind)));
   const E = kind==="soil" && nisarOf() ? EYES.nisar : EYES[kind];
   $("#eyeT").textContent=E.t; $("#eyeText").textContent=E.text(sc);
+  $("#eyeHow").innerHTML=eyeHow(kind==="soil" ? (nisarOf() ? "nisar" : "smap") : kind);
   $("#eyeLegend").hidden=true; $("#soilLegend").hidden=true; $("#eyeRead").textContent="";
   hideFail(); setChip();
   if(kind==="sun"){ render(); return; }
@@ -1068,8 +1282,15 @@ function fail(msg,fn){
   $("#failText").textContent=(msg||"Something went wrong.")+" Check the internet connection, then try again."; $("#fail").hidden=false; retryFn=fn;
 }
 function hideFail(){ $("#fail").hidden=true; }
+function degMin(v,pos,neg){
+  const a=Math.abs(v); let d=Math.floor(a), m=Math.round((a-d)*60); if(m===60){ d++; m=0; }
+  return `${d}°${String(m).padStart(2,"0")}′${v>=0?pos:neg}`;
+}
 function setChip(){
   const sc=S.scene; if(!sc) return;
+  const bb=bboxOf(sc);            // the two corners, the way a map sheet prints them
+  $("#geoNW").textContent=`${degMin(bb[3],"N","S")}  ${degMin(bb[0],"E","W")}`;
+  $("#geoSE").textContent=`${degMin(bb[1],"N","S")}  ${degMin(bb[2],"E","W")}`;
   if(!sc.after){ $("#chip").innerHTML=`<b>${esc(sc.place)}</b>`; return; }
   let who="Sentinel-2", date=sc.after.date;
   if(S.step<5 && S.which==="before" && sc.before) date=sc.before.date;
@@ -1111,7 +1332,7 @@ function setStep(n, quiet){
     hideFail();
     if(n===2) syncLens();
     if(n===3){ if(!S.ix) setIndex(S.scene.index); else syncIndex(false); }
-    if(n===4) updateModel();
+    if(n===4){ updateModel(); syncGroups(); }
     if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
     setChip(); render();
   }
@@ -1140,7 +1361,7 @@ async function ensureAfter(sc){
 async function start(id, step){
   const sc=SCENES[id]; if(!sc) return setStep(0);
   const tok=++S.token;
-  Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, eye:"sun"});
+  Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun"});
   if(!sc.labels) resetLabels();
   fillScene(); setStep(step||1); ctx.clearRect(0,0,SIZE,SIZE);
   if(!sc._after){
@@ -1164,7 +1385,7 @@ async function setWhich(w){
   $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===w)));
   setChip();
   if(S.step===2) drawSpectrum();
-  if(S.step===3) updateIndex(); else if(S.step===4) updateModel(); else render();
+  if(S.step===3) updateIndex(); else if(S.step===4){ updateModel(); syncGroups(); render(); } else render();
 }
 function fillYou(){
   const sc=S.scene, P=PRESENTER, mine=$("#mine");
@@ -1269,6 +1490,7 @@ function init(){
     $$("#clsBtns button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); });
   $("#showPred").onclick=e=>{ S.showPred=!S.showPred; e.target.setAttribute("aria-pressed", String(S.showPred)); render(); };
   $("#clearLab").onclick=()=>{ resetLabels(); updateModel(); };
+  $("#kmBtn").onclick=()=>{ S.groups=!S.groups; syncGroups(); render(); };
   $("#eyeBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setEye(b.dataset.eye); });
 
   let painting=false, raf=0;
@@ -1276,7 +1498,7 @@ function init(){
     const img=curImg(); if(!img) return;
     const r=view.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*SIZE), y=Math.floor((e.clientY-r.top)/r.height*SIZE);
     if(x<0||y<0||x>=SIZE||y>=SIZE) return; const p=y*SIZE+x;
-    if(S.step===4){ painting=true; try{ view.setPointerCapture(e.pointerId); }catch(_){} paintAt(e,true); render(); }
+    if(S.step===4){ if(S.groups){ S.groups=false; syncGroups(); } painting=true; try{ view.setPointerCapture(e.pointerId); }catch(_){} paintAt(e,true); render(); }
     else if(S.step===2){ if(!img.valid[p]) return; const used=S.pins.map(pn=>pn.c), c=[0,1,2].find(i=>!used.includes(i));
       if(c==null){ const old=S.pins.shift(); S.pins.push({p,c:old.c}); } else S.pins.push({p,c}); drawSpectrum(); render(); }
     else if(S.step===3 && S.ix){ const v=getIndex(img,S.ix.a,S.ix.b)[p]; if(v===v) $("#thrVal").textContent=`${S.ix.thr.toFixed(2)}. The pixel you tapped scores ${v.toFixed(2)}.`; }

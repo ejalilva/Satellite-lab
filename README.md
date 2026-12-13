@@ -4,13 +4,20 @@ A one-page classroom lab. Students pick a real problem, look at it with Sentinel
 infrared, turn light into a measurement, teach a small machine learning model to map it, then see
 the same place by radar, by heat and by soil moisture. It ends on careers.
 
-The page is `index.html`. `nisar-data.js` sits beside it and holds NISAR soil moisture for the
-scenes that have it. There is nothing to build or install.
+The files:
+
+- `index.html`: the lab.
+- `tutorial.html`: a follow-up tutorial, false color composites and NDVI from Landsat in QGIS.
+  The last screen of the lab links to it.
+- `nisar-data.js`: NISAR soil moisture for the scenes that have it.
+- `tools/bake_nisar.py`: prepares a NISAR soil moisture raster for a scene.
+
+There is nothing to build or install.
 
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `satellite-lab`.
-2. Upload `index.html` and `nisar-data.js` (Add file, Upload files, Commit).
+2. Upload `index.html`, `tutorial.html` and `nisar-data.js` (Add file, Upload files, Commit).
 3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
 
 After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.

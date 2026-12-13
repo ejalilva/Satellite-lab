@@ -134,6 +134,11 @@ input[type=range]{width:100%;accent-color:var(--hot);margin:6px 0 0}
 .bars i b{position:absolute;top:0;bottom:0;background:var(--hot);border-radius:2px}
 .legend{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}
 .legend i{flex:1;height:10px;border-radius:5px}
+.seers{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seers li{background:var(--card);padding:10px 11px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.seers li:last-child{background:var(--ink);color:#DCE6F5}
+.seers b{display:block;font:700 15.5px/1.2 var(--display);color:var(--ink);margin-bottom:3px}
+.seers li:last-child b{color:#fff}
 .eyes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .eyes li{padding-left:14px;border-left:3px solid var(--soft);font-size:14.5px}
 .eyes b{font-weight:700}
@@ -185,6 +190,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
   .card{grid-column:span 12;min-height:0}
   .well,.under{max-width:100%}
   .bars div{grid-template-columns:96px 1fr}
+  .seers{grid-template-columns:1fr 1fr}
   .who{grid-template-columns:1fr}
 }
 </style>
@@ -256,7 +262,15 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
       <article data-step="2" hidden>
         <p class="kick">Seeing beyond the visible</p>
         <h2>Change the lens</h2>
-        <p>Your eyes catch three colors of light. This satellite catches thirteen, and most are invisible to you. This page downloads nine of them. Put any three on screen as red, green and blue.</p>
+        <p>Your eyes catch three colors of light. Some animals catch more, and each extra kind of light shows them something you miss. Satellites are built on the same idea.</p>
+        <ul class="seers">
+          <li><b>You</b>red, green and blue</li>
+          <li><b>Some snakes</b>add infrared heat, so they find prey in total darkness</li>
+          <li><b>Mantis shrimp</b>add ultraviolet and polarized light</li>
+          <li><b>This satellite</b>adds near and shortwave infrared, thirteen colors in all</li>
+        </ul>
+        <p class="small" style="margin-top:8px"><a href="https://www.youtube.com/watch?v=IiVKwpWXDic" target="_blank" rel="noopener">What does the mantis shrimp see?</a> (video)</p>
+        <p>This page downloads nine of the satellite's colors. Put any three on screen as red, green and blue.</p>
         <div class="row" id="lensBtns"></div>
         <p class="small" id="lensSay" style="margin-top:8px"></p>
         <div class="chan">
@@ -383,6 +397,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
     </div>
     <div class="more">
       <button class="btn" id="again">Try another problem</button>
+      <a class="btn" href="tutorial.html">Make these maps yourself in QGIS</a>
       <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
       <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
     </div>
@@ -433,19 +448,19 @@ const PRESENTER = {
    tools/bake_nisar.py. A scene without one shows the SMAP map instead. */
 const SCENES = {
   farms: {
-    q:"Which fields are being watered?", where:"Southwest Kansas, August 2025", tag:"Farms and water", color:"#19B36B",
-    place:"Haskell County, Kansas", lat:37.60, lon:-100.85, km:14,
-    after:{item:"S2C_MSIL2A_20250822T172921_R055_T14SLG_20250822T223416", date:"2025-08-22"},
-    thermal:{item:"LC08_L2SP_030034_20250821_02_T1", date:"2025-08-21"},
-    look:"Farmland in southwest Kansas on a clear August day. Each circle is one field, watered by a long sprinkler arm that sweeps around its center. Rain alone is not enough for corn here, so the water is pumped from an aquifer deep underground that refills very slowly.",
+    q:"Which fields are being watered?", where:"Western Nebraska, July 2026", tag:"Farms and water", color:"#19B36B",
+    place:"Ogallala, Nebraska", lat:41.16, lon:-101.72, km:26,
+    after:{item:"S2B_MSIL2A_20260703T172859_R055_T14TKL_20260703T211158", date:"2026-07-03"},
+    thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
+    look:"Farmland around Ogallala, Nebraska, in early July. The water near the top is Lake McConaughy, a reservoir on the North Platte River. Each circle is one field, watered by a long sprinkler arm that sweeps around its center. Rain alone is not enough for corn here, so most of these fields pump from the Ogallala aquifer, a huge underground store of water that is named after this town and refills very slowly.",
     ask:"Which circles are being watered right now? How sure are you?",
-    lens:"cir", lensHint:"Try Color infrared. Healthy leaves bounce back near infrared light, so a watered crop glows red while dry stubble stays dull.",
-    index:"ndvi", measure:"Leaves soak up red light and bounce back near infrared. Compare the two and every pixel gets a greenness score between -1 and 1. Out here in August, very green usually means watered.",
-    classes:["Irrigated crops","Everything else"],
+    lens:"cir", lensHint:"Try Color infrared. Healthy leaves bounce back near infrared light, so a watered crop glows red while ripe wheat and dry grass stay dull. The lake goes almost black.",
+    index:"ndvi", thr:0.6, measure:"Leaves soak up red light and bounce back near infrared. Compare the two and every pixel gets a greenness score between -1 and 1. Out here in July, very green usually means watered. Water scores below zero.",
+    classes:["Irrigated crops","Not irrigated land","Water"],
     teachHint:"Look for a field it got wrong, paint the right answer there, and watch the whole map update.",
     each:{km2:0.5, name:"sprinkler circles"},
-    heat:"Watered fields run cooler than dry ones, because evaporating water carries heat away. Scientists turn that cooling into an estimate of how much water each field is using.",
-    radarSay:"Radar echoes change with how rough and how wet the surface is, so tall wet crops and bare soil look different, day or night.",
+    heat:"The lake is the coolest thing here, and watered fields run cooler than dry ones, because evaporating water carries heat away. Scientists turn that cooling into an estimate of how much water each field is using.",
+    radarSay:"Radar echoes change with how rough and how wet the surface is, so tall wet crops and bare soil look different, day or night. The calm lake bounces the pulse away and looks black.",
     why:"Farms use about 70 percent of the fresh water people take from rivers and aquifers. Knowing which fields are irrigated is the first step to knowing how long the water will last."
   },
   flood: {
@@ -790,6 +805,7 @@ function drawSpectrum(){
 /* ---------- step 3: index ---------- */
 function setIndex(key){
   S.ix = {...INDICES[key], key};
+  if(S.scene && S.scene.index===key && S.scene.thr!=null) S.ix.thr=S.scene.thr;   // a scene can suggest its own starting cut-off
   $("#ixA").value=S.ix.a; $("#ixB").value=S.ix.b;
   syncIndex(true);
 }
@@ -954,7 +970,7 @@ const m_has = k => S.model && S.model.has[k];
 const EYES = {
   sun:  {t:"Sunlight, Sentinel-2", text:()=>"This is the camera view you started with. It needs daylight and a clear sky."},
   radar:{t:"Radar, Sentinel-1", text:sc=>"Radar sends its own microwave pulse and listens for the echo, so it works at night and through clouds. Smooth surfaces bounce the pulse away and look dark. Rough or leafy ones scatter it back and look bright. "+(sc.radarSay||"")},
-  heat: {t:"Heat, Landsat", text:sc=>"Landsat measures the heat the ground gives off. "+(sc.heat||"Water and plants stay cooler than pavement and bare soil.")},
+  heat: {t:"Heat, Landsat", text:sc=>"Landsat measures the heat the ground gives off, the same trick a snake uses to hunt in the dark. "+(sc.heat||"Water and plants stay cooler than pavement and bare soil.")},
   nisar:{t:"Soil moisture, NISAR", text:()=>"NISAR is a radar launched in 2025 by NASA and India's space agency. Wet soil sends back a stronger echo than dry soil, and from that NISAR estimates how much water is in the top few centimeters of the ground, in pixels 200 meters wide. That is sharp enough to tell one field from the next. Older soil moisture satellites such as SMAP see it in pixels about 9 km wide, nearly the size of this whole image. These are early, provisional data."},
   soil: {t:"Soil moisture, SMAP", text:()=>"SMAP senses faint natural microwaves from the ground, which change with how wet the soil is. It sees through clouds, but one pixel is about 9 km wide. The white square is your whole image. This map blends SMAP with a computer model to estimate water in the top meter of soil, where roots drink."}
 };
@@ -1199,12 +1215,12 @@ async function findPlace(q){
 async function preflight(){
   const out=$("#checkOut"), rows=[], f=SCENES.farms, fl=SCENES.flood;
   const tryIt=async(name,fn)=>{ out.textContent=`Testing ${name}…`; try{ rows.push(`${name}: ${await fn()}`); }catch(e){ rows.push(`${name}: FAILED (${e.message})`); } };
-  await tryIt("image catalogue", async()=>{ const r=await stacSearch("sentinel-2-l2a",bboxOf(f),"2025-08-20","2025-08-25"); if(!r.length) throw new Error("no results"); return "ok"; });
+  await tryIt("image catalogue", async()=>{ const r=await stacSearch("sentinel-2-l2a",bboxOf(f),addDays(f.after.date,-3),addDays(f.after.date,3)); if(!r.length) throw new Error("no results"); return "ok"; });
   await tryIt("Sentinel-2 pixels", async()=>{ const img=await loadS2(f.after,bboxOf(f)); if(img.nv<N*.9) throw new Error("image mostly empty"); return "ok"; });
   await tryIt("Sentinel-1 radar", async()=>{ const d=await fetchPixels(cropUrl("sentinel-1-rtc",fl.radar.item,bboxOf(fl),`expression=${encodeURIComponent("10*log10(vv_b1)")}&rescale=-25,0`),1); if(!d[3]) throw new Error("empty"); return "ok"; });
   await tryIt("Landsat heat", async()=>{ const d=await fetchPixels(cropUrl("landsat-c2-l2",f.thermal.item,bboxOf(f),"assets=lwir11&rescale=30000,56000&nodata=0"),1); if(!d[3]) throw new Error("empty"); return "ok"; });
   await tryIt("NASA soil moisture map", ()=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res("ok"); i.onerror=()=>rej(new Error("no image"));
-    i.src=wmsUrl("SMAP_L4_Analyzed_Root_Zone_Soil_Moisture",[-106,33,-96,43],"2025-08-22"); }));
+    i.src=wmsUrl("SMAP_L4_Analyzed_Root_Zone_Soil_Moisture",[-106,33,-96,43],f.after.date); }));
   await tryIt("place search", async()=>{ const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name=Greenbelt&count=1&format=json"); if(!(await r.json()).results) throw new Error("no results"); return "ok"; });
   out.innerHTML=rows.map(esc).join("<br>");
 }

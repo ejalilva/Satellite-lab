@@ -99,7 +99,12 @@ the tab switches to NISAR. If a file holds one layer per retrieval algorithm, ch
 an exact HDF5 path. A GeoTIFF of soil moisture in m3/m3 works as `--input` too.
 Scene names are `farms`, `flood`, `fire`, `bloom`.
 
-The .h5 reader was written without a real NISAR file to test against. If it cannot find the
+No computer handy? Open `tools/nisar_colab.ipynb` in Google Colab, which also works in a phone
+browser: https://colab.research.google.com/github/ejalilva/Satellite-lab/blob/main/tools/nisar_colab.ipynb
+It downloads the files with your own Earthdata login, runs the script and hands you
+`nisar-data.js` to upload.
+
+The .h5 reader and the notebook were written without a real NISAR file to test against. If it cannot find the
 layer or the grid coordinates it says so and stops.
 
 ## Where the data comes from

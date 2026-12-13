@@ -4,12 +4,13 @@ A one-page classroom lab. Students pick a real problem, look at it with Sentinel
 infrared, turn light into a measurement, teach a small machine learning model to map it, then see
 the same place by radar, by heat and by soil moisture. It ends on careers.
 
-Everything is in `index.html`. There is nothing to build or install.
+The page is `index.html`. `nisar-data.js` sits beside it and holds NISAR soil moisture for the
+scenes that have it. There is nothing to build or install.
 
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `satellite-lab`.
-2. Upload `index.html` (Add file, Upload files, Commit).
+2. Upload `index.html` and `nisar-data.js` (Add file, Upload files, Commit).
 3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
 
 After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.
@@ -56,11 +57,28 @@ The top of the `<script>` in `index.html` has two blocks marked EDIT ME.
   (https://planetarycomputer.microsoft.com/explore). Delete `thermal` or `radar` from a scene
   and the page looks for the nearest date itself.
 
+## NISAR soil moisture
+
+The Soil moisture tab in "More eyes" shows NISAR at 200 m for any scene that has an entry in
+`nisar-data.js`. A scene without one shows the coarse SMAP map instead. NISAR soil moisture is
+not offered by any open map service yet and the files need an Earthdata login, so the page
+cannot fetch it live. It is stored with the page.
+
+To add a scene, export the soil moisture layer of a NISAR L3 soil moisture granule as a
+georeferenced raster in m3/m3 (GeoTIFF is easiest, any projection), then:
+
+    pip install rasterio numpy pillow
+    python tools/bake_nisar.py --scene farms --input nisar_sm.tif --date 2026-07-14
+
+That crops it to the scene's square and rewrites `nisar-data.js`. Commit the file and the tab
+switches to NISAR. Scene names are `farms`, `flood`, `fire`, `bloom`.
+
 ## Where the data comes from
 
 - Sentinel-2, Sentinel-1 and Landsat images are requested live from the Microsoft Planetary
   Computer. No account or key is needed.
-- The soil moisture map is NASA SMAP Level 4, served by NASA GIBS.
+- Soil moisture is NISAR (NASA and ISRO, from the Alaska Satellite Facility) where a scene has
+  it, otherwise NASA SMAP Level 4 served by NASA GIBS.
 - Place search uses the Open-Meteo geocoding service.
 - The model in the Teach step is a softmax regression on nine Sentinel-2 bands. It runs in the
   student's browser. Nothing a student paints or types is sent anywhere.

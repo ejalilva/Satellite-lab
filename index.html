@@ -393,10 +393,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
   <div class="wrap">
     <p id="foot"></p>
     <p class="pnote" id="checkBox"><button class="btn sm" id="checkBtn">Test the data connections</button> <span id="checkOut">Run this on the classroom wifi before the session.</span></p>
-    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer; the soil moisture map comes from NASA GIBS. Place search by Open-Meteo.</p>
+    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo.</p>
   </div>
 </footer>
 
+<script src="nisar-data.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -426,7 +427,10 @@ const PRESENTER = {
 /* Each scene is a square, km wide, centred on lat/lon.
    "item" values are scene IDs from the Planetary Computer catalogue
    (planetarycomputer.microsoft.com/explore). Leave "thermal" or "radar"
-   out and the page searches for the closest date by itself. */
+   out and the page searches for the closest date by itself.
+   NISAR soil moisture is not served by any open map service yet, so it is
+   stored with the page in nisar-data.js, one small image per scene, made by
+   tools/bake_nisar.py. A scene without one shows the SMAP map instead. */
 const SCENES = {
   farms: {
     q:"Which fields are being watered?", where:"Southwest Kansas, August 2025", tag:"Farms and water", color:"#19B36B",
@@ -527,7 +531,8 @@ const RAMPS = {
   burn: ["#3D0A0A","#C6431A","#F0D79E","#8CC084","#1E6B3A"],
   algae:["#0B2A6B","#2D8FBF","#E9F2C4","#7BC043","#2E6B0E"],
   plain:["#2B0B4E","#3F4D8C","#27808E","#5FC864","#F5E626"],
-  heat: ["#0B0724","#4B0C6B","#A52C60","#ED6925","#F7D13D","#FCFFA4"]
+  heat: ["#0B0724","#4B0C6B","#A52C60","#ED6925","#F7D13D","#FCFFA4"],
+  soil: ["#7A4A1E","#C9A25A","#EAE3A6","#7CC6A0","#2C7FB8","#143C8C"]
 };
 const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F"];
 const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
@@ -705,11 +710,22 @@ function paintHeat(e){
 function curImg(){ const sc=S.scene; if(!sc) return null; return (S.which==="before" && sc._before && S.step<5) ? sc._before : sc._after; }
 function curKey(){ return (S.which==="before" && S.scene._before && S.step<5) ? "before" : "after"; }
 
+// NISAR soil moisture baked for this scene, if there is any
+const nisarOf = () => (window.NISAR && S.id && window.NISAR[S.id]) || null;
+function paintSoil(img,e){
+  paintComposite(img,[2,1,0]);
+  const d=e.data, L=RAMP_LUT.soil, span=Math.max(1,e.hi-e.lo);
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(d[q+3]){ let t=(d[q]-e.lo)/span; t=t<0?0:t>1?1:t; const i=(t*255|0)*3; px[q]=L[i]; px[q+1]=L[i+1]; px[q+2]=L[i+2]; }
+    else { const g=(px[q]*.3+px[q+1]*.5+px[q+2]*.2)*.5|0; px[q]=px[q+1]=px[q+2]=g; }   // no estimate here: show the ground in gray
+  }
+}
 function render(){
   const sc=S.scene, img=curImg(); if(!sc || !img) return;
-  $("#wms").hidden = !(S.step===5 && S.eye==="soil");
+  const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
+  $("#wms").hidden = !(S.step===5 && S.eye==="soil" && !ns);
   if(S.step===5 && S.eye!=="sun"){
-    if(S.eye==="soil") return;
+    if(S.eye==="soil"){ if(ns && sc._nisar){ paintSoil(img,sc._nisar); ctx.putImageData(frame,0,0); } return; }
     const e = sc["_"+S.eye]; if(!e || !e.data) return;
     (S.eye==="heat" ? paintHeat : paintGray)(e);
     ctx.putImageData(frame,0,0);
@@ -939,6 +955,7 @@ const EYES = {
   sun:  {t:"Sunlight, Sentinel-2", text:()=>"This is the camera view you started with. It needs daylight and a clear sky."},
   radar:{t:"Radar, Sentinel-1", text:sc=>"Radar sends its own microwave pulse and listens for the echo, so it works at night and through clouds. Smooth surfaces bounce the pulse away and look dark. Rough or leafy ones scatter it back and look bright. "+(sc.radarSay||"")},
   heat: {t:"Heat, Landsat", text:sc=>"Landsat measures the heat the ground gives off. "+(sc.heat||"Water and plants stay cooler than pavement and bare soil.")},
+  nisar:{t:"Soil moisture, NISAR", text:()=>"NISAR is a radar launched in 2025 by NASA and India's space agency. Wet soil sends back a stronger echo than dry soil, and from that NISAR estimates how much water is in the top few centimeters of the ground, in pixels 200 meters wide. That is sharp enough to tell one field from the next. Older soil moisture satellites such as SMAP see it in pixels about 9 km wide, nearly the size of this whole image. These are early, provisional data."},
   soil: {t:"Soil moisture, SMAP", text:()=>"SMAP senses faint natural microwaves from the ground, which change with how wet the soil is. It sees through clouds, but one pixel is about 9 km wide. The white square is your whole image. This map blends SMAP with a computer model to estimate water in the top meter of soil, where roots drink."}
 };
 async function findItem(collection,sc,days,ok){
@@ -991,11 +1008,32 @@ function showSoil(){
 async function setEye(kind){
   const sc=S.scene; S.eye=kind;
   $$("#eyeBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.eye===kind)));
-  $("#eyeT").textContent=EYES[kind].t; $("#eyeText").textContent=EYES[kind].text(sc);
+  const E = kind==="soil" && nisarOf() ? EYES.nisar : EYES[kind];
+  $("#eyeT").textContent=E.t; $("#eyeText").textContent=E.text(sc);
   $("#eyeLegend").hidden=true; $("#soilLegend").hidden=true; $("#eyeRead").textContent="";
   hideFail(); setChip();
   if(kind==="sun"){ render(); return; }
-  if(kind==="soil"){ showSoil(); render(); setChip(); return; }
+  if(kind==="soil"){
+    const ns=nisarOf();
+    if(!ns){ showSoil(); render(); setChip(); return; }
+    if(!sc._nisar){
+      const tok=S.token;
+      try{
+        const data=await fetchPixels(ns.png,1), h=new Uint32Array(256); let n=0;
+        for(let p=0;p<N;p++) if(data[4*p+3]){ h[data[4*p]]++; n++; }
+        let lo=0, hi=255, acc=0;
+        for(let v=0;v<256;v++){ acc+=h[v]; if(acc<n*.02) lo=v; if(acc<n*.98) hi=v; }
+        sc._nisar={data, date:ns.date, max:ns.max||0.6, lo, hi:Math.max(hi,lo+1)};
+      }catch(e){ delete window.NISAR[S.id]; if(tok===S.token && S.eye==="soil") setEye("soil"); return; }   // unreadable file: fall back to SMAP
+      if(tok!==S.token || S.eye!=="soil" || S.step!==5) return;
+    }
+    const e=sc._nisar, pc=v=>Math.round(v/255*e.max*100);
+    setChip(); render();
+    $("#eyeLegend").hidden=false; $("#lgBar").style.background=rampCss("soil");
+    $("#lgLo").textContent=`dry, ${pc(e.lo)}%`; $("#lgHi").textContent=`wet, ${pc(e.hi)}%`;
+    $("#eyeRead").textContent="Percent of the soil's volume that is water. Tap the image to read a spot. Gray means NISAR made no estimate there, which happens over water, towns and thick forest.";
+    return;
+  }
   if(!sc["_"+kind]){
     const tok=S.token; busy(kind==="radar" ? "Asking Sentinel-1 for a radar image…" : "Asking Landsat for a heat image…");
     try{ await loadEye(kind); }catch(e){ if(tok===S.token && S.eye===kind){ busy(false); fail(e.message, ()=>setEye(kind)); } return; }
@@ -1021,14 +1059,16 @@ function setChip(){
   if(S.step<5 && S.which==="before" && sc.before) date=sc.before.date;
   if(S.step===5 && S.eye==="radar"){ who="Sentinel-1 radar"; date=(sc._radar||sc.radar||{}).date||date; }
   if(S.step===5 && S.eye==="heat"){ who="Landsat thermal"; date=(sc._heat||sc.thermal||{}).date||date; }
-  if(S.step===5 && S.eye==="soil"){ who="SMAP soil moisture"; }
+  const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
+  if(S.step===5 && S.eye==="soil"){ who = ns ? "NISAR soil moisture" : "SMAP soil moisture"; if(ns && ns.date) date=ns.date; }
   $("#chip").innerHTML=`<b>${esc(sc.place)}</b>${who}, ${niceDate(date)}`;
-  const soil = S.step===5 && S.eye==="soil";
+  const soil = S.step===5 && S.eye==="soil" && !ns;
   $("#scale").hidden=soil;
   const target=sc.km*0.25, nice=[0.5,1,2,5,10,20,50].reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
   $("#scale i").style.width=(nice/sc.km*100)+"%"; $("#scale").style.width="100%";
-  $("#scale span").textContent=`${nice} km / ${(nice*0.621).toFixed(nice<2?1:0)} mi`;
-  $("#credit").textContent = soil ? "Soil moisture: NASA SMAP Level 4, served by NASA GIBS."
+  $("#scale span").textContent=`${nice} km / ${(nice*0.621).toFixed(nice<10?1:0)} mi`;
+  $("#credit").textContent = ns ? "Soil moisture: NISAR, NASA and ISRO, provisional data from the Alaska Satellite Facility."
+    : soil ? "Soil moisture: NASA SMAP Level 4, served by NASA GIBS."
     : "Contains modified Copernicus Sentinel data or NASA/USGS Landsat data, served by the Microsoft Planetary Computer.";
 }
 function fillScene(){
@@ -1224,6 +1264,8 @@ function init(){
     else if(S.step===2){ if(!img.valid[p]) return; const used=S.pins.map(pn=>pn.c), c=[0,1,2].find(i=>!used.includes(i));
       if(c==null){ const old=S.pins.shift(); S.pins.push({p,c:old.c}); } else S.pins.push({p,c}); drawSpectrum(); render(); }
     else if(S.step===3 && S.ix){ const v=getIndex(img,S.ix.a,S.ix.b)[p]; if(v===v) $("#thrVal").textContent=`${S.ix.thr.toFixed(2)}. The pixel you tapped scores ${v.toFixed(2)}.`; }
+    else if(S.step===5 && S.eye==="soil" && S.scene._nisar && nisarOf()){ const e=S.scene._nisar;
+      $("#eyeRead").textContent = e.data[4*p+3] ? `That spot: about ${Math.round(e.data[4*p]/255*e.max*100)}% water by volume when NISAR passed over.` : "NISAR made no estimate at that spot."; }
     else if(S.step===5 && S.eye==="heat" && S.scene._heat){ const d=S.scene._heat.data; if(d[4*p+3]){ const c=dnToC(d[4*p]); $("#eyeRead").textContent=`That spot was about ${Math.round(cToF(c))} °F (${Math.round(c)} °C) when Landsat passed over.`; } }
   });
   view.addEventListener("pointermove",e=>{ if(!painting) return; paintAt(e); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); });

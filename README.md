@@ -1,0 +1,66 @@
+# Borrow a satellite
+
+A one-page classroom lab. Students pick a real problem, look at it with Sentinel-2, switch to
+infrared, turn light into a measurement, teach a small machine learning model to map it, then see
+the same place by radar, by heat and by soil moisture. It ends on careers.
+
+Everything is in `index.html`. There is nothing to build or install.
+
+## Put it online with GitHub Pages
+
+1. Create a new public repository on GitHub, for example `satellite-lab`.
+2. Upload `index.html` (Add file, Upload files, Commit).
+3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
+
+After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.
+To put it on an existing site instead, copy `index.html` there under any name, for example
+`lab.html`.
+
+You can also open `index.html` by double-clicking it. It needs an internet connection either way.
+
+## Before the session
+
+Open the page with `?presenter` on the end of the address, for example
+`https://YOUR-USERNAME.github.io/satellite-lab/?presenter`. That adds:
+
+- the minutes for each step along the top,
+- a talking prompt in a dashed box on each step,
+- a "Test the data connections" button at the bottom of the page. Press it on the classroom
+  wifi. Every line should say ok.
+
+Students use the plain address without `?presenter`.
+
+Links can open straight at a scene and step: `#flood/3` is the flood scene at Measure.
+The scene names are `farms`, `flood`, `fire`, `bloom`.
+
+## A 30 minute run
+
+| Minutes | What |
+| --- | --- |
+| 0 to 4 | Who you are and what the lab does. Students open the page. |
+| 4 to 5 | Pick: everyone chooses a problem. |
+| 5 to 7 | Look: what can you tell from a normal picture, and what can't you? |
+| 7 to 10 | Change the lens: infrared presets, then tap two different things and compare curves. |
+| 10 to 13 | Measure: move the line. Let them disagree about where it goes. |
+| 13 to 17 | Teach a computer: paint examples, fix a mistake, flip Before and After. |
+| 17 to 19 | More eyes: radar, heat, soil moisture. |
+| 19 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
+
+## Changing things
+
+The top of the `<script>` in `index.html` has two blocks marked EDIT ME.
+
+- `PRESENTER`: your name, role, quote and the list of problems on the last screen.
+- `SCENES`: one entry per card. Change `lat`, `lon` and `km` to move or resize the square.
+  `item` is a scene ID from the Planetary Computer catalogue
+  (https://planetarycomputer.microsoft.com/explore). Delete `thermal` or `radar` from a scene
+  and the page looks for the nearest date itself.
+
+## Where the data comes from
+
+- Sentinel-2, Sentinel-1 and Landsat images are requested live from the Microsoft Planetary
+  Computer. No account or key is needed.
+- The soil moisture map is NASA SMAP Level 4, served by NASA GIBS.
+- Place search uses the Open-Meteo geocoding service.
+- The model in the Teach step is a softmax regression on nine Sentinel-2 bands. It runs in the
+  student's browser. Nothing a student paints or types is sent anywhere.

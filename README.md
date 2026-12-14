@@ -10,8 +10,9 @@ The files:
 
 - `index.html`: the lab.
 - `photos/` (optional): copies of the three opening photos, see "The opening photos" below.
-- `advice.html`: four pieces of career advice for students to read later. The last screen of
-  the lab links to it. It is plain text, so edit the wording directly in the file.
+- `advice.html`: four pieces of career advice for students to read later, each with a
+  picture or a video. The last screen of the lab links to it. Edit the wording directly in
+  the file. Two pictures load from ehsanjalilvand.com and two videos from YouTube.
 - `nisar-data.js`: NISAR soil moisture for the scenes that have it.
 - `tools/bake_nisar.py`: prepares a NISAR soil moisture raster for a scene.
 
@@ -49,13 +50,13 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
 | Minutes | What |
 | --- | --- |
 | 0 to 2 | Who you are. Students open the page. |
-| 2 to 5 | Start: flip the two photos, drag the wavelength slider, then everyone picks a problem. |
+| 2 to 5 | Start: eye, camera, the two animal photos, the wavelength slider, a satellite, a fleet of satellites. Then everyone picks a problem. |
 | 5 to 7 | Look: what can you tell from a normal picture? Press + and zoom to 10 m pixels. |
 | 7 to 10 | Change the lens: infrared presets, then tap two different things and compare curves. |
 | 10 to 13 | Measure: move the line. Let them disagree about where it goes. |
 | 13 to 18 | Teach a computer: paint two labels, press Train, fix a mistake, train again. Then Compare all three learners and try one stress test. |
 | 18 to 20 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
-| 20 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
+| 20 to 30 | Your turn: the jobs, "What problem would you chase?", your own story, questions. |
 
 ## What the views are made of
 
@@ -108,7 +109,7 @@ Combine with the presenter view like this: `?look=poster&presenter`.
 
 The top of the `<script>` in `index.html` has two blocks marked EDIT ME.
 
-- `PRESENTER`: your name, role, quote and the list of problems on the last screen.
+- `PRESENTER`: your name, role, website and the link to your journey page.
 - `SCENES`: one entry per card. Change `lat`, `lon` and `km` to move or resize the square.
   `item` is a scene ID from the Planetary Computer catalogue
   (https://planetarycomputer.microsoft.com/explore). Delete `thermal` or `radar` from a scene

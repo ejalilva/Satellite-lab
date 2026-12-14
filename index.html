@@ -109,7 +109,13 @@ a{color:var(--link)}
 .nopic{display:none;position:absolute;inset:0;padding:16px;color:#fff;font-size:14px;align-items:center;text-align:center}
 .pic.missing img{display:none}
 .pic.missing .nopic{display:flex}
-.shot .seg{align-self:flex-start}
+.segrow{display:flex;align-items:center;gap:8px}
+.ibtn{flex:none;width:32px;height:32px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--card);color:var(--ink);font:italic 700 17px/1 Georgia,"Times New Roman",serif;padding:0}
+.ibtn[aria-expanded="true"]{background:var(--ink);color:var(--card)}
+.info{grid-column:1/-1;font-size:14.5px;border-top:1px solid var(--line);padding-top:10px}
+.info ul{margin:0;padding-left:18px}
+.info li+li{margin-top:7px}
+.info cite{font-style:normal;color:var(--ink2)}
 .shot .seg button{padding:7px 10px;font-size:14px}
 .shot figcaption{font-size:14.5px;min-height:5.8em}
 .shot small{font-size:12px;color:var(--ink2)}
@@ -381,9 +387,9 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
             <img class="b half" alt="The same flower photographed in ultraviolet light, with a dark patch around its center" referrerpolicy="no-referrer" data-local="photos/flower-visible-uv.jpg" data-remote="https://upload.wikimedia.org/wikipedia/commons/6/6b/Mimulus_nectar_guide_UV_VIS.jpg">
             <p class="nopic">The flower photo did not load. In ultraviolet, a dark patch on the petals points bees to the nectar.</p>
           </div>
-          <div class="seg" role="group" aria-label="Whose eyes">
+          <div class="segrow"><div class="seg" role="group" aria-label="Whose eyes">
             <button data-show="a" data-nm="550" aria-pressed="true" data-cap="A monkeyflower, the way you see it.">You</button><button data-show="b" data-nm="350" aria-pressed="false" data-cap="The same flower in ultraviolet. The dark patch points bees to the nectar. Mantis shrimp see ultraviolet too. You can't.">A bee</button>
-          </div>
+          </div><button class="ibtn" aria-expanded="false" aria-controls="infoBee" aria-label="More about how bees and other animals see color">i</button></div>
           <figcaption>A monkeyflower, the way you see it.</figcaption>
           <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg" target="_blank" rel="noopener">Plantsurfer, Wikimedia Commons, CC BY-SA</a></small>
         </figure>
@@ -393,12 +399,27 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
             <img class="b" alt="The same scene in thermal infrared: the hand glows through the bag and the glasses look black" referrerpolicy="no-referrer" data-local="photos/hands-infrared.jpg" data-remote="https://www.spitzer.caltech.edu/system/avm_images/binaries/2156/larger/sig08-004b.jpg">
             <p class="nopic">The photo did not load. In heat, a hand shows through a black plastic bag, and clear glasses turn dark.</p>
           </div>
-          <div class="seg" role="group" aria-label="Whose eyes">
+          <div class="segrow"><div class="seg" role="group" aria-label="Whose eyes">
             <button data-show="a" data-nm="550" aria-pressed="true" data-cap="A hand hidden inside a black plastic bag.">You</button><button data-show="b" data-nm="10000" aria-pressed="false" data-cap="The same scene in heat. The bag turns see-through and the glasses go dark. Pit vipers sense heat like this, only much blurrier, and hunt in total darkness.">A pit viper</button>
-          </div>
+          </div><button class="ibtn" aria-expanded="false" aria-controls="infoViper" aria-label="More about how pit vipers sense heat">i</button></div>
           <figcaption>A hand hidden inside a black plastic bag.</figcaption>
           <small>Photos: NASA/JPL-Caltech/R. Hurt (SSC)</small>
         </figure>
+        <div class="info" id="infoBee" hidden>
+          <ul>
+            <li>The colors in the ultraviolet photo were chosen by the camera. We can measure what a bee can tell apart, but nobody knows what ultraviolet looks like to it.</li>
+            <li>Bees have three kinds of light-catching cell, tuned to ultraviolet, blue and green. None is tuned to red. In 1914 Karl von Frisch trained bees to find sugar on a colored card, and they picked it out from gray cards of every brightness. Ultraviolet mixed with yellow is a color of its own for them, called bee purple. <cite>Hempel de Ibarra, Vorobyev and Menzel, 2014, <a href="https://doi.org/10.1007/s00359-014-0915-1" target="_blank" rel="noopener">Journal of Comparative Physiology A 200, 411–433</a>.</cite></li>
+            <li>Birds have four kinds of cone. Wild hummingbirds learned to tell ultraviolet mixed with red from plain red, a color we have no name for. <cite>Stoddard and others, 2020, <a href="https://doi.org/10.1073/pnas.1919377117" target="_blank" rel="noopener">PNAS 117, 15112–15122</a>.</cite></li>
+            <li>More kinds of cell does not mean better color vision. Mantis shrimp have twelve, yet they were poor at telling similar colors apart. <cite>Thoen, How, Chiou and Marshall, 2014, <a href="https://research-information.bris.ac.uk/en/publications/a-different-form-of-color-vision-in-mantis-shrimp/" target="_blank" rel="noopener">Science 343, 411–413</a>.</cite></li>
+          </ul>
+        </div>
+        <div class="info" id="infoViper" hidden>
+          <ul>
+            <li>This picture comes from a heat camera. A viper's own heat picture is far blurrier, and nobody knows what it looks like to the snake.</li>
+            <li>A pit viper has a small pit on each side of its face. Heat from warm prey warms a thin membrane inside, where nerve endings carry a heat-sensing molecule called TRPA1. The pit feels warmth; it does not see light the way an eye does. <cite>Gracheva and others, 2010, <a href="https://www.nature.com/articles/nature08943" target="_blank" rel="noopener">Nature 464, 1006–1011</a>.</cite></li>
+            <li>In a rattlesnake's brain, signals from the pits and from the eyes arrive in the same place, and some nerve cells fire only when both are active. So heat is probably part of what the snake sees. <cite>Newman and Hartline, 1981, <a href="https://experts.umn.edu/en/publications/integration-of-visual-and-infrared-information-in-bimodal-neurons/" target="_blank" rel="noopener">Science 213, 789–791</a>.</cite></li>
+          </ul>
+        </div>
       </div>
       <div class="wavebox">
         <svg id="waveSvg" viewBox="0 0 560 122" role="img" aria-label="A wave drawn at the chosen wavelength, above a ruler that runs from ultraviolet through visible light, infrared and heat to microwaves"></svg>
@@ -1798,6 +1819,11 @@ function initLight(){
     seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
     fig.querySelector("figcaption").textContent=b.dataset.cap;
     setWave(+b.dataset.nm);
+  }));
+  $$(".ibtn").forEach(b=>b.addEventListener("click",()=>{
+    const panel=$("#"+b.getAttribute("aria-controls")), open=panel.hidden;
+    $$(".info").forEach(x=>{ x.hidden=true; }); $$(".ibtn").forEach(x=>x.setAttribute("aria-expanded","false"));
+    if(open){ panel.hidden=false; b.setAttribute("aria-expanded","true"); }
   }));
   $("#waveIn").addEventListener("input",e=>setWave(nmOf(+e.target.value),true));
   $("#waveSvg").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*WAVE.W;

@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrow a satellite · Collaboration preview</title>
+<meta name="description" content="A hands-on lab: pick a real problem, look at it through a satellite, and teach a computer to map it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+/* Which look the page wears: "map" (topographic map sheet), "poster" (false color) or "notebook" (field book).
+   Change DEFAULT_LOOK to switch it for everyone, or add ?look=poster to the address to preview one. */
+(function(){
+  var DEFAULT_LOOK="poster";
+  var FONTS={
+    map:["Archivo:wdth,wght@62..125,400..900","Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400","Libre+Caslon+Text:ital@0;1"],
+    poster:["Barlow+Condensed:wght@600;700;800","Barlow:wght@400;500;600;700"],
+    notebook:["Shantell+Sans:wght@500;700","Atkinson+Hyperlegible:wght@400;700"]
+  };
+  var q=new URLSearchParams(location.search).get("look"), look=FONTS[q]?q:DEFAULT_LOOK;
+  document.documentElement.setAttribute("data-look",look);
+  FONTS[look].forEach(function(f){ var l=document.createElement("link"); l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap"; document.head.appendChild(l); });
+})();
+</script>
+<style>
+/* Three looks share one layout. The default is "map" (a topographic map sheet).
+   Add ?look=poster or ?look=notebook to the address to try the others. */
+:root{
+  --paper:#F1F4EC; --card:#FFFFFF; --field:#FFFFFF; --ink:#15171A; --ink2:#4D5560; --line:#B7C0B2; --soft:#DCE2D6;
+  --well:#0E1319; --accent:#C1272D; --accent-dark:#9A1C21; --on-accent:#FFFFFF; --link:#1B5FA6; --water:#1B6DB3;
+  --inv:#15171A; --on-inv:#FFFFFF; --on-inv2:#C8CED6; --mark:#FFD21F;
+  --r:2px; --r-lg:3px; --bw:1.5px;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Libre Franklin","Helvetica Neue",Arial,sans-serif; --note:"Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --h-weight:800; --h-stretch:116%; --h-track:-.012em; --h-case:none; --h-lh:1.06;
+  --c0:#FF2E88; --c1:#19D3F3; --c2:#FFD21F;
+}
+html[data-look="poster"]{
+  color-scheme:dark;
+  --paper:#0D1124; --card:#171D3A; --field:#0F1430; --ink:#F3F5FF; --ink2:#AEB7DC; --line:#3A4380; --soft:#2A3162;
+  --well:#04060D; --accent:#FF3D6E; --accent-dark:#FF6B8F; --on-accent:#0D1124; --link:#6FD6FF; --water:#35E0E0;
+  --inv:#F3F5FF; --on-inv:#0D1124; --on-inv2:#3A4380; --mark:#C4124A;
+  --r:0px; --r-lg:0px; --bw:2px;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:"Barlow","Helvetica Neue",Arial,sans-serif; --note:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --h-weight:800; --h-stretch:100%; --h-track:.005em; --h-case:uppercase; --h-lh:.95;
+}
+html[data-look="notebook"]{
+  --paper:#EDF2E4; --card:#FFFFFF; --field:#FFFFFF; --ink:#1D2948; --ink2:#566180; --line:#B5C2AE; --soft:#DAE3D2;
+  --well:#141B2E; --accent:#C8372D; --accent-dark:#A32A22; --on-accent:#FFFFFF; --link:#1F52B0; --water:#1F52B0;
+  --inv:#1D2948; --on-inv:#FFFFFF; --on-inv2:#C9D2E8; --mark:#FFE45C;
+  --r:12px 4px 11px 5px / 5px 11px 4px 12px; --r-lg:16px 5px 14px 6px / 6px 14px 5px 16px; --bw:2px;
+  --display:"Shantell Sans","Comic Sans MS","Trebuchet MS",sans-serif; --body:"Atkinson Hyperlegible","Verdana",Arial,sans-serif; --note:"Shantell Sans","Comic Sans MS",sans-serif;
+  --h-weight:700; --h-stretch:100%; --h-track:0; --h-case:none; --h-lh:1.12;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
+html[data-look="notebook"] body{background-image:linear-gradient(rgba(60,110,80,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(60,110,80,.13) 1px,transparent 1px);background-size:22px 22px}
+h1,h2{font-family:var(--display);font-weight:var(--h-weight);font-stretch:var(--h-stretch);letter-spacing:var(--h-track);text-transform:var(--h-case);line-height:var(--h-lh);margin:0}
+h3{margin:0}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+a{color:var(--link)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+
+/* top bar: the progress line is the spectrum of light, visible on the left, invisible (striped) on the right */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:var(--bw) solid var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding-top:10px;padding-bottom:10px}
+.brand{font:var(--h-weight) 18px/1 var(--display);font-stretch:var(--h-stretch);text-transform:var(--h-case);background:none;border:0;padding:6px 0;white-space:nowrap}
+.steps{flex:1;position:relative;min-width:0}
+.steps::before{content:"";position:absolute;left:0;right:0;top:9px;height:8px;
+  background:linear-gradient(90deg,#6A3FD6 0%,#2C7BE5 6%,#19B36B 12%,#F2C81A 18%,#E8452C 25%,#9B2433 38%,#6B3145 58%,#59647C 80%,#8A93A6 100%)}
+.steps::after{content:"";position:absolute;left:27%;right:0;top:9px;height:8px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.42) 0 2px,transparent 2px 6px)}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative;z-index:1}
+.steps button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12.5px/1.1 var(--body);color:var(--ink2)}
+.steps button i{width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--ink);display:block;transition:transform .15s}
+.steps button[aria-current="step"]{color:var(--ink)}
+.steps button[aria-current="step"] i{background:var(--ink);transform:scale(1.12);box-shadow:0 0 0 4px var(--paper)}
+.steps button.done i{background:var(--ink2);border-color:var(--ink2)}
+.steps button:disabled{cursor:default;opacity:.55}
+.steps em{font-style:normal;font-weight:500;color:var(--accent);display:none}
+.presenter .steps em{display:block}
+
+/* pick */
+.pick{padding-top:44px;padding-bottom:56px}
+.pick h1{font-size:clamp(36px,6.4vw,72px);max-width:17ch}
+.pick h2{font-size:clamp(28px,4.4vw,48px);margin-top:52px;max-width:20ch}
+.pick .lead{font-size:clamp(17px,2.1vw,21px);max-width:60ch;margin-top:18px;color:var(--ink2)}
+/* the opening: the same thing seen in two kinds of light, and a ruler of wavelengths */
+.see{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.see figure{margin:0;min-width:0}
+.see svg{display:block;width:100%;height:auto}
+.see text{font:600 10.5px var(--body)}
+.see figcaption{margin-top:8px;font-size:16px;max-width:46ch}
+.light{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shot{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pic{position:relative;aspect-ratio:5/6;background:var(--well);overflow:hidden;border-radius:var(--r-lg)}
+.pic img{position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;object-fit:cover;transition:opacity .35s}
+.pic img.half{width:200%}
+.pic img.half.b{left:-100%}
+.pic .b{opacity:0}
+.pic[data-show="b"] .b{opacity:1}
+.pic[data-show="b"] .a{opacity:0}
+.nopic{display:none;position:absolute;inset:0;padding:16px;color:#fff;font-size:14px;align-items:center;text-align:center}
+.pic.missing img{display:none}
+.pic.missing .nopic{display:flex}
+.segrow{display:flex;align-items:center;gap:8px}
+.ibtn{flex:none;width:32px;height:32px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--card);color:var(--ink);font:italic 700 17px/1 Georgia,"Times New Roman",serif;padding:0}
+.ibtn[aria-expanded="true"]{background:var(--ink);color:var(--card)}
+.info{grid-column:1/-1;font-size:14.5px;border-top:1px solid var(--line);padding-top:10px}
+.info ul{margin:0;padding-left:18px}
+.info li+li{margin-top:7px}
+.info cite{font-style:normal;color:var(--ink2)}
+.shot .seg button{padding:7px 10px;font-size:14px}
+.shot figcaption{font-size:14.5px;min-height:5.8em}
+.shot small{font-size:12px;color:var(--ink2)}
+.wavebox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px}
+.wavebox svg{display:block;width:100%;height:auto;cursor:pointer}
+.wavebox text{font:500 11.5px var(--body);fill:var(--ink2)}
+.devs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.dev{border:0;background:none;padding:0;color:var(--ink2);font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;opacity:.75}
+.dev img{display:block;width:100%;max-width:64px;height:auto;border-radius:50%}
+.dev[aria-pressed="true"]{opacity:1;color:var(--ink);font-weight:700}
+.dev[aria-pressed="true"] img{outline:3px solid var(--ink);outline-offset:1px}
+.cards{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:34px}
+.card{grid-column:span 3;text-align:left;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;transition:transform .12s, box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--ink)}
+.card b{font:var(--h-weight) 22px/1.12 var(--display);font-stretch:var(--h-stretch);text-transform:var(--h-case)}
+.card span{color:var(--ink2);font-size:14.5px}
+.card u{text-decoration:none;margin-top:auto;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card u::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--k,#888)}
+.card.place{grid-column:span 12;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 22px;border-style:dashed;cursor:default}
+.card.place:hover{transform:none;box-shadow:none}
+.card.place .t{flex:1 1 260px}
+.placeform{display:flex;gap:8px;flex:1 1 380px;flex-wrap:wrap}
+.placeform input{flex:1 1 200px;padding:11px 12px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--field);min-width:0}
+.hits{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.hits p{color:var(--ink2);font-size:14.5px}
+
+.btn{border:var(--bw) solid var(--ink);background:var(--card);border-radius:var(--r);padding:10px 16px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-block}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.go:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn[aria-pressed="true"]{background:var(--inv);border-color:var(--inv);color:var(--on-inv)}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:28px;padding-top:22px;padding-bottom:48px;align-items:start}
+.stage{position:sticky;top:76px}
+.frame,.under{width:100%;max-width:calc(100vh - 200px);min-width:min(100%,280px);margin-left:auto;margin-right:auto}
+.well{position:relative;background:var(--well);border-radius:var(--r-lg);overflow:hidden;aspect-ratio:1/1;width:100%}
+.well canvas{display:block;width:100%;height:100%}
+.well.paint canvas{cursor:crosshair;touch-action:none}
+.chip,.scale{pointer-events:none}
+.well{-webkit-user-select:none;user-select:none}
+.chip{position:absolute;left:10px;top:10px;background:rgba(10,16,26,.84);color:#fff;border-radius:var(--r);padding:6px 10px;font-size:13px;line-height:1.3;max-width:calc(100% - 20px)}
+.chip b{display:block;font-weight:600}
+.scale{position:absolute;left:12px;bottom:12px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 2px #000}
+.scale i{display:block;height:6px;border:2px solid #fff;border-top:0;margin-bottom:3px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border:0;border-radius:var(--r);background:rgba(10,16,26,.84);color:#fff;font:700 24px/1 var(--body);display:grid;place-items:center;padding:0}
+.zoom button:disabled{opacity:.4;cursor:default}
+.zoom button[aria-pressed="true"]{background:#FFD21F;color:#15171A}
+.zhint{position:absolute;right:58px;bottom:10px;max-width:calc(100% - 70px);background:#FFD21F;color:#15171A;border-radius:var(--r);padding:8px 10px;font-size:13.5px;font-weight:600;pointer-events:none}
+.well.zooming canvas{cursor:zoom-in}
+.busy,.fail{position:absolute;inset:0;background:rgba(10,16,26,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.fail .btn{color:#15171A;background:#fff;border-color:#fff}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wms{position:absolute;inset:0;background:#0b1626}
+.wms img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.wms .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 2px #000}
+.wms .pin::after{content:"your image";position:absolute;left:18px;top:-5px;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000}
+.under{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.credit{font-size:12.5px;color:var(--ink2);flex:1 1 220px}
+.res{font-size:13px;font-weight:600;color:var(--ink2);flex:1 1 100%}
+.seg{display:inline-flex;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 14px;font-weight:600;font-size:14.5px}
+.seg button[aria-pressed="true"]{background:var(--inv);color:var(--on-inv)}
+
+.panel h2{font-size:clamp(28px,3.5vw,42px)}
+.panel .kick{font:italic 400 16px/1.3 var(--note);color:var(--water);margin-bottom:6px}
+.panel article>p{margin-top:12px;max-width:58ch}
+.panel .ask{border-left:4px solid var(--accent);padding:4px 0 4px 12px;font-weight:500}
+.pnote{display:none;margin-top:14px;border:2px dashed var(--accent);border-radius:var(--r);padding:10px 12px;font-size:14.5px}
+.presenter .pnote{display:block}
+.facts{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.facts li{background:var(--card);padding:10px 12px;font-size:14.5px}
+.facts b{display:block;font:var(--h-weight) 19px/1.2 var(--display);font-stretch:var(--h-stretch)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;margin-top:14px}
+.box h3{font:700 16px/1.25 var(--body);margin-bottom:6px}
+select{padding:7px 8px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--field);max-width:100%}
+.chan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.chan label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}
+.chan label::before{content:"";height:5px;background:var(--k)}
+.spec{width:100%;height:auto;display:block;margin-top:6px}
+.spec text{font:500 11.5px var(--body);fill:var(--ink2)}
+.spec .mk{cursor:pointer}
+.small{font-size:14px;color:var(--ink2)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600;margin-top:10px}
+.formula span{font:700 20px/1 var(--display)}
+#hist{width:100%;height:84px;display:block;margin-top:10px;background:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.read{font:var(--h-weight) clamp(20px,2.3vw,25px)/1.2 var(--display);font-stretch:var(--h-stretch);margin-top:12px}
+.read small{display:block;font:500 15px/1.4 var(--body);color:var(--ink2);margin-top:4px;font-stretch:100%}
+.cls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cls button{display:flex;align-items:center;gap:8px;border:var(--bw) solid var(--ink);background:var(--card);border-radius:999px;padding:8px 14px 8px 10px;font-weight:600}
+.cls button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--k);border:2px solid var(--ink)}
+.cls button[aria-pressed="true"]{background:var(--inv);border-color:var(--inv);color:var(--on-inv)}
+.cls button[aria-pressed="true"]::before{border-color:var(--on-inv)}
+.groups{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;font-weight:600}
+.groups span{display:flex;align-items:center;gap:6px}
+.groups i{width:14px;height:14px;background:var(--k);border:1.5px solid var(--ink)}
+.todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px;counter-reset:t}
+.todo>li{counter-increment:t;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.todo>li::before{content:counter(t);width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
+.todo>li.done::before{content:"\2713";background:var(--ink);color:var(--card)}
+.todo .cls{margin-top:8px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.thumb{border:var(--bw) solid var(--line);background:var(--card);border-radius:var(--r);padding:6px;text-align:left;font-size:13px;line-height:1.3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.thumb canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.thumb b{font-weight:700}
+.thumb[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.builds{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px;font-size:15px}
+.builds a{font-weight:700}
+.builds span{display:block;color:var(--ink2)}
+.ways{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-top:16px}
+.ways>div{background:var(--card);padding:12px 14px}
+.ways h3{font:700 16px/1.25 var(--body)}
+.ways p{font-size:14.5px;margin-top:4px}
+.legend{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}
+.legend i{flex:1;height:10px}
+.eyes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.eyes li{padding-left:14px;border-left:3px solid var(--soft);font-size:14.5px}
+.eyes b{font-weight:700}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* the small moving diagrams in "More eyes" */
+.how svg{display:block;width:100%;height:auto;margin-bottom:10px}
+.how text{font:600 10.5px var(--body)}
+.ray{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:5 9;animation:march 1s linear infinite}
+.ray.thin{stroke-width:1.4;stroke-dasharray:3 11}
+.ray.slow{animation-duration:1.7s}
+.drift{animation:drift 9s linear infinite}
+@keyframes march{to{stroke-dashoffset:-14}}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(340px)}}
+
+/* you */
+.you{padding-top:40px;padding-bottom:64px}
+.you h1{font-size:clamp(36px,6vw,68px);max-width:14ch}
+.you .lead{font-size:clamp(17px,2vw,20px);max-width:60ch;margin-top:16px}
+.mine{margin-top:18px;font-weight:600;border-left:4px solid var(--accent);padding-left:12px;max-width:60ch}
+.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);overflow:hidden;margin-top:28px}
+.who div{background:var(--card);padding:14px}
+.who b{font:700 16.5px/1.2 var(--body);display:block;margin-bottom:6px}
+.who span{font-size:14.5px;color:var(--ink2)}
+.jobs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:34px}
+.jobs h3{font:700 19px/1.2 var(--body);margin-bottom:6px}
+.jobs p{max-width:52ch}
+.tags{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);padding:5px 10px;font-weight:600;font-size:14.5px}
+.jobs dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.jobs dt{font-weight:700}
+.jobs dd{margin:0;color:var(--ink2)}
+.chase{margin-top:44px;background:var(--inv);color:var(--on-inv);border-radius:var(--r-lg);padding:26px}
+.chase h2{font-size:clamp(26px,3.6vw,38px)}
+.chase form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chase input{flex:1 1 260px;padding:12px;border-radius:var(--r);border:var(--bw) solid var(--on-inv);background:#fff;color:#15171A;min-width:0}
+.chase output{display:block;font:var(--h-weight) clamp(22px,3vw,32px)/1.15 var(--display);font-stretch:var(--h-stretch);margin-top:16px;color:var(--mark)}
+.chase p{margin-top:10px;color:var(--on-inv2)}
+.more{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color:var(--ink2)}
+
+/* ---- look: map sheet ---- */
+html[data-look="map"] .well{border-radius:0}
+html[data-look="map"] .scale i{height:7px;border:1px solid #fff;background:repeating-linear-gradient(90deg,#fff 0 25%,#15171A 25% 50%)}
+html[data-look="map"] .card u::before{border-radius:0;transform:rotate(45deg)}
+html[data-look="map"] .steps button i{border-width:2.5px}
+/* ---- look: false color poster ---- */
+html[data-look="poster"] .top{border-bottom-color:var(--line)}
+html[data-look="poster"] .pick h1{font-size:clamp(46px,9vw,112px);max-width:18ch}
+html[data-look="poster"] .you h1{font-size:clamp(46px,8vw,100px)}
+html[data-look="poster"] .panel h2{font-size:clamp(36px,4.6vw,58px)}
+html[data-look="poster"] .card b{font-size:27px;line-height:1}
+html[data-look="poster"] .card,html[data-look="poster"] .btn,html[data-look="poster"] .seg,html[data-look="poster"] select,html[data-look="poster"] .cls button,html[data-look="poster"] .tags li{border-color:var(--line)}
+html[data-look="poster"] .btn.go{border-color:var(--accent)}
+html[data-look="poster"] .card:hover{box-shadow:0 5px 0 var(--accent);border-color:var(--accent)}
+html[data-look="poster"] .panel .kick{font:600 17px/1.2 var(--note);text-transform:uppercase;letter-spacing:.06em}
+html[data-look="poster"] .quote{text-transform:uppercase;font-size:clamp(30px,5vw,60px);line-height:1}
+html[data-look="poster"] .read,html[data-look="poster"] .facts b{font-size:clamp(24px,2.6vw,30px);line-height:1.05}
+html[data-look="poster"] .who{background:var(--line);border-color:var(--line)}
+/* ---- look: field notebook ---- */
+html[data-look="notebook"] .panel .kick{font:500 17px/1.3 var(--note);color:var(--accent)}
+html[data-look="notebook"] .panel h2,html[data-look="notebook"] .pick h1,html[data-look="notebook"] .you h1{transform:rotate(-.6deg);transform-origin:left}
+html[data-look="notebook"] .panel .ask{border-left:0;padding:2px 6px;background:linear-gradient(transparent 55%,#FFE45C 55%);display:inline}
+html[data-look="notebook"] .box,html[data-look="notebook"] .facts{border:1.5px dashed var(--ink2)}
+html[data-look="notebook"] .well{border-radius:4px}
+html[data-look="notebook"] .cls button{border-radius:var(--r)}
+
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.card,.steps button i,.pic img{transition:none}.ray,.drift{animation:none}}
+@media (max-width:900px){
+  .top .wrap{gap:12px;padding-bottom:26px}
+  .brand{font-size:15px}
+  .steps li{position:relative}
+  .steps button span{display:none}
+  .steps button[aria-current="step"] span{display:block;position:absolute;top:32px;left:50%;transform:translateX(-50%);white-space:nowrap}
+  .steps li:first-child button[aria-current="step"] span{left:0;transform:none}
+  .steps li:last-child button[aria-current="step"] span{left:auto;right:0;transform:none}
+  .steps em{display:none !important}
+  .card{grid-column:span 6}
+  .light{grid-template-columns:minmax(0,1fr)}
+  .see{grid-template-columns:minmax(0,1fr);gap:18px}
+  .lab{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:14px}
+  /* on phones the image stays pinned under the header while the controls scroll beneath it */
+  .stage{position:sticky;top:61px;z-index:5;background:var(--paper);padding:6px 0;border-bottom:1px solid var(--line)}
+  .frame,.under{max-width:min(100%,44vh)}
+  .under{margin-top:6px;justify-content:center}
+  .under .credit{display:none}
+  .res{flex:0 1 auto;text-align:center}
+  .who{grid-template-columns:1fr 1fr}
+  .jobs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .card{grid-column:span 12;min-height:0}
+  .shots{gap:10px}
+  .shot figcaption{font-size:13.5px;min-height:8.2em}
+  .shot .seg button{padding:7px 8px;font-size:13px}
+  .who{grid-template-columns:1fr}
+  .jobs dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .jobs dd{margin-bottom:8px}
+}
+
+html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F1F8FB;--ink2:#B5CAD7;--line:#365269;--soft:#25465B;--accent:#66E4D1;--accent-dark:#91F1DF;--on-accent:#08202A;--link:#83D8FF;--water:#66E4D1;--inv:#F1F8FB;--on-inv:#081725;--on-inv2:#365269;--r:8px;--r-lg:14px;--h-case:none}
+.gc-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin:16px 0}
+.gc-panel h3{font-size:21px;margin:6px 0}.gc-panel p{margin:8px 0}.gc-tag{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--water)}
+.gc-hero{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin:0 0 32px}.gc-hero h1{font-size:clamp(34px,5vw,66px)}.gc-hero svg{width:100%;height:auto;display:block;border-radius:var(--r)}
+.gc-progress{display:grid;gap:8px;margin-top:12px}.gc-progress-line{display:grid;grid-template-columns:90px 1fr 65px;gap:8px;align-items:center;font-size:13px}
+.gc-track{height:10px;border-radius:8px;background:var(--soft);overflow:hidden}.gc-track i{display:block;background:var(--water);height:100%;border-radius:8px}
+.gc-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.gc-metrics div{background:var(--field);padding:8px;border-radius:var(--r);font-size:12px}.gc-metrics b{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.gc-maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.gc-maps canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:var(--r)}.gc-maps figure{margin:0;min-width:0}.gc-maps figcaption{font-size:12px}
+.gc-tile{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}.gc-tile div{border:1px dashed #fff7;position:relative}.gc-tile div:nth-child(4n){background:#0004;border-left:2px dashed #ffe09f}.gc-tile span{position:absolute;bottom:2px;left:3px;color:white;background:#000a;font-size:10px;padding:2px 4px}
+.gc-poll{display:grid;gap:6px;margin:10px 0}.gc-poll button{text-align:left;display:flex;justify-content:space-between;gap:6px}
+@media(max-width:700px){.gc-hero{grid-template-columns:1fr}.gc-metrics b{font-size:18px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" id="home" title="Back to the start">Borrow a satellite</button>
+    <nav class="steps" aria-label="Steps">
+      <ol>
+        <li><button data-go="0"><i></i><span>Start</span><em>3 min</em></button></li>
+        <li><button data-go="1"><i></i><span>Look</span><em>2 min</em></button></li>
+        <li><button data-go="2"><i></i><span>Change the lens</span><em>3 min</em></button></li>
+        <li><button data-go="3"><i></i><span>Measure</span><em>3 min</em></button></li>
+        <li><button data-go="4"><i></i><span>Teach a computer</span><em>5 min</em></button></li>
+        <li><button data-go="5"><i></i><span>More eyes</span><em>2 min</em></button></li>
+        <li><button data-go="6"><i></i><span>Your turn</span><em>10 min</em></button></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- step 0 -->
+  <section class="pick wrap" id="pick">
+<div class="gc-panel gc-hero"><div><p class="gc-tag">GeoClub · collaborative Earth science lab</p><h1>Can a classroom outsmart a scientist?</h1><p>Train real models on satellite observations, combine your labels, and compare the results.</p><div class="row"><button class="btn go" id="gcLaunch">Open Nebraska collaboration lab</button><button class="btn" id="gcLearn">Explore satellite science</button></div><p class="small">Local prototype: one browser, five simulated participant slots. Actual Sentinel-2 data and actual model training. No cross-device backend yet.</p></div>
+<div><svg viewBox="0 0 400 240" role="img" aria-label="Schematic agricultural fields divided into training and test tiles"><rect width="400" height="240" fill="#a29469"/><path d="M0 30Q80 15 140 42T260 30L260 58Q160 83 93 60T0 70Z" fill="#447e99"/><g fill="#4b8156"><circle cx="40" cy="108" r="33"/><circle cx="120" cy="108" r="33"/><circle cx="200" cy="108" r="33"/><circle cx="280" cy="108" r="33"/><circle cx="360" cy="108" r="33"/><circle cx="40" cy="188" r="33"/><circle cx="120" cy="188" r="33"/><circle cx="200" cy="188" r="33"/><circle cx="280" cy="188" r="33"/><circle cx="360" cy="188" r="33"/></g><path d="M100 0V240M200 0V240M300 0V240M0 60H400M0 120H400M0 180H400" stroke="#fff" stroke-opacity=".7" stroke-dasharray="4 4"/><rect x="300" width="100" height="240" fill="#112438" opacity=".45"/><path d="M300 0V240" stroke="#ffe09f" stroke-width="3" stroke-dasharray="6 4"/><text x="350" y="20" fill="#fff" font-size="13" text-anchor="middle">TEST ONLY</text></svg><p class="small">Schematic preview; the lab loads real imagery from Microsoft Planetary Computer.</p></div></div>
+    <h1 id="gcScience">Your eyes miss most of the light.</h1>
+    <p class="lead">Your eyes catch only a thin slice of light. Some animals catch other slices. Satellites are built to catch many more.</p>
+    <div class="see">
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters an eye through the lens and is focused on the retina, where three kinds of cells catch red, green and blue"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
+          <circle cx="180" cy="59" r="50" fill="#fff" stroke="#15171A" stroke-width="2"/>
+          <ellipse cx="136" cy="59" rx="9" ry="20" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
+          <path d="M141,50 L226,59 M141,59 L226,59 M141,68 L226,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
+          <circle cx="225" cy="45" r="5" fill="#E8452C"/><circle cx="229" cy="59" r="5" fill="#19B36B"/><circle cx="225" cy="73" r="5" fill="#2C7BE5"/>
+          <text x="120" y="104" text-anchor="middle" fill="#15171A">lens</text><text x="240" y="63" fill="#15171A">retina</text></svg>
+        <figcaption><b>Your eye.</b> A lens in front focuses light onto the retina at the back. Three kinds of cells there catch red, green and blue.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters a camera through the lens and is focused on the sensor at the back, which catches red, green and blue like a retina"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
+          <rect x="182" y="12" width="40" height="12" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/><rect x="238" y="16" width="18" height="7" fill="#15171A"/>
+          <rect x="126" y="22" width="150" height="76" rx="8" fill="#fff" stroke="#15171A" stroke-width="2"/>
+          <rect x="112" y="41" width="16" height="36" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/>
+          <ellipse cx="128" cy="59" rx="6" ry="17" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
+          <path d="M133,50 L246,59 M133,59 L246,59 M133,68 L246,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
+          <rect x="246" y="36" width="9" height="46" fill="#D5DBE6" stroke="#15171A" stroke-width="1.2"/>
+          <circle cx="250" cy="45" r="5" fill="#E8452C"/><circle cx="250" cy="59" r="5" fill="#19B36B"/><circle cx="250" cy="73" r="5" fill="#2C7BE5"/>
+          <text x="120" y="112" text-anchor="middle" fill="#15171A">lens</text><text x="250" y="112" text-anchor="middle" fill="#15171A">sensor</text></svg>
+        <figcaption><b>A camera.</b> It copies the eye. A lens sits in front, and the sensor at the back does the retina's job: it catches red, green and blue.</figcaption>
+      </figure>
+    </div>
+    <h3 style="margin-top:36px">Other eyes catch other light</h3>
+    <div class="light">
+      <div class="shots">
+        <figure class="shot">
+          <div class="pic" data-show="a">
+            <img class="a half" alt="A monkeyflower as people see it" referrerpolicy="no-referrer" data-local="photos/flower-visible-uv.jpg" data-remote="https://upload.wikimedia.org/wikipedia/commons/6/6b/Mimulus_nectar_guide_UV_VIS.jpg">
+            <img class="b half" alt="The same flower photographed in ultraviolet light, with a dark patch around its center" referrerpolicy="no-referrer" data-local="photos/flower-visible-uv.jpg" data-remote="https://upload.wikimedia.org/wikipedia/commons/6/6b/Mimulus_nectar_guide_UV_VIS.jpg">
+            <p class="nopic">The flower photo did not load. In ultraviolet, a dark patch on the petals points bees to the nectar.</p>
+          </div>
+          <div class="segrow"><div class="seg" role="group" aria-label="Whose eyes">
+            <button data-show="a" data-nm="550" aria-pressed="true" data-cap="A monkeyflower, the way you see it.">You</button><button data-show="b" data-nm="350" aria-pressed="false" data-cap="The same flower in ultraviolet. The dark patch points bees to the nectar. Mantis shrimp see ultraviolet too. You can't.">A bee</button>
+          </div><button class="ibtn" aria-expanded="false" aria-controls="infoBee" aria-label="More about how bees and other animals see color">i</button></div>
+          <figcaption>A monkeyflower, the way you see it.</figcaption>
+          <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg" target="_blank" rel="noopener">Plantsurfer, Wikimedia Commons, CC BY-SA</a></small>
+        </figure>
+        <figure class="shot">
+          <div class="pic" data-show="a">
+            <img class="a" alt="A man with glasses holding his hand inside a black plastic bag" referrerpolicy="no-referrer" data-local="photos/hands-visible.jpg" data-remote="https://www.spitzer.caltech.edu/system/avm_images/binaries/2152/larger/sig08-004a.jpg">
+            <img class="b" alt="The same scene in thermal infrared: the hand glows through the bag and the glasses look black" referrerpolicy="no-referrer" data-local="photos/hands-infrared.jpg" data-remote="https://www.spitzer.caltech.edu/system/avm_images/binaries/2156/larger/sig08-004b.jpg">
+            <p class="nopic">The photo did not load. In heat, a hand shows through a black plastic bag, and clear glasses turn dark.</p>
+          </div>
+          <div class="segrow"><div class="seg" role="group" aria-label="Whose eyes">
+            <button data-show="a" data-nm="550" aria-pressed="true" data-cap="A hand hidden inside a black plastic bag.">You</button><button data-show="b" data-nm="10000" aria-pressed="false" data-cap="The same scene in heat. The bag turns see-through and the glasses go dark. Pit vipers sense heat like this, only much blurrier, and hunt in total darkness.">A pit viper</button>
+          </div><button class="ibtn" aria-expanded="false" aria-controls="infoViper" aria-label="More about how pit vipers sense heat">i</button></div>
+          <figcaption>A hand hidden inside a black plastic bag.</figcaption>
+          <small>Photos: NASA/JPL-Caltech/R. Hurt (SSC)</small>
+        </figure>
+        <div class="info" id="infoBee" hidden>
+          <ul>
+            <li>The colors in the ultraviolet photo were chosen by the camera. We can measure what a bee can tell apart, but nobody knows what ultraviolet looks like to it.</li>
+            <li>Bees have three kinds of light-catching cell, tuned to ultraviolet, blue and green. None is tuned to red. In 1914 Karl von Frisch trained bees to find sugar on a colored card, and they picked it out from gray cards of every brightness. Ultraviolet mixed with yellow is a color of its own for them, called bee purple. <cite>Hempel de Ibarra, Vorobyev and Menzel, 2014, <a href="https://doi.org/10.1007/s00359-014-0915-1" target="_blank" rel="noopener">Journal of Comparative Physiology A 200, 411–433</a>.</cite></li>
+            <li>Birds have four kinds of cone. Wild hummingbirds learned to tell ultraviolet mixed with red from plain red, a color we have no name for. <cite>Stoddard and others, 2020, <a href="https://doi.org/10.1073/pnas.1919377117" target="_blank" rel="noopener">PNAS 117, 15112–15122</a>.</cite></li>
+            <li>More kinds of cell does not mean better color vision. Mantis shrimp have twelve, yet they were poor at telling similar colors apart. <cite>Thoen, How, Chiou and Marshall, 2014, <a href="https://research-information.bris.ac.uk/en/publications/a-different-form-of-color-vision-in-mantis-shrimp/" target="_blank" rel="noopener">Science 343, 411–413</a>.</cite></li>
+          </ul>
+        </div>
+        <div class="info" id="infoViper" hidden>
+          <ul>
+            <li>This picture comes from a heat camera. A viper's own heat picture is far blurrier, and nobody knows what it looks like to the snake.</li>
+            <li>A pit viper has a small pit on each side of its face. Heat from warm prey warms a thin membrane inside, where nerve endings carry a heat-sensing molecule called TRPA1. The pit feels warmth; it does not see light the way an eye does. <cite>Gracheva and others, 2010, <a href="https://www.nature.com/articles/nature08943" target="_blank" rel="noopener">Nature 464, 1006–1011</a>.</cite></li>
+            <li>In a rattlesnake's brain, signals from the pits and from the eyes arrive in the same place, and some nerve cells fire only when both are active. So heat is probably part of what the snake sees. <cite>Newman and Hartline, 1981, <a href="https://experts.umn.edu/en/publications/integration-of-visual-and-infrared-information-in-bimodal-neurons/" target="_blank" rel="noopener">Science 213, 789–791</a>.</cite></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wavebox">
+        <svg id="waveSvg" viewBox="0 0 560 122" role="img" aria-label="A wave drawn at the chosen wavelength, above a ruler that runs from ultraviolet through visible light, infrared and heat to microwaves"></svg>
+        <input type="range" id="waveIn" min="0" max="1000" step="1" value="70" aria-label="Wavelength, from short to long">
+        <div class="devs" id="devs" role="group" aria-label="Things that use each kind of light"></div>
+        <p class="read" id="waveRead" aria-live="polite"></p>
+        <p class="small" style="margin-top:8px">Light is a wave, a bit like sound. Wavelength is the distance between crests. Tap a picture or drag the slider. Pictures: NASA.</p>
+      </div>
+    </div>
+    <div class="see">
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="A satellite looks down at Earth. Your eye catches three colors of light, and the Sentinel-2 sensor catches thirteen"><rect width="320" height="118" fill="#18203A"/><circle cx="160" cy="330" r="236" fill="#2E77C0"/><path d="M40,128 Q90,96 150,99 Q190,101 214,118 L214,140 L40,140Z" fill="#5E9E45"/>
+          <path d="M160,30 L112,104 L208,104Z" fill="#FFD21F" opacity=".28"/><g transform="translate(160,24)" stroke="#15171A"><rect x="-8" y="-6" width="16" height="12" fill="#E9EDF5" stroke-width="1.2"/><rect x="-30" y="-4" width="19" height="8" fill="#6FA8F5"/><rect x="11" y="-4" width="19" height="8" fill="#6FA8F5"/></g>
+          <g stroke="#fff" stroke-width=".5"><rect x="30" y="46" width="7" height="11" fill="#E8452C"/><rect x="38.4" y="46" width="7" height="11" fill="#19B36B"/><rect x="46.8" y="46" width="7" height="11" fill="#2C7BE5"/></g>
+          <text x="42" y="40" text-anchor="middle" fill="#fff">your eye: 3</text><rect x="204.0" y="46" width="7" height="11" fill="#6A3FD6" stroke="#fff" stroke-width=".5"/><rect x="212.4" y="46" width="7" height="11" fill="#2C7BE5" stroke="#fff" stroke-width=".5"/><rect x="220.8" y="46" width="7" height="11" fill="#19B36B" stroke="#fff" stroke-width=".5"/><rect x="229.2" y="46" width="7" height="11" fill="#E8452C" stroke="#fff" stroke-width=".5"/><rect x="237.6" y="46" width="7" height="11" fill="#B3262E" stroke="#fff" stroke-width=".5"/><rect x="246.0" y="46" width="7" height="11" fill="#A3252C" stroke="#fff" stroke-width=".5"/><rect x="254.4" y="46" width="7" height="11" fill="#93242A" stroke="#fff" stroke-width=".5"/><rect x="262.8" y="46" width="7" height="11" fill="#832328" stroke="#fff" stroke-width=".5"/><rect x="271.2" y="46" width="7" height="11" fill="#732226" stroke="#fff" stroke-width=".5"/><rect x="279.6" y="46" width="7" height="11" fill="#632124" stroke="#fff" stroke-width=".5"/><rect x="288.0" y="46" width="7" height="11" fill="#55263A" stroke="#fff" stroke-width=".5"/><rect x="296.4" y="46" width="7" height="11" fill="#473350" stroke="#fff" stroke-width=".5"/><rect x="304.8" y="46" width="7" height="11" fill="#3D4168" stroke="#fff" stroke-width=".5"/><text x="258" y="40" text-anchor="middle" fill="#fff">Sentinel-2: 13</text></svg>
+        <figcaption><b>A satellite.</b> A camera in orbit. Your retina catches 3 colors. The sensor on Sentinel-2 catches 13, most of them light you can't see.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Ten small satellites follow one another along the same orbit above Earth"><rect width="320" height="118" fill="#18203A"/><circle cx="160" cy="330" r="236" fill="#2E77C0"/><path d="M40,128 Q90,96 150,99 Q190,101 214,118 L214,140 L40,140Z" fill="#5E9E45"/>
+          <path d="M-12,74 Q160,6 332,74" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 6" opacity=".45"/><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-0.0s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-1.4s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-2.8s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-4.2s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-5.6s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-7.0s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-8.4s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-9.8s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-11.2s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-12.6s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect>
+          <text x="160" y="20" text-anchor="middle" fill="#fff">88 satellites from 1 rocket</text></svg>
+        <figcaption><b>Many satellites.</b> One satellite passes over a place every few days. In 2017 a single rocket carried 88 shoebox-size Planet satellites, enough to photograph all land every day. In 2021 one SpaceX rocket carried 143 satellites.</figcaption>
+      </figure>
+    </div>
+    <p class="pnote">Order: eye, camera, flip the two photos, drag the slider all the way right (no animal senses microwaves, radar satellites do), then the satellite and the fleet. Launch facts: India's PSLV-C37 carried 104 satellites in February 2017, 88 of them Planet Doves. SpaceX Transporter-1 carried 143 in January 2021, 48 of them Planet's. Hydrosat's first heat sensor went up on Transporter-11 in August 2024 with 115 other payloads.</p>
+    <h2>Pick a problem. Borrow a satellite.</h2>
+    <p class="lead">Each card is a real place and a real question. Pick one and look at it in light your eyes can't see.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- steps 1 to 5 -->
+  <section class="lab wrap" id="lab" hidden>
+    <div class="stage">
+      <div class="frame">
+      <div class="well" id="well">
+        <canvas id="view" width="512" height="512" role="img" aria-label="Satellite image of the place you picked"></canvas><div id="gcTiles" class="gc-tile" hidden aria-hidden="true"><div><span>Tile 1</span></div><div><span>Tile 2</span></div><div><span>Tile 3</span></div><div><span>Holdout</span></div><div><span>Tile 5</span></div><div><span>Tile 6</span></div><div><span>Tile 7</span></div><div><span>Holdout</span></div><div><span>Tile 9</span></div><div><span>Tile 10</span></div><div><span>Tile 11</span></div><div><span>Holdout</span></div><div><span>Tile 13</span></div><div><span>Tile 14</span></div><div><span>Tile 15</span></div><div><span>Holdout</span></div></div>
+        <div class="wms" id="wms" hidden>
+          <img id="wmsBase" alt=""><img id="wmsData" alt="Map from NASA" style="opacity:.86"><img id="wmsCoast" alt="">
+          <span class="pin" aria-hidden="true"></span>
+        </div>
+        <div class="chip" id="chip"></div>
+        <div class="scale" id="scale"><i></i><span></span></div>
+        <div class="zoom" id="zoom" role="group" aria-label="Zoom" hidden>
+          <button id="zIn" aria-pressed="false" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zOut" aria-label="Zoom out" title="Zoom out" disabled>&minus;</button>
+        </div>
+        <p class="zhint" id="zHint" hidden>Now tap the spot to zoom in on</p>
+        <div class="busy" id="busy" hidden><div class="spin"></div><p id="busyText"></p></div>
+        <div class="fail" id="fail" hidden><p id="failText"></p><button class="btn" id="retry">Try again</button></div>
+      </div>
+      </div>
+      <div class="under">
+        <div class="seg" id="when" hidden role="group" aria-label="Which date to show">
+          <button data-w="before" aria-pressed="false">Before</button><button data-w="after" aria-pressed="true">After</button>
+        </div>
+        <p class="res" id="res" hidden></p>
+        <p class="credit" id="credit"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <article data-step="1" hidden>
+        <p class="kick" id="tag1"></p>
+        <h2>Look first</h2>
+        <p id="lookText"></p>
+        <p class="ask" id="lookAsk"></p>
+        <ul class="facts">
+          <li><b>Sentinel-2</b>the satellite, run by the European Space Agency</li>
+          <li><b>786 km</b>how high it flies, about 490 miles</li>
+          <li><b>10 m</b>the width of one pixel, one dot of the picture, on the ground (20 m for some infrared colors)</li>
+          <li><b id="fWide"></b>the width of this view. Press + on the image to zoom in</li>
+        </ul>
+        <p class="pnote">Ask the room what they can and can't tell from this picture. Collect two or three guesses before moving on.</p>
+      </article>
+
+      <article data-step="2" hidden>
+        <p class="kick">Seeing beyond the visible</p>
+        <h2>Change the lens</h2>
+        <p>Sentinel-2 records thirteen colors of light, most of them invisible. This page loads nine. Your screen shows three at a time, so choose which.</p>
+        <div class="row" id="lensBtns"></div>
+        <p class="small" id="lensSay" style="margin-top:8px"></p>
+        <div class="chan">
+          <label style="--k:#E8452C">Show as red<select id="chR"></select></label>
+          <label style="--k:#19B36B">Show as green<select id="chG"></select></label>
+          <label style="--k:#2C7BE5">Show as blue<select id="chB"></select></label>
+        </div>
+        <div class="box">
+          <h3>What one pixel reflects</h3>
+          <p class="small">Tap the image, then tap something different, and compare the curves. Tap a dot to see one color alone.</p>
+          <svg class="spec" id="spec" viewBox="0 0 560 190" role="img" aria-label="How much light the tapped pixels reflect at each wavelength"></svg>
+          <p class="small">Height is the share of sunlight reflected. Everything over the striped bar is invisible to you.</p>
+        </div>
+        <p class="ask" id="lensHint"></p>
+        <p class="pnote">The point to land: every material has its own curve, and that is how a satellite tells things apart.</p>
+      </article>
+
+      <article data-step="3" hidden>
+        <p class="kick">From picture to measurement</p>
+        <h2>Turn light into a number</h2>
+        <p id="measureText"></p>
+        <div class="row" id="idxBtns"></div>
+        <div class="formula">
+          <span>(</span><select id="ixA" aria-label="First color"></select><span>&minus;</span><select id="ixB" aria-label="Second color"></select><span>)</span>
+          <span>&divide;</span><span>(</span>sum of the two<span>)</span>
+        </div>
+        <p class="small" id="idxSay" style="margin-top:8px"></p>
+        <div class="box">
+          <div class="row" style="margin-top:0;justify-content:space-between">
+            <h3 style="margin:0">Draw the line</h3>
+            <div class="seg" role="group" aria-label="What to show">
+              <button id="vScore" aria-pressed="true">Score map</button><button id="vMine" aria-pressed="false">Your map</button>
+            </div>
+          </div>
+          <canvas id="hist" width="640" height="168" aria-hidden="true"></canvas>
+          <input type="range" id="thr" min="-1" max="1" step="0.01" aria-label="Cut-off score">
+          <div class="row" style="margin-top:6px">
+            <span class="small">Count pixels that score</span>
+            <div class="seg" role="group" aria-label="Which side of the line counts">
+              <button id="dBelow" aria-pressed="false">below</button><button id="dAbove" aria-pressed="true">above</button>
+            </div>
+            <span class="small" id="thrVal"></span>
+          </div>
+        </div>
+        <p class="read" id="idxRead"></p>
+        <p class="pnote">Let them move the line and disagree about where it belongs. That disagreement is why the next step exists.</p>
+      </article>
+
+      <article data-step="4" hidden>
+        <p class="kick">Machine learning</p>
+        <h2>Teach a computer</h2>
+<div class="gc-panel" id="gcRoom" hidden><p class="gc-tag">Local classroom prototype</p><h3>Train an AI together</h3><p class="small">Choose a participant, then paint with the normal class buttons below. Change participant to simulate another group. All labels are saved separately in this browser. The eastern quarter is reserved and cannot be painted.</p>
+<div class="row"><label>Participant <select id="gcWho"><option>Scientist</option><option>Team 1</option><option>Team 2</option><option>Team 3</option><option>Team 4</option></select></label><label>Training source <select id="gcSource"><option value="all">Scientist + classroom</option><option value="mine">Active participant</option><option value="students">Classroom only</option><option value="scientist">Scientist only</option></select></label></div>
+<div class="row"><button class="btn sm" id="gcRgb">RGB</button><button class="btn sm" id="gcCir">Color infrared</button><button class="btn sm" id="gcSwir">SWIR</button><button class="btn sm" id="gcGrid">Toggle grid</button></div>
+<div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="small" role="status">Local data only.</p>
+<div class="row"><button class="btn sm" id="gcExport">Export local labels</button><button class="btn sm" id="gcReset">Reset preview</button></div><p class="small">Overlapping labels use majority vote; ties are excluded. A labeled pixel is not necessarily an independent field sample.</p></div>
+<div class="gc-panel" id="gcPollBox" hidden><p class="gc-tag">Mentimeter-style local poll</p><h3>Can one RGB image prove irrigation?</h3><div class="gc-poll" id="gcPoll"></div><details><summary>Reveal the science</summary><p>Vegetation health suggests, but does not establish, irrigation. Rainfall, crop type and growth stage can produce similar patterns.</p></details><p class="small">Each simulated participant has a separately saved answer.</p></div>
+        <p>A cut-off picked by hand fits one image. Machine learning turns it around: you give examples, and the computer works out the rule.</p>
+        <div class="box">
+          <h3>Train it yourself</h3>
+          <ol class="todo">
+            <li id="td1"><div>Pick a label, then paint a few spots you are sure about.<div class="cls" id="clsBtns"></div></div></li>
+            <li id="td2"><div>Do the same for a second label.</div></li>
+            <li id="td3"><div><button class="btn go" id="trainBtn" disabled>Train the computer</button></div></li>
+          </ol>
+          <p class="read" id="mlRead" aria-live="polite"></p>
+          <p class="small" id="mlHow" hidden style="margin-top:8px"></p>
+          <div class="row">
+            <span class="small">Show</span>
+            <div class="seg" role="group" aria-label="What to show on the image">
+              <button id="vLabels" aria-pressed="true">My labels</button><button id="vMap" aria-pressed="false" disabled>The computer's map</button>
+            </div>
+            <button class="btn sm" id="clearLab">Clear my labels</button>
+          </div>
+        </div>
+        <p class="ask" id="teachHint"></p>
+<div class="gc-panel" id="gcCompareBox" hidden><p class="gc-tag">Controlled experiment</p><h3>Scientist vs. classroom</h3><p class="small">Same algorithm and nine spectral bands. Label at least two matching classes in the scientist and classroom slots. Optional equal sample counts per class.</p>
+<div class="row"><select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select><label><input type="checkbox" id="gcEqual"> Equal count per class</label><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status">No reference dataset is bundled. Model agreement and training fit are not independent accuracy.</p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
+<details><summary>Reference data</summary><p class="small">A future independent reference should match this scene's date, label definitions and 512 × 512 grid. Evaluate on the unpaintable east quarter, preferably by field or spatial block. No accuracy is reported until a reference is available.</p></details></div>
+        <div class="box" id="learners" hidden>
+          <h3>Same examples, three kinds of learner</h3>
+          <div class="row" id="kindBtns" style="margin-top:8px" role="group" aria-label="Kind of learner">
+            <button class="btn sm" data-kind="lin" aria-pressed="true">Linear model</button>
+            <button class="btn sm" data-kind="rf" aria-pressed="false">Random forest</button>
+            <button class="btn sm" data-kind="nn" aria-pressed="false">Neural network</button>
+          </div>
+          <p class="small" id="kindSay" style="margin-top:8px"></p>
+          <div class="row"><button class="btn sm" id="cmpBtn">Compare all three</button></div>
+          <div class="thumbs" id="thumbs" hidden>
+            <button class="thumb" data-kind="lin" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Linear model</b><span></span></button>
+            <button class="thumb" data-kind="rf" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Random forest</b><span></span></button>
+            <button class="thumb" data-kind="nn" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Neural network</b><span></span></button>
+          </div>
+          <p class="small" id="cmpSay" style="margin-top:8px" aria-live="polite"></p>
+          <div id="stressBox" hidden>
+            <h3 style="margin-top:12px">Now make it hard</h3>
+            <p class="small">Real projects never have enough labels, and some of them are always wrong. See which learner copes.</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm" id="stFew" aria-pressed="false">Keep only 1 in 10 examples</button>
+              <button class="btn sm" id="stBad" aria-pressed="false">Mislabel 1 in 5 on purpose</button>
+              <button class="btn sm" id="stOff" aria-pressed="true">All my examples</button>
+            </div>
+            <p class="small" id="stSay" style="margin-top:8px" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="ways">
+          <div><h3>All three are supervised learning</h3>
+            <p>They learn from labeled examples, so a map is only as good as its labels, and it can fail in a place or season the examples never covered.</p></div>
+          <div><h3>Unsupervised learning needs no examples</h3>
+            <p>The computer groups pixels that look alike. It is fast, but it can't name the groups, and they may not be the ones you care about.</p>
+            <div class="row" style="margin-top:8px"><button class="btn sm" id="kmBtn" aria-pressed="false">Sort into 4 groups</button></div>
+            <div class="groups" id="kmLegend" hidden></div>
+            <p class="small" id="kmSay" hidden style="margin-top:8px">Which group is water? Which is crops? The computer has no idea.</p></div>
+          <div><h3>Foundation models learn before you arrive</h3>
+            <p>The largest neural networks, such as NASA and IBM's Prithvi and Google DeepMind's AlphaEarth, first study millions of unlabeled satellite images. They can reduce labeling needs for some tasks; performance depends on the application. The price: big computers, and it is hard to see why they decided something.</p></div>
+          <div><h3>Go deeper</h3>
+            <p><a href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-machine-learning-earth-science" target="_blank" rel="noopener">NASA ARSET: Fundamentals of Machine Learning for Earth Science</a> covers training data, random forests and how to check a map. <a href="https://developers.google.com/earth-engine/guides/classification" target="_blank" rel="noopener">Google Earth Engine: Supervised Classification</a> is a worked example on real satellite images.</p></div>
+        </div>
+        <p class="pnote">Have them paint two labels and press Train, then find a spot where the map is wrong, fix it and train again. Then switch learner, press Compare all three, and ask where the maps disagree and why. The two "make it hard" buttons are the real lesson: few labels and wrong labels are the daily problems of this job.</p>
+      </article>
+
+      <article data-step="5" hidden>
+        <p class="kick">One place, several instruments</p>
+        <h2>More eyes in orbit</h2>
+        <p>Everything so far used sunlight bouncing off the ground, so clouds and night stop it. Other satellites use other waves.</p>
+        <div class="row" id="eyeBtns">
+          <button class="btn sm" data-eye="sun" aria-pressed="true">Sunlight</button>
+          <button class="btn sm" data-eye="radar" aria-pressed="false">Radar</button>
+          <button class="btn sm" data-eye="heat" aria-pressed="false">Heat</button>
+          <button class="btn sm" data-eye="soil" aria-pressed="false">Soil moisture</button>
+          <button class="btn sm" data-eye="pace" id="eyePace" aria-pressed="false" hidden>Hundreds of colors</button>
+        </div>
+        <div class="box">
+          <div class="how" id="eyeHow" aria-hidden="true"></div>
+          <h3 id="eyeT"></h3>
+          <p id="eyeText"></p>
+          <div class="legend" id="eyeLegend" hidden><span id="lgLo"></span><i id="lgBar"></i><span id="lgHi"></span></div>
+          <img id="soilLegend" alt="Color scale for the soil moisture map" hidden style="max-width:100%;margin-top:8px;background:#fff;border-radius:6px">
+          <p class="small" id="eyeRead" style="margin-top:8px"></p>
+        </div>
+        <ul class="eyes">
+          <li><b>GEDI</b> is a laser on the space station that measures how tall forests are.</li>
+          <li><b>GRACE-FO</b> measures gravity changes linked to total water storage; groundwater changes require additional information.</li>
+          <li><b>PACE and EMIT</b> record hundreds of colors, enough to tell one mineral or one kind of algae from another.</li>
+          <li><b>NISAR</b> is a radar from NASA and India, launched in 2025, that senses soil moisture one field at a time.</li>
+        </ul>
+        <p class="ask" id="whyText"></p>
+      </article>
+
+      <div class="nav">
+        <button class="btn" id="back">Back</button>
+        <button class="btn go" id="next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- step 6 -->
+  <section class="you wrap" id="you" hidden>
+    <h1>That was the job.</h1>
+    <p class="lead">You asked a question about a real place, chose which light to look with, turned it into a measurement and taught a computer to make a map. People do each of those things for a living.</p>
+    <p class="mine" id="mine" hidden></p>
+    <div class="who">
+      <div><b>Asking the question</b><span>Hydrologists, ecologists, farmers, city planners, emergency managers</span></div>
+      <div><b>Building the instrument</b><span>Physicists, optical and electrical engineers, machinists, technicians</span></div>
+      <div><b>Flying the mission</b><span>Aerospace engineers, flight controllers, software developers</span></div>
+      <div><b>Making the map</b><span>Data scientists, programmers, mathematicians, geographers</span></div>
+      <div><b>Telling people</b><span>Writers, designers, teachers, animators, policy advisers</span></div>
+    </div>
+    <div class="jobs">
+      <div>
+        <h3>If the AI part pulled you in</h3>
+        <p>Teaching computers to read maps and satellite images is called geospatial AI, or GeoAI. Job titles like these are in listings right now:</p>
+        <ul class="tags">
+          <li>Geospatial AI engineer</li><li>Remote sensing scientist</li><li>Geospatial data scientist</li><li>Machine learning engineer</li>
+          <li>GIS developer</li><li>Weather radar scientist</li><li>Hydrologist</li><li>Catastrophe risk analyst</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What they are building right now</h3>
+        <ul class="builds">
+          <li><a href="https://deepmind.google/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/" target="_blank" rel="noopener">Google DeepMind: AlphaEarth Foundations</a><span>An AI model that boils piles of satellite data down to a map-ready summary of every 10 meter square of land.</span></li>
+          <li><a href="https://sites.research.google/gr/wildfires/firesat/" target="_blank" rel="noopener">Google Research and Muon Space: FireSat</a><span>Satellites built to spot wildfires while they are still small.</span></li>
+          <li><a href="https://huggingface.co/ibm-nasa-geospatial" target="_blank" rel="noopener">NASA and IBM: Prithvi</a><span>An open foundation model trained on NASA's archive of Landsat and Sentinel-2 images.</span></li>
+          <li><a href="https://www.nvidia.com/en-us/high-performance-computing/earth-2/" target="_blank" rel="noopener">NVIDIA: Earth-2</a><span>Open AI models for forecasting weather.</span></li>
+          <li><a href="https://planetarycomputer.microsoft.com/" target="_blank" rel="noopener">Microsoft: Planetary Computer</a><span>The free archive this page gets its satellite images from.</span></li>
+          <li><a href="https://www.planet.com/" target="_blank" rel="noopener">Planet</a><span>A fleet of small satellites that photographs Earth's land nearly every day.</span></li>
+          <li><a href="https://www.floodbase.com/" target="_blank" rel="noopener">Floodbase</a><span>Flood maps from satellites, so insurance can pay out soon after a flood.</span></li>
+          <li><a href="https://climavision.com/" target="_blank" rel="noopener">Climavision</a><span>Its own weather radars, placed in the gaps between the government's.</span></li>
+        </ul>
+        <p class="small" style="margin-top:10px">Also hiring for this work: NASA, NOAA, USGS, the European Space Agency, universities, the World Bank, insurers, city governments and conservation groups. These are examples from late 2026, not endorsements.</p>
+      </div>
+    </div>
+    <div class="chase">
+      <h2>What problem would you chase?</h2>
+      <form id="chaseForm">
+        <input id="chaseIn" maxlength="120" autocomplete="off" aria-label="A problem you care about" placeholder="A problem you care about">
+        <button class="btn go">Put it on screen</button>
+      </form>
+      <output id="chaseOut" for="chaseIn"></output>
+      <p id="chaseNote" hidden>Stay curious about it. The path tends to show up along the way. Nothing you type here leaves this page.</p>
+    </div>
+    <div class="more">
+      <button class="btn" id="again">Try another problem</button>
+      <a class="btn" href="advice.html">Four things I would tell you</a>
+      <a class="btn" id="journeyLink" target="_blank" rel="noopener">How I got to NASA</a>
+      <a class="btn" href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-remote-sensing" target="_blank" rel="noopener">Take NASA's free beginner course</a>
+      <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
+      <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="foot"></p>
+    <p class="pnote" id="checkBox"><button class="btn sm" id="checkBtn">Test the data connections</button> <span id="checkOut">Run this on the classroom wifi before the session.</span></p>
+    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo. Opening photos: flower in visible and ultraviolet light by Plantsurfer (Wikimedia Commons, CC BY-SA); hand in visible and infrared light by NASA/JPL-Caltech/R. Hurt (SSC); round device pictures from NASA's diagram of the electromagnetic spectrum.</p>
+  </div>
+</footer>
+
+<script src="nisar-data.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   EDIT ME. Everything a presenter might want to change lives in the two
+   objects below. Nothing else needs touching.
+   ===================================================================== */
+const PRESENTER = {
+  name: "Ehsan Jalilvand",
+  role: "hydro-data scientist, Hydrological Sciences Laboratory, NASA Goddard Space Flight Center",
+  site: "https://ehsanjalilvand.com/",
+  journey: "https://ehsanjalilvand.com/journey.html",
+  disclaimer: "A classroom demo by Ehsan Jalilvand. Views are his own and not those of NASA."
+};
+
+/* Each scene is a square, km wide, centred on lat/lon.
+   "item" values are scene IDs from the Planetary Computer catalogue
+   (planetarycomputer.microsoft.com/explore). Leave "thermal" or "radar"
+   out and the page searches for the closest date by itself.
+   NISAR soil moisture is not served by any open map service yet, so it is
+   stored with the page in nisar-data.js, one small image per scene, made by
+   tools/bake_nisar.py. A scene without one shows the SMAP map instead. */
+const SCENES = {
+  farms: {
+    q:"Which fields are being watered?", where:"Western Nebraska, July 2026", tag:"Farms and water", color:"#19B36B",
+    place:"Ogallala, Nebraska", lat:41.16, lon:-101.72, km:26,
+    after:{item:"S2B_MSIL2A_20260703T172859_R055_T14TKL_20260703T211158", date:"2026-07-03"},
+    thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
+    look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. Each circle is one field under a turning sprinkler, fed by groundwater that refills very slowly.",
+    ask:"Find the lake, the town, the grassland and the fields. Which fields look likely to be irrigated? Can one image establish the timing?",
+    lens:"cir", lensHint:"Try Color infrared. Watered crops glow red, dry grass stays dull and the lake goes black.",
+    index:"ndvi", thr:0.6, measure:"Leaves soak up red light and bounce back near infrared. Compare the two and each pixel gets a greenness score from -1 to 1. High greenness can suggest irrigation but rain, crop type and growth stage also affect it.",
+    classes:["Irrigated crops","Water","Town and roads","Grass and dry fields"],
+    teachHint:"The town is the hard one: roofs, roads and bare soil look alike. Where is the map wrong? Paint the right label there and train again.",
+    each:{km2:0.5, name:"sprinkler circles"},
+    heat:"The lake is coolest, and watered fields run cooler than dry ones, because evaporating water carries heat away. Cooling is a clue; quantifying evapotranspiration requires more data and modeling.",
+    radarSay:"Tall wet crops and bare soil echo differently, day or night. The calm lake looks black.",
+    why:"Farms use about 70 percent of the fresh water people take. Knowing which fields are watered is the first step to knowing how long the water will last."
+  },
+  flood: {
+    q:"How much land is under water?", where:"Sindh, Pakistan, 2022", tag:"Floods", color:"#2C7BE5",
+    place:"Sindh province, Pakistan", lat:27.30, lon:67.70, km:36,
+    after:{item:"S2B_MSIL2A_20220928T060629_R134_T42RUR_20240714T182344", date:"2022-09-28"},
+    before:{item:"S2B_MSIL2A_20220610T060639_R134_T42RUR_20220610T210643", date:"2022-06-10"},
+    thermal:{item:"LC09_L2SP_152041_20220929_02_T1", date:"2022-09-29"},
+    radar:{item:"S1A_IW_GRDH_1SDV_20220923T012551_20220923T012616_045125_056484_rtc", date:"2022-09-23"},
+    look:"Farmland west of the Indus River, September 2022. Record monsoon rain kept this plain under water for months, and the floods affected about 33 million people. Press Before to see it in June.",
+    ask:"Where does the water end? Muddy water and wet soil look alike from here.",
+    lens:"swir", lensHint:"Try Shortwave infrared. Water swallows infrared light, so flood water turns black even when it is muddy.",
+    index:"water", measure:"Water reflects a little green light and almost no shortwave infrared. Compare the two: above zero is probably water.",
+    classes:["Water","Land"],
+    teachHint:"Press Before. Your model has never seen that day. Does it still work? The difference between the two maps is the flood.",
+    heat:"Water warms slowly, so in daytime the flooded land shows up cooler than the dry ground around it.",
+    radarSay:"Storm clouds hide a flood from cameras. Radar sees through them, and calm water shows up black.",
+    why:"After a flood, rescue teams need to know where the water is within hours. Maps like yours tell boats and helicopters where to go."
+  },
+  fire: {
+    q:"How much forest burned?", where:"Northern California, Dixie Fire", tag:"Wildfire", color:"#E8452C",
+    place:"Lake Almanor, California", lat:40.18, lon:-121.12, km:50,
+    after:{item:"S2A_MSIL2A_20220901T184931_R113_T10TFK_20220902T101807", date:"2022-09-01"},
+    before:{item:"S2A_MSIL2A_20210628T184921_R113_T10TFK_20210630T060436", date:"2021-06-28"},
+    thermal:{item:"LC08_L2SP_044032_20220831_02_T1", date:"2022-08-31"},
+    look:"The mountains around Lake Almanor, a year after the 2021 Dixie Fire burned close to a million acres. Press Before to see the forest two weeks before it started.",
+    ask:"Can you trace the edge of the burn? Is brown ground burned forest, or was it always bare?",
+    lens:"swir", lensHint:"Try Shortwave infrared. Living forest stays green and the burn scar turns rust red.",
+    index:"burn", measure:"Living forest is bright in near infrared. Burned ground is brighter in shortwave infrared. Compare the two: low scores mean burned.",
+    classes:["Burned","Not burned","Water"],
+    teachHint:"Bare rock can fool it. Paint some as Not burned and train again. Then press Before, when nothing had burned yet.",
+    heat:"With the shade and the moisture gone, burned slopes heat up more in the sun than the forest next to them.",
+    radarSay:"Radar bounces off trunks and branches. Where the canopy burned away, the echo changes, even through smoke.",
+    why:"Burned slopes shed rain instead of soaking it up, so floods and mudslides follow fires. Burn maps tell crews where to work first."
+  },
+  bloom: {
+    q:"Where is the algae?", where:"Lake Erie, August 2024", tag:"Water quality", color:"#7B4AD9",
+    place:"Western Lake Erie, Ohio and Michigan", lat:41.72, lon:-83.05, km:44,
+    after:{item:"S2A_MSIL2A_20240826T161831_R040_T17TLG_20240826T234850", date:"2024-08-26"},
+    pace:true,          // adds a PACE tab to "More eyes" (PACE has flown since 2024)
+    look:"The western end of Lake Erie in late summer. Fertilizer washing off farms feeds huge algae blooms here. In 2014 one made tap water unsafe for more than 400,000 people around Toledo.",
+    ask:"Which water would you swim in? Green swirls, brown river mud and clear water can be hard to tell apart.",
+    lens:"edge", lensHint:"Try Red edge. Chlorophyll soaks up red light and reflects the color just past red, which you can't see.",
+    index:"algae", measure:"Chlorophyll soaks up red light and reflects light just past red. Compare the two and blooms score high. Only water is counted.",
+    classes:["Algae bloom","Clear water","Land"],
+    teachHint:"Muddy water near the river mouth is the hard case. Decide what it is, paint it, and train again.",
+    heat:"Shallow water and thick surface scum warm faster than deep clear water, so temperature gives another clue about where blooms gather.",
+    radarSay:"Radar mostly sees the roughness of the waves here, not the color of the water. Not every instrument answers every question.",
+    why:"Blooms can poison drinking water and close beaches. A satellite scans the whole lake in one pass; a boat samples one spot at a time."
+  }
+};
+/* ===================== end of the editable part ===================== */
+
+const PC = "https://planetarycomputer.microsoft.com/api";
+const SIZE = 512, N = SIZE*SIZE;
+const BANDS = [
+  {id:"B02", name:"Blue",            nm:490,  grp:0, k:2},
+  {id:"B03", name:"Green",           nm:560,  grp:0, k:1},
+  {id:"B04", name:"Red",             nm:665,  grp:0, k:0},
+  {id:"B05", name:"Red edge",        nm:705,  grp:1, k:0},
+  {id:"B06", name:"Red edge 2",      nm:740,  grp:1, k:1},
+  {id:"B07", name:"Red edge 3",      nm:783,  grp:1, k:2},
+  {id:"B08", name:"Near infrared",   nm:842,  grp:2, k:0},
+  {id:"B11", name:"Shortwave IR 1",  nm:1610, grp:2, k:1},
+  {id:"B12", name:"Shortwave IR 2",  nm:2190, grp:2, k:2}
+];
+// Three colors per download. "range" is the brightest reflectance kept (0.4 = 40 percent of light reflected).
+const GROUPS = [{ids:["B04","B03","B02"],range:0.4},{ids:["B05","B06","B07"],range:0.6},{ids:["B08","B11","B12"],range:0.6}];
+const LENSES = {
+  nat: {label:"Natural color",      rgb:[2,1,0], say:"Red, green and blue light, the way a camera sees."},
+  cir: {label:"Color infrared",     rgb:[6,2,1], say:"Near infrared is shown as red. Healthy plants glow red."},
+  swir:{label:"Shortwave infrared", rgb:[8,6,2], say:"Shortwave infrared is shown as red. Water goes black, bare and burned ground turn rust."},
+  edge:{label:"Red edge",           rgb:[3,2,1], say:"The color just past red is shown as red. Chlorophyll lights up, on land and in water."}
+};
+const INDICES = {
+  ndvi: {label:"Greenness", a:6, b:2, ramp:"veg",   range:[-0.1,0.9],  dir:"above", thr:0.45, say:"Near infrared minus red. High means lots of healthy leaves."},
+  water:{label:"Water",     a:1, b:7, ramp:"water", range:[-0.6,0.8],  dir:"above", thr:0.05, say:"Green minus shortwave infrared. Above zero is probably water."},
+  burn: {label:"Burn",      a:6, b:8, ramp:"burn",  range:[-0.3,0.8],  dir:"below", thr:0.2,  say:"Near infrared minus shortwave infrared. Low means charred or bare ground."},
+  algae:{label:"Algae",     a:3, b:2, ramp:"algae", range:[-0.25,0.45],dir:"above", thr:0.05, waterOnly:true, say:"Red edge minus red, counted over water only. High means more chlorophyll."}
+};
+const RAMPS = {
+  veg:  ["#5B3A1E","#B89A5A","#F1EDC4","#7DBB5A","#0E6B2E"],
+  water:["#7A5A2E","#D9CBA6","#EEF3EE","#7FC4E8","#0B4FA8"],
+  burn: ["#3D0A0A","#C6431A","#F0D79E","#8CC084","#1E6B3A"],
+  algae:["#0B2A6B","#2D8FBF","#E9F2C4","#7BC043","#2E6B0E"],
+  plain:["#2B0B4E","#3F4D8C","#27808E","#5FC864","#F5E626"],
+  heat: ["#0B0724","#4B0C6B","#A52C60","#ED6925","#F7D13D","#FCFFA4"],
+  soil: ["#7A4A1E","#C9A25A","#EAE3A6","#7CC6A0","#2C7FB8","#143C8C"]
+};
+const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F","#A8F04A","#FF8A1F"];
+const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
+const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: your turn"];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const view = $("#view"), ctx = view.getContext("2d");
+const frame = ctx.createImageData(SIZE,SIZE), px = frame.data;
+
+const S = { id:null, scene:null, step:0, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[],
+            ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun", token:0,
+            view:null, zoomPick:false, dirty:false, training:false, kind:"lin", models:{}, stress:null, cmp:false };
+
+/* ---------- small helpers ---------- */
+function bboxOf(sc){
+  const dLat = sc.km/2/110.574, dLon = sc.km/2/(111.32*Math.cos(sc.lat*Math.PI/180));
+  return [sc.lon-dLon, sc.lat-dLat, sc.lon+dLon, sc.lat+dLat];
+}
+const contains = (a,b) => a && a[0]<=b[0] && a[1]<=b[1] && a[2]>=b[2] && a[3]>=b[3];
+function addDays(d,n){ const t=new Date(d+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); }
+function niceDate(d){ return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}); }
+function fmtArea(km2){
+  const mi = km2*0.386102;
+  const f = v => v>=100 ? Math.round(v).toLocaleString("en-US") : v>=10 ? v.toFixed(0) : v.toFixed(1);
+  return `${f(mi)} square miles (${f(km2)} km²)`;
+}
+// Zoom: S.view is null for the whole scene, or a smaller square {lat,lon,km} inside it.
+// At MIN_KM wide, one dot on screen is exactly one 10 m Sentinel-2 pixel.
+const MIN_KM = SIZE*10/1000;
+const viewOn = () => !!S.view && S.step<5;
+const viewKm = () => viewOn() ? S.view.km : S.scene.km;
+const viewKey = v => `${v.lat.toFixed(4)},${v.lon.toFixed(4)},${v.km}`;
+const pxKm2 = () => (viewKm()/SIZE)*(viewKm()/SIZE);
+function rampLut(name){
+  const stops = RAMPS[name].map(hex), L = new Uint8Array(256*3), n = stops.length-1;
+  for(let i=0;i<256;i++){ const t=i/255*n, j=Math.min(n-1,Math.floor(t)), f=t-j;
+    for(let c=0;c<3;c++) L[i*3+c] = Math.round(stops[j][c]+(stops[j+1][c]-stops[j][c])*f); }
+  return L;
+}
+const RAMP_LUT = {}; Object.keys(RAMPS).forEach(k => RAMP_LUT[k] = rampLut(k));
+const rampCss = name => `linear-gradient(90deg,${RAMPS[name].join(",")})`;
+
+/* ---------- talking to the data services ---------- */
+function cropUrl(collection,item,bbox,query){
+  return `${PC}/data/v1/item/bbox/${bbox.map(v=>v.toFixed(5)).join(",")}/${SIZE}x${SIZE}.png?collection=${collection}&item=${encodeURIComponent(item)}&${query}`;
+}
+async function fetchPixels(url, tries=2){
+  let last;
+  for(let t=0;t<tries;t++){
+    const ac = new AbortController(), timer = setTimeout(()=>ac.abort(), 45000);
+    try{
+      const r = await fetch(url,{signal:ac.signal});
+      if(!r.ok) throw new Error("The image server answered with error "+r.status);
+      const blob = await r.blob();
+      let bmp;
+      try{ bmp = await createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"}); }
+      catch(e){ bmp = await createImageBitmap(blob); }
+      const c = document.createElement("canvas"); c.width = c.height = SIZE;
+      const x = c.getContext("2d",{willReadFrequently:true});
+      x.drawImage(bmp,0,0,SIZE,SIZE);
+      return x.getImageData(0,0,SIZE,SIZE).data;
+    }catch(e){ last = e.name==="AbortError" ? new Error("The image server took too long to answer") : e; }
+    finally{ clearTimeout(timer); }
+  }
+  throw last;
+}
+async function stacSearch(collection,bbox,from,to,extra=""){
+  const u = `${PC}/stac/v1/search?collections=${collection}&bbox=${bbox.map(v=>v.toFixed(4)).join(",")}&datetime=${from}/${to}&limit=40${extra}&fields=id,bbox,properties`;
+  const r = await fetch(u);
+  if(!r.ok) throw new Error("The image catalogue answered with error "+r.status);
+  return (await r.json()).features || [];
+}
+// Sentinel-2 numbers processed since early 2022 carry an extra +1000 that has to be removed.
+function s2Offset(item,props){
+  const pb = props && parseFloat(props["s2:processing_baseline"]);
+  if(pb) return pb>=4 ? 1000 : 0;
+  const m = /_(\d{8})T\d{6}$/.exec(item);
+  return m && m[1] >= "20220125" ? 1000 : 0;
+}
+async function loadS2(ref,bbox){
+  const off = ref.offset ?? s2Offset(ref.item);
+  const datas = await Promise.all(GROUPS.map(g => fetchPixels(cropUrl("sentinel-2-l2a",ref.item,bbox,
+      g.ids.map(a=>"assets="+a).join("&")+`&rescale=${off},${off+g.range*10000}&nodata=0&resampling=bilinear`))));
+  const img = {raw:[], range:[], hist:[], mean:[], sd:[], valid:new Uint8Array(N), nv:0, cache:{}};
+  for(let p=0;p<N;p++) if(datas[0][4*p+3] && datas[1][4*p+3] && datas[2][4*p+3]){ img.valid[p]=1; img.nv++; }
+  BANDS.forEach((b,i)=>{
+    const d = datas[b.grp], raw = new Uint8Array(N), h = new Uint32Array(256), rg = GROUPS[b.grp].range;
+    let s=0, s2=0;
+    for(let p=0;p<N;p++){ const v=d[4*p+b.k]; raw[p]=v; if(img.valid[p]){ h[v]++; s+=v; s2+=v*v; } }
+    const n = Math.max(1,img.nv), m = s/n;
+    img.raw.push(raw); img.range.push(rg); img.hist.push(h);
+    img.mean.push(m/255*rg); img.sd.push(Math.max(1e-3, Math.sqrt(Math.max(0,s2/n-m*m))/255*rg));
+  });
+  return img;
+}
+const refl = (img,b,p) => img.raw[b][p]/255*img.range[b];
+function pct(img,b,q){
+  const h = img.hist[b], target = q*img.nv; let acc=0;
+  for(let v=0;v<256;v++){ acc+=h[v]; if(acc>=target) return v/255*img.range[b]; }
+  return img.range[b];
+}
+
+/* ---------- drawing ---------- */
+function lut(img,b,lo,hi,g){
+  const L = new Uint8Array(256), rg = img.range[b], span = Math.max(1e-4,hi-lo);
+  for(let v=0;v<256;v++){ let t=(v/255*rg-lo)/span; t = t<0?0:t>1?1:t; L[v]=Math.round(255*Math.pow(t,g)); }
+  return L;
+}
+function paintComposite(img,rgb,single){
+  let L;
+  if(!single && rgb.every(i=>i<3)){
+    const hi = Math.max(0.1,...rgb.map(i=>pct(img,i,.985))), lo = Math.min(...rgb.map(i=>pct(img,i,.01)))*0.6;
+    L = rgb.map(i=>lut(img,i,lo,hi,.62));
+  } else L = rgb.map(i=>lut(img,i,pct(img,i,.02),pct(img,i,.98),.8));
+  const R=img.raw[rgb[0]], G=img.raw[rgb[1]], B=img.raw[rgb[2]], V=img.valid;
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(V[p]){ px[q]=L[0][R[p]]; px[q+1]=L[1][G[p]]; px[q+2]=L[2][B[p]]; } else { px[q]=px[q+1]=px[q+2]=22; }
+    px[q+3]=255;
+  }
+}
+function getIndex(img,a,b){
+  const key = "ix"+a+"_"+b; if(img.cache[key]) return img.cache[key];
+  const out = new Float32Array(N), A=img.raw[a], B=img.raw[b], ra=img.range[a]/255, rb=img.range[b]/255;
+  for(let p=0;p<N;p++){ const x=A[p]*ra, y=B[p]*rb, s=x+y; out[p] = (img.valid[p] && s>0.004) ? (x-y)/s : NaN; }
+  return img.cache[key] = out;
+}
+function getCount(img,ix){            // which pixels are allowed to count (water only, for the algae score)
+  if(!ix.waterOnly) return img.valid;
+  if(img.cache.water) return img.cache.water;
+  const w = getIndex(img,1,7), m = new Uint8Array(N);
+  for(let p=0;p<N;p++) m[p] = w[p] > 0 ? 1 : 0;
+  return img.cache.water = m;
+}
+function paintIndex(img){
+  const ix = S.ix, v = getIndex(img,ix.a,ix.b), ok = getCount(img,ix), L = RAMP_LUT[ix.ramp], [r0,r1] = ix.range;
+  if(S.hl){
+    paintComposite(img,[2,1,0]);
+    const c = hex(CLASS_COLORS[0]), above = ix.dir==="above", t = ix.thr;
+    for(let p=0,q=0;p<N;p++,q+=4){
+      if(ok[p] && (above ? v[p]>t : v[p]<t)){ px[q]=(px[q]+3*c[0])>>2; px[q+1]=(px[q+1]+3*c[1])>>2; px[q+2]=(px[q+2]+3*c[2])>>2; }
+      else { px[q]=px[q]*0.6|0; px[q+1]=px[q+1]*0.6|0; px[q+2]=px[q+2]*0.6|0; }
+    }
+  } else {
+    for(let p=0,q=0;p<N;p++,q+=4){
+      if(ok[p] && v[p]===v[p]){ let t=(v[p]-r0)/(r1-r0); t = t<0?0:t>1?1:t; const i=(t*255|0)*3; px[q]=L[i]; px[q+1]=L[i+1]; px[q+2]=L[i+2]; }
+      else { px[q]=px[q+1]=px[q+2]= img.valid[p] ? 96 : 22; }
+      px[q+3]=255;
+    }
+  }
+}
+function paintGray(e){
+  const d=e.data, h=new Uint32Array(256); let n=0;
+  for(let p=0;p<N;p++) if(d[4*p+3]){ h[d[4*p]]++; n++; }
+  let lo=0, hi=255, acc=0;
+  for(let v=0;v<256;v++){ acc+=h[v]; if(acc<n*.02) lo=v; if(acc<n*.985) hi=v; }
+  const span=Math.max(1,hi-lo);
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(d[q+3]){ let t=(d[q]-lo)/span; t=t<0?0:t>1?1:t; const g=Math.round(255*Math.pow(t,.9)); px[q]=px[q+1]=px[q+2]=g; }
+    else { px[q]=px[q+1]=px[q+2]=22; }
+    px[q+3]=255;
+  }
+}
+// Landsat thermal: stored number -> kelvin -> Celsius
+const dnToC = v => (30000+v/255*26000)*0.00341802+149-273.15;
+const cToF = c => c*9/5+32;
+function paintHeat(e){
+  const d=e.data, h=new Uint32Array(256); let n=0;
+  for(let p=0;p<N;p++) if(d[4*p+3]){ h[d[4*p]]++; n++; }
+  let lo=0, hi=255, acc=0;
+  for(let v=0;v<256;v++){ acc+=h[v]; if(acc<n*.02) lo=v; if(acc<n*.98) hi=v; }
+  if(hi<=lo) hi=lo+1;
+  e.lo=dnToC(lo); e.hi=dnToC(hi);
+  const L=RAMP_LUT.heat;
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(d[q+3]){ let t=(d[q]-lo)/(hi-lo); t=t<0?0:t>1?1:t; const i=(t*255|0)*3; px[q]=L[i]; px[q+1]=L[i+1]; px[q+2]=L[i+2]; }
+    else { px[q]=px[q+1]=px[q+2]=22; }
+    px[q+3]=255;
+  }
+}
+const curWhich = () => (S.which==="before" && S.step<5) ? "before" : "after";
+function curPair(){ const sc=S.scene; return viewOn() ? (sc.zoom||{})[viewKey(S.view)]||{} : {after:sc._after, before:sc._before}; }
+function curImg(){ const sc=S.scene; if(!sc) return null; return curPair()[curWhich()] || sc._after; }
+// Images are kept per date and per zoom square, and downloaded the first time they are needed.
+function hasImg(sc,v,w){ return v ? !!((sc.zoom||{})[viewKey(v)]||{})[w] : !!sc["_"+w]; }
+async function getImg(sc,v,w){
+  if(!v){ if(!sc["_"+w]) sc["_"+w]=await loadS2(sc[w],bboxOf(sc)); return sc["_"+w]; }
+  sc.zoom=sc.zoom||{}; const key=viewKey(v), pair=sc.zoom[key]||(sc.zoom[key]={});
+  if(!pair[w]) pair[w]=await loadS2(sc[w],bboxOf(v));
+  return pair[w];
+}
+function clampView(sc,lat,lon,km){
+  const full=bboxOf(sc), dLat=km/2/110.574, dLon=km/2/(111.32*Math.cos(lat*Math.PI/180));
+  return {lat:Math.min(full[3]-dLat,Math.max(full[1]+dLat,lat)), lon:Math.min(full[2]-dLon,Math.max(full[0]+dLon,lon)), km:+km.toFixed(2)};
+}
+async function zoomTo(v){
+  const sc=S.scene, tok=S.token, w=curWhich();
+  S.zoomPick=false; syncZoom(); hideFail();
+  if(!hasImg(sc,v,w)){
+    busy(v ? "Downloading a sharper image…" : "Downloading the image…");
+    try{ await getImg(sc,v,w); }catch(e){ busy(false); if(tok===S.token) fail(e.message, ()=>zoomTo(v)); return; }
+    busy(false); if(tok!==S.token) return;
+  }
+  S.view=v; S.pins=[]; refresh();
+}
+function zoomAt(fx,fy){
+  const sc=S.scene, km=viewKm(); if(km<=MIN_KM*1.001) return;
+  const bb=bboxOf(viewOn() ? S.view : sc); let nk=km/2; if(nk<MIN_KM*1.4) nk=MIN_KM;
+  zoomTo(clampView(sc, bb[3]-fy*(bb[3]-bb[1]), bb[0]+fx*(bb[2]-bb[0]), nk));
+}
+function zoomOut(){
+  const sc=S.scene, v=S.view; if(!v) return;
+  zoomTo(v.km*2>=sc.km*0.99 ? null : clampView(sc,v.lat,v.lon,v.km*2));
+}
+function syncZoom(){
+  const sc=S.scene; if(!sc) return;
+  const on = S.step>=1 && S.step<5 && !!sc._after && !gcActive(), km=viewKm(), n=Math.round(km*1000/SIZE/10);
+  if(!on) S.zoomPick=false;
+  $("#zoom").hidden=!on; $("#res").hidden=!on;
+  $("#zIn").disabled = km<=MIN_KM*1.001; $("#zOut").disabled = !S.view;
+  $("#zIn").setAttribute("aria-pressed", String(S.zoomPick));
+  $("#well").classList.toggle("zooming", S.zoomPick); $("#zHint").hidden=!S.zoomPick;
+  const wide=`${km<10 ? km.toFixed(1) : Math.round(km)} km`;
+  $("#fWide").textContent=wide;
+  $("#res").textContent = n<=1 ? `${wide} across. Each dot on screen is one 10 m pixel.` : `${wide} across. Each dot on screen blends about ${n} × ${n} pixels. Press + to zoom in.`;
+}
+// redraw everything that depends on which image is on screen
+function refresh(){
+  setChip(); syncZoom();
+  if(S.step===2) drawSpectrum();
+  if(S.step===3) updateIndex(); else if(S.step===4){ syncModel(); syncGroups(); render(); } else render();
+}
+
+// NISAR soil moisture baked for this scene, if there is any
+const nisarOf = () => (window.NISAR && S.id && window.NISAR[S.id]) || null;
+function paintSoil(img,e){
+  paintComposite(img,[2,1,0]);
+  const d=e.data, L=RAMP_LUT.soil, span=Math.max(1,e.hi-e.lo);
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(d[q+3]){ let t=(d[q]-e.lo)/span; t=t<0?0:t>1?1:t; const i=(t*255|0)*3; px[q]=L[i]; px[q+1]=L[i+1]; px[q+2]=L[i+2]; }
+    else { const g=(px[q]*.3+px[q+1]*.5+px[q+2]*.2)*.5|0; px[q]=px[q+1]=px[q+2]=g; }   // no estimate here: show the ground in gray
+  }
+}
+function render(){
+  const sc=S.scene, img=curImg(); if(!sc || !img) return;
+  const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
+  $("#wms").hidden = !(S.step===5 && ((S.eye==="soil" && !ns) || S.eye==="pace"));
+  if(S.step===5 && S.eye!=="sun"){
+    if(S.eye==="pace") return;
+    if(S.eye==="soil"){ if(ns && sc._nisar){ paintSoil(img,sc._nisar); ctx.putImageData(frame,0,0); } return; }
+    const e = sc["_"+S.eye]; if(!e || !e.data) return;
+    (S.eye==="heat" ? paintHeat : paintGray)(e);
+    ctx.putImageData(frame,0,0);
+    if(S.eye==="heat") heatLegend(e);
+    return;
+  }
+  if(S.step===3) paintIndex(img);
+  else if(S.step===4){
+    paintComposite(img,S.rgb,S.single!=null);
+    if(S.groups) paintGroups(img);
+    else if(S.showPred && S.model){ paintModel(img); paintLabels(true); }     // the map alone, plus strokes not yet trained on
+    else paintLabels(false);
+  }
+  else if(S.step===2) paintComposite(img,S.rgb,S.single!=null);
+  else paintComposite(img,[2,1,0]);
+  ctx.putImageData(frame,0,0);
+  if(S.step===2) drawPins();
+}
+function drawPins(){
+  S.pins.forEach(pn=>{
+    const x=pn.p%SIZE+.5, y=(pn.p/SIZE|0)+.5;
+    ctx.lineWidth=5; ctx.strokeStyle="#fff"; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
+    ctx.lineWidth=3; ctx.strokeStyle=PIN_COLORS[pn.c]; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
+  });
+}
+
+/* ---------- step 2: lens and spectrum ---------- */
+function setLens(key){ S.lens=key; S.rgb=LENSES[key].rgb.slice(); S.single=null; syncLens(); setChip(); render(); }
+function syncLens(){
+  $$("#lensBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lens===S.lens && S.single==null)));
+  $("#chR").value=S.rgb[0]; $("#chG").value=S.rgb[1]; $("#chB").value=S.rgb[2];
+  $("#lensSay").textContent = S.single!=null ? `${BANDS[S.single].name} alone, ${BANDS[S.single].nm} nanometers. Bright means the ground reflects a lot of this color.`
+    : S.lens ? LENSES[S.lens].say : "Your own mix. Whatever is brightest in a color you picked takes on that color on screen.";
+  drawSpectrum();
+}
+function drawSpectrum(){
+  const img=curImg(); if(!img) return;
+  const svg=$("#spec"), W=Math.max(290,Math.min(560,(svg.parentNode.clientWidth||560)-28));
+  svg.setAttribute("viewBox",`0 0 ${W} 190`);
+  const x0=38, x1=W-10, yb=142, yt=16, xm=x0+(x1-x0)*.6;      // 400 to 900 nm gets 60% of the width
+  const X=nm=>nm<=900 ? x0+(nm-400)/500*(xm-x0) : xm+(nm-900)/1400*(x1-xm);
+  let ymax=.3; S.pins.forEach(pn=>BANDS.forEach((b,i)=>{ ymax=Math.max(ymax,refl(img,i,pn.p)); }));
+  ymax=Math.min(.6,Math.ceil(ymax*10)/10);
+  const Y=v=>yb-Math.min(1,v/ymax)*(yb-yt);
+  let s=`<defs><linearGradient id="vis" x1="0" x2="1"><stop offset="0" stop-color="#6A3FD6"/><stop offset=".3" stop-color="#2C7BE5"/><stop offset=".5" stop-color="#19B36B"/><stop offset=".7" stop-color="#F2C81A"/><stop offset="1" stop-color="#E8452C"/></linearGradient>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--soft)"/><rect width="2" height="6" style="fill:var(--line)"/></pattern></defs>`;
+  [0,ymax/2,ymax].forEach(v=>{ s+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--soft)"/><text x="${x0-6}" y="${Y(v)+3.5}" text-anchor="end">${Math.round(v*100)}%</text>`; });
+  s+=`<rect x="${X(400)}" y="${yb+12}" width="${X(700)-X(400)}" height="9" rx="2" fill="url(#vis)"/>`;
+  s+=`<rect x="${X(700)}" y="${yb+12}" width="${x1-X(700)}" height="9" rx="2" fill="url(#hat)"/>`;
+  s+=`<text x="${X(550)}" y="${yb+36}" text-anchor="middle">your eyes</text><text x="${X(800)}" y="${yb+36}" text-anchor="middle">near infrared</text><text x="${x1}" y="${yb+36}" text-anchor="end">shortwave infrared</text>`;
+  S.pins.forEach(pn=>{
+    const pts=BANDS.map((b,i)=>`${X(b.nm).toFixed(1)},${Y(refl(img,i,pn.p)).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${PIN_COLORS[pn.c]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    BANDS.forEach((b,i)=>{ s+=`<circle cx="${X(b.nm)}" cy="${Y(refl(img,i,pn.p))}" r="3" fill="${PIN_COLORS[pn.c]}"/>`; });
+  });
+  const chanCol=["#E8452C","#19B36B","#2C7BE5"];
+  BANDS.forEach((b,i)=>{
+    const ci = S.single!=null ? (S.single===i?3:-1) : S.rgb.indexOf(i), x=X(b.nm);
+    const fill = ci===3 ? "var(--ink)" : ci>=0 ? chanCol[ci] : "var(--card)";
+    s+=`<line x1="${x}" x2="${x}" y1="${yt}" y2="${yb}" style="stroke:var(--soft);opacity:.5"/>`;
+    s+=`<circle class="mk" data-b="${i}" tabindex="0" role="button" aria-label="Show ${b.name} alone" cx="${x}" cy="${yb}" r="5.5" style="fill:${fill};stroke:var(--ink)" stroke-width="1.5"><title>${b.name}, ${b.nm} nm</title></circle>`;
+  });
+  if(!S.pins.length) s+=`<text x="${(x0+x1)/2}" y="${(yt+yb)/2}" text-anchor="middle" style="font-size:13px">Tap the image to draw a pixel's curve here</text>`;
+  $("#spec").innerHTML=s;
+}
+
+/* ---------- step 3: index ---------- */
+function setIndex(key){
+  S.ix = {...INDICES[key], key};
+  if(S.scene && S.scene.index===key && S.scene.thr!=null) S.ix.thr=S.scene.thr;   // a scene can suggest its own starting cut-off
+  $("#ixA").value=S.ix.a; $("#ixB").value=S.ix.b;
+  syncIndex(true);
+}
+function customIndex(){
+  const a=+$("#ixA").value, b=+$("#ixB").value;
+  const hit = Object.keys(INDICES).find(k=>INDICES[k].a===a && INDICES[k].b===b);
+  if(hit) return setIndex(hit);
+  S.ix = {key:null, label:"Your own score", a, b, ramp:"plain", range:[-0.6,0.9], dir:"above", thr:0, say:"Your own recipe. Look for what it separates well."};
+  syncIndex(true);
+}
+function syncIndex(resetView){
+  const ix=S.ix; if(!ix) return;
+  if(resetView) S.hl=false;
+  $$("#idxBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.ix===ix.key)));
+  $("#idxSay").textContent=ix.say;
+  $("#thr").value=ix.thr;
+  $("#dAbove").setAttribute("aria-pressed", String(ix.dir==="above")); $("#dBelow").setAttribute("aria-pressed", String(ix.dir==="below"));
+  $("#vScore").setAttribute("aria-pressed", String(!S.hl)); $("#vMine").setAttribute("aria-pressed", String(S.hl));
+  updateIndex();
+}
+function indexShare(img){
+  const ix=S.ix, v=getIndex(img,ix.a,ix.b), ok=getCount(img,ix), above=ix.dir==="above", t=ix.thr; let n=0;
+  for(let p=0;p<N;p++) if(ok[p] && (above ? v[p]>t : v[p]<t)) n++;
+  return {n, share:n/Math.max(1,img.nv)};
+}
+function updateIndex(){
+  const img=curImg(), ix=S.ix; if(!img || !ix || S.step!==3) return;
+  const r=indexShare(img), sc=S.scene;
+  $("#thrVal").textContent=ix.thr.toFixed(2);
+  $("#idxRead").innerHTML=`${Math.round(r.share*100)}% of this view<small>About ${fmtArea(r.n*pxKm2())} scoring ${ix.dir} ${ix.thr.toFixed(2)}. Move the line and the answer changes. Who decides where it goes?</small>`;
+  drawHist(img); render();
+}
+function drawHist(img){
+  const c=$("#hist"), g=c.getContext("2d"), W=c.width, H=c.height, ix=S.ix, v=getIndex(img,ix.a,ix.b), ok=getCount(img,ix);
+  const bins=new Uint32Array(100); let mx=1;
+  for(let p=0;p<N;p+=2) if(ok[p] && v[p]===v[p]){ const b=Math.min(99,Math.max(0,((v[p]+1)/2*100)|0)); if(++bins[b]>mx) mx=bins[b]; }
+  g.clearRect(0,0,W,H);
+  const L=RAMP_LUT[ix.ramp], [r0,r1]=ix.range, bw=W/100, tx=(ix.thr+1)/2*W;
+  g.fillStyle="rgba(255,46,136,.16)";
+  if(ix.dir==="above") g.fillRect(tx,0,W-tx,H); else g.fillRect(0,0,tx,H);
+  for(let b=0;b<100;b++){
+    const val=-1+(b+.5)/50; let t=(val-r0)/(r1-r0); t=t<0?0:t>1?1:t; const i=(t*255|0)*3;
+    g.fillStyle=`rgb(${L[i]},${L[i+1]},${L[i+2]})`;
+    const h=Math.sqrt(bins[b]/mx)*(H-26);
+    g.fillRect(b*bw+.5,H-20-h,bw-1,h);
+  }
+  g.fillStyle=cssVar("--ink2")||"#4D5560"; g.font="20px system-ui, sans-serif"; g.textBaseline="bottom";
+  g.textAlign="left"; g.fillText("-1",4,H-1); g.textAlign="center"; g.fillText("0",W/2,H-1); g.textAlign="right"; g.fillText("1",W-4,H-1);
+  g.fillStyle=cssVar("--accent")||"#C1272D"; g.fillRect(tx-2,0,4,H-20);
+}
+
+/* ---------- step 4a: unsupervised. k-means sorts pixels into groups with no labels ---------- */
+const GROUP_COLORS=["#B07CFF","#FF9F45","#3DB8FF","#7BD389"];
+function kmeans(img){
+  if(img.cache.km) return img.cache.km;
+  const K=4, D=BANDS.length, stride=Math.max(1,Math.floor(N/6000)), pts=[];
+  for(let p=0;p<N;p+=stride) if(img.valid[p]) pts.push(p);
+  const n=pts.length, X=new Float32Array(n*D), br=new Float32Array(n);
+  for(let i=0;i<n;i++) for(let d=0;d<D;d++){ const v=(refl(img,d,pts[i])-img.mean[d])/img.sd[d]; X[i*D+d]=v; br[i]+=v; }
+  // start from four pixels spread from darkest to brightest, so everyone gets the same groups
+  const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>br[a]-br[b]), C=new Float32Array(K*D);
+  for(let k=0;k<K;k++){ const i=order[Math.min(n-1,Math.floor((k+.5)/K*n))]; for(let d=0;d<D;d++) C[k*D+d]=X[i*D+d]; }
+  const near=(get)=>{ let best=0, bd=1e18; for(let k=0;k<K;k++){ let s=0; for(let d=0;d<D;d++){ const t=get(d)-C[k*D+d]; s+=t*t; } if(s<bd){ bd=s; best=k; } } return best; };
+  const lab=new Uint8Array(n);
+  for(let it=0;it<12;it++){
+    for(let i=0;i<n;i++) lab[i]=near(d=>X[i*D+d]);
+    const sum=new Float32Array(K*D), cnt=new Uint32Array(K);
+    for(let i=0;i<n;i++){ const k=lab[i]; cnt[k]++; for(let d=0;d<D;d++) sum[k*D+d]+=X[i*D+d]; }
+    for(let k=0;k<K;k++) if(cnt[k]) for(let d=0;d<D;d++) C[k*D+d]=sum[k*D+d]/cnt[k];
+  }
+  // name the groups A to D from darkest to brightest
+  const tone=k=>{ let s=0; for(let d=0;d<D;d++) s+=C[k*D+d]; return s; };
+  const rank=[0,1,2,3].sort((a,b)=>tone(a)-tone(b)), name=[]; rank.forEach((k,i)=>name[k]=i);
+  const out=new Uint8Array(N).fill(255), cnt=new Array(K).fill(0), f=new Float32Array(D);
+  for(let p=0;p<N;p++){ if(!img.valid[p]) continue;
+    for(let d=0;d<D;d++) f[d]=(img.raw[d][p]/255*img.range[d]-img.mean[d])/img.sd[d];
+    const k=name[near(d=>f[d])]; out[p]=k; cnt[k]++; }
+  return img.cache.km={out,cnt};
+}
+function paintGroups(img){
+  const km=kmeans(img), cols=GROUP_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=km.out[p]; if(k===255) continue; const c=cols[k];
+    px[q]=px[q]*.3+c[0]*.7; px[q+1]=px[q+1]*.3+c[1]*.7; px[q+2]=px[q+2]*.3+c[2]*.7; }
+}
+function syncGroups(){
+  const b=$("#kmBtn"); b.setAttribute("aria-pressed",String(S.groups)); b.textContent=S.groups?"Hide the groups":"Sort into 4 groups";
+  const lg=$("#kmLegend"), say=$("#kmSay"), img=curImg(); lg.hidden=say.hidden=!S.groups;
+  if(S.groups && img){ const km=kmeans(img);
+    lg.innerHTML=km.cnt.map((n,k)=>`<span><i style="--k:${GROUP_COLORS[k]}"></i>Group ${"ABCD"[k]}: ${Math.round(n/Math.max(1,img.nv)*100)}%</span>`).join(""); }
+}
+
+/* ---------- step 4b: supervised learning with three kinds of learner ----------
+   lin: logistic regression, one straight dividing rule per label, on the nine colors
+   rf:  a random forest of 20 small decision trees, on the nine colors
+   nn:  a small neural network (one hidden layer) on the nine colors plus what the neighbors look like */
+let MODEL_V=0, lastPt=null;
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const labOf = img => img.lab || (img.lab=new Int8Array(N).fill(-1));
+function rng(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// every image loaded for this scene: both dates, at every zoom
+function allImgs(sc){
+  const out=[]; if(sc._after) out.push(sc._after); if(gcActive()) return out; if(sc._before) out.push(sc._before);
+  Object.values(sc.zoom||{}).forEach(pr=>{ if(pr.after) out.push(pr.after); if(pr.before) out.push(pr.before); });
+  return out;
+}
+function dropModels(){ S.model=null; S.models={}; S.stress=null; S.cmp=false; S.dirty=false; }
+function resetLabels(){ allImgs(S.scene).forEach(img=>{ img.lab=null; img.fresh=null; }); dropModels(); }
+function labelCount(sc){
+  const count=new Array(sc.classes.length).fill(0);
+  allImgs(sc).forEach(img=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0) count[c]++; } });
+  return count;
+}
+function stamp(cx,cy){
+  const img=curImg(), lab=labOf(img), fresh=img.fresh||(img.fresh=new Uint8Array(N)), R=5;
+  for(let dy=-R;dy<=R;dy++) for(let dx=-R;dx<=R;dx++){
+    if(dx*dx+dy*dy>R*R) continue;
+    const x=cx+dx, y=cy+dy; if(x<0||y<0||x>=SIZE||y>=SIZE) continue;
+    const p=y*SIZE+x; if(img.valid[p]){ if(gcActive()){ if(x>=384)continue; gcPaint(p,S.cls); } lab[p]=S.cls; fresh[p]=1; }
+  }
+}
+function paintAt(e,fresh){
+  const r=view.getBoundingClientRect(), cx=Math.floor((e.clientX-r.left)/r.width*SIZE), cy=Math.floor((e.clientY-r.top)/r.height*SIZE);
+  if(fresh || !lastPt) stamp(cx,cy);
+  else { const dx=cx-lastPt.x, dy=cy-lastPt.y, n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));
+    for(let i=1;i<=n;i++) stamp(Math.round(lastPt.x+dx*i/n),Math.round(lastPt.y+dy*i/n)); }
+  lastPt={x:cx,y:cy};
+}
+// What the neighbors look like: for four colors, the average and the spread in a 7 by 7 window.
+const CTXB=[1,2,6,7];
+function nearby(img){
+  if(img.cache.ctx) return img.cache.ctx;
+  const W1=SIZE+1, I1=new Float64Array(W1*W1), I2=new Float64Array(W1*W1), out=[], R=3;
+  for(const b of CTXB){
+    const raw=img.raw[b];
+    for(let y=0;y<SIZE;y++){ let s=0, s2=0;
+      for(let x=0;x<SIZE;x++){ const v=raw[y*SIZE+x]; s+=v; s2+=v*v; const o=(y+1)*W1+x+1; I1[o]=I1[o-W1]+s; I2[o]=I2[o-W1]+s2; } }
+    const m=new Uint8Array(N), sd=new Uint8Array(N);
+    for(let y=0;y<SIZE;y++){ const y0=Math.max(0,y-R), y1=Math.min(SIZE,y+R+1);
+      for(let x=0;x<SIZE;x++){ const x0=Math.max(0,x-R), x1=Math.min(SIZE,x+R+1), n=(y1-y0)*(x1-x0);
+        const a=y1*W1+x1, bb=y0*W1+x1, c=y1*W1+x0, d=y0*W1+x0;
+        const mean=(I1[a]-I1[bb]-I1[c]+I1[d])/n, q=(I2[a]-I2[bb]-I2[c]+I2[d])/n;
+        m[y*SIZE+x]=mean; sd[y*SIZE+x]=Math.min(255,Math.sqrt(Math.max(0,q-mean*mean))*4); } }
+    out.push(m,sd);
+  }
+  return img.cache.ctx=out;
+}
+// The training sample: up to 4,000 painted pixels, from every zoom level and date. Null with fewer than two labels.
+function finishSample(sm){
+  sm.nk=new Array(sm.K).fill(0); for(let i=0;i<sm.n;i++) sm.nk[sm.y[i]]++;
+  sm.present=sm.nk.filter(v=>v>0).length;
+  return sm.present>=2 ? sm : null;
+}
+function gather(sc){
+  const K=sc.classes.length, imgs=allImgs(sc), I=[], P=[], Y=[];
+  imgs.forEach((img,ii)=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0 && c<K){ I.push(ii); P.push(p); Y.push(c); } } });
+  const step=Math.max(1,Math.ceil(P.length/4000)), n=Math.ceil(P.length/step);
+  const si=new Int32Array(n), sp=new Int32Array(n), y=new Uint8Array(n);
+  for(let i=0;i<n;i++){ const j=i*step; si[i]=I[j]; sp[i]=P[j]; y[i]=Y[j]; }
+  return finishSample({K, imgs, base:sc._after, total:P.length, n, si, sp, y});
+}
+// Two ways to make the job harder, as real projects do.
+function fewer(sm){              // keep about one example in ten, but at least six of each label
+  const rnd=rng(5), keep=[];
+  for(let k=0;k<sm.K;k++){ const a=[]; for(let i=0;i<sm.n;i++) if(sm.y[i]===k) a.push(i);
+    for(let i=a.length-1;i>0;i--){ const j=(rnd()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; }
+    keep.push(...a.slice(0,Math.min(a.length,Math.max(6,Math.ceil(a.length/10))))); }
+  return finishSample({...sm, n:keep.length, si:Int32Array.from(keep,i=>sm.si[i]), sp:Int32Array.from(keep,i=>sm.sp[i]), y:Uint8Array.from(keep,i=>sm.y[i])});
+}
+function mislabel(sm){           // give one example in five a wrong label
+  const rnd=rng(9), y=sm.y.slice(), pres=[]; sm.nk.forEach((v,k)=>{ if(v) pres.push(k); });
+  for(let i=0;i<sm.n;i++) if(rnd()<0.2){ let k; do{ k=pres[(rnd()*pres.length)|0]; }while(k===y[i]); y[i]=k; }
+  return finishSample({...sm, y});
+}
+// Each learner can be run a stage at a time, so the page can show it improving.
+const LEARN={
+  lin(sm){
+    const {K,n,y,nk,present,base}=sm, D=BANDS.length, X=new Float32Array(n*D), STEPS=[0,2,6,20,60,212];
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]]; for(let d=0;d<D;d++) X[i*D+d]=(refl(img,d,sm.sp[i])-base.mean[d])/base.sd[d]; }
+    const cw=nk.map(v=>v ? 1/(present*v) : 0);          // every label counts equally, however much was painted
+    const W=new Float64Array(K*(D+1)), G=new Float64Array(K*(D+1)), z=new Float64Array(K);
+    const score=i=>{ let m=-1e9; for(let k=0;k<K;k++){ let s=nk[k]?W[k*(D+1)+D]:-1e9; if(nk[k]) for(let d=0;d<D;d++) s+=W[k*(D+1)+d]*X[i*D+d]; z[k]=s; if(s>m) m=s; } return m; };
+    return {
+      rounds:STEPS.length,
+      step(r){
+        for(let it=0;it<STEPS[r];it++){
+          G.fill(0);
+          for(let i=0;i<n;i++){
+            const m=score(i); let sum=0; for(let k=0;k<K;k++){ z[k]=Math.exp(z[k]-m); sum+=z[k]; }
+            const w=cw[y[i]];
+            for(let k=0;k<K;k++){ if(!nk[k]) continue; const g=(z[k]/sum-(k===y[i]?1:0))*w, o=k*(D+1);
+              for(let d=0;d<D;d++) G[o+d]+=g*X[i*D+d]; G[o+D]+=g; }
+          }
+          for(let j=0;j<W.length;j++) W[j]-=1.2*(G[j]+0.002*W[j]);
+        }
+      },
+      note:r=> r===0 ? "It has not learned anything yet." : "It checked its guess against your examples and adjusted its rule.",
+      match(){ let ok=0; for(let i=0;i<n;i++){ score(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
+      model(){ return {kind:"lin",W:W.slice(),K,D,has:nk.map(v=>v>0),mean:base.mean.slice(),sd:base.sd.slice()}; }
+    };
+  },
+  rf(sm){
+    const {K,n,y,nk}=sm, D=BANDS.length, T=20, ADD=[1,2,4,6,7], rnd=rng(7), Xb=new Uint8Array(n*D), by=[], pres=[];
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]]; for(let d=0;d<D;d++) Xb[i*D+d]=img.raw[d][sm.sp[i]]; }
+    for(let k=0;k<K;k++){ by.push([]); if(nk[k]) pres.push(k); } for(let i=0;i<n;i++) by[y[i]].push(i);
+    const trees=[];
+    const grow=()=>{
+      const m=Math.min(1200,Math.max(200,n)), ids=[];        // a random draw of examples, the same number from each label
+      for(let i=0;i<m;i++){ const a=by[pres[(rnd()*pres.length)|0]]; ids.push(a[(rnd()*a.length)|0]); }
+      const f=[], t=[], l=[], r=[], c=[];
+      const build=(ids,depth)=>{
+        const cnt=new Array(K).fill(0); for(const i of ids) cnt[y[i]]++;
+        let best=0; for(let k=1;k<K;k++) if(cnt[k]>cnt[best]) best=k;
+        const node=f.length; f.push(-1); t.push(0); l.push(-1); r.push(-1); c.push(best);
+        if(depth>=9 || ids.length<4 || cnt[best]===ids.length) return node;
+        let bg=Infinity, bf=-1, bt=0;
+        for(let a=0;a<3;a++){ const d=(rnd()*D)|0;             // try three random colors, eight cut-offs each
+          for(let b=0;b<8;b++){ const th=Xb[ids[(rnd()*ids.length)|0]*D+d], L=new Array(K).fill(0); let nl=0;
+            for(const i of ids) if(Xb[i*D+d]<=th){ L[y[i]]++; nl++; }
+            const nr=ids.length-nl; if(!nl || !nr) continue;
+            let gl=1, gr=1; for(let k=0;k<K;k++){ const pl=L[k]/nl, pr=(cnt[k]-L[k])/nr; gl-=pl*pl; gr-=pr*pr; }
+            const g=nl*gl+nr*gr; if(g<bg){ bg=g; bf=d; bt=th; } } }
+        if(bf<0) return node;
+        const A=[], B=[]; for(const i of ids) (Xb[i*D+bf]<=bt ? A : B).push(i);
+        f[node]=bf; t[node]=bt; l[node]=build(A,depth+1); r[node]=build(B,depth+1);
+        return node;
+      };
+      build(ids,0);
+      trees.push({f:Int8Array.from(f),t:Uint8Array.from(t),l:Int32Array.from(l),r:Int32Array.from(r),c:Int8Array.from(c)});
+    };
+    const vote=(get)=>{ const v=new Array(K).fill(0); for(const tr of trees){ let nd=0; while(tr.f[nd]>=0) nd = get(tr.f[nd])<=tr.t[nd] ? tr.l[nd] : tr.r[nd]; v[tr.c[nd]]++; }
+      let best=0; for(let k=1;k<K;k++) if(v[k]>v[best]) best=k; return best; };
+    return {
+      rounds:ADD.length,
+      step(r){ for(let i=0;i<ADD[r];i++) grow(); },
+      note:()=>`It has grown ${trees.length} of ${T} decision trees. Each asks yes-or-no questions about the colors, then the trees vote.`,
+      match(){ let ok=0; for(let i=0;i<n;i++) if(vote(d=>Xb[i*D+d])===y[i]) ok++; return ok/n; },
+      model(){ return {kind:"rf",trees:trees.slice(),K,has:nk.map(v=>v>0)}; }
+    };
+  },
+  nn(sm){
+    const {K,n,y,nk,present}=sm, D=BANDS.length, F=D+(gcActive()?0:2*CTXB.length), H=16, EP=[1,3,6,10,20], rnd=rng(11);
+    const X=new Float32Array(n*F), mu=new Float32Array(F), sg=new Float32Array(F);
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]], p=sm.sp[i], cx=nearby(img);
+      for(let d=0;d<D;d++) X[i*F+d]=img.raw[d][p]; for(let j=0;j<F-D;j++) X[i*F+D+j]=cx[j][p]; }
+    for(let d=0;d<F;d++){ let a=0, b=0; for(let i=0;i<n;i++){ const v=X[i*F+d]; a+=v; b+=v*v; } mu[d]=a/n; sg[d]=Math.max(1,Math.sqrt(Math.max(0,b/n-mu[d]*mu[d]))); }
+    for(let i=0;i<n;i++) for(let d=0;d<F;d++) X[i*F+d]=(X[i*F+d]-mu[d])/sg[d];
+    const gauss=()=>{ let u=0; for(let i=0;i<6;i++) u+=rnd(); return (u-3)*1.41; };
+    const W1=new Float32Array(H*F).map(()=>gauss()*Math.sqrt(2/F)), b1=new Float32Array(H), W2=new Float32Array(K*H).map(()=>gauss()*Math.sqrt(2/H)), b2=new Float32Array(K);
+    const h=new Float32Array(H), z=new Float32Array(K), order=Array.from({length:n},(_,i)=>i), cw=nk.map(v=>v ? n/(present*v) : 0);
+    let done=0;
+    const fwd=i=>{ const o=i*F;
+      for(let j=0;j<H;j++){ let s=b1[j]; for(let d=0;d<F;d++) s+=W1[j*F+d]*X[o+d]; h[j]=s>0?s:0; }
+      let m=-1e9; for(let k=0;k<K;k++){ if(!nk[k]){ z[k]=-1e9; continue; } let s=b2[k]; for(let j=0;j<H;j++) s+=W2[k*H+j]*h[j]; z[k]=s; if(s>m) m=s; } return m; };
+    const epoch=()=>{
+      for(let i=n-1;i>0;i--){ const j=(rnd()*(i+1))|0, t=order[i]; order[i]=order[j]; order[j]=t; }
+      const lr=0.03, gh=new Float32Array(H);
+      for(const i of order){
+        const m=fwd(i), o=i*F; let sum=0; for(let k=0;k<K;k++){ z[k]=Math.exp(z[k]-m); sum+=z[k]; }
+        gh.fill(0); const w=Math.min(4,cw[y[i]])*lr;
+        for(let k=0;k<K;k++){ if(!nk[k]) continue; const g=(z[k]/sum-(k===y[i]?1:0))*w;
+          for(let j=0;j<H;j++){ gh[j]+=g*W2[k*H+j]; W2[k*H+j]-=g*h[j]; } b2[k]-=g; }
+        for(let j=0;j<H;j++){ if(h[j]<=0) continue; const g=gh[j]; for(let d=0;d<F;d++) W1[j*F+d]-=g*X[o+d]; b1[j]-=g; }
+      }
+      done++;
+    };
+    return {
+      rounds:EP.length,
+      step(r){ for(let i=0;i<EP[r];i++) epoch(); },
+      note:()=>`It has gone through your examples ${done} of 40 times, adjusting ${H*F+H+K*H+K} connections whenever it was wrong.`,
+      match(){ let ok=0; for(let i=0;i<n;i++){ fwd(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
+      model(){ return {kind:"nn",W1:W1.slice(),b1:b1.slice(),W2:W2.slice(),b2:b2.slice(),mu,sg,K,H,F,has:nk.map(v=>v>0)}; }
+    };
+  }
+};
+const KINDS={
+  lin:{name:"Linear model",  say:"One straight dividing rule per label, drawn through the nine colors. Quick, easy to explain, and it gets by on few examples. It can't learn a rule with a twist in it, such as bright in infrared unless also bright in blue."},
+  rf: {name:"Random forest", say:"Twenty decision trees, each asking yes-or-no questions about the colors, and then they vote. It can learn twisty rules, and a few wrong labels rarely swing the vote. It can also memorize: matching 100% of your examples does not mean the map is right."},
+  nn: {name:"Neural network",say:"A small network that also looks at each pixel's neighbors, so it can pick up texture. That is a taste of what deep learning does with shapes. It usually wants more examples, and wrong labels can mislead it."}
+};
+function stamped(L,sm){ const m=L.model(); m.v=++MODEL_V; m.fit=Math.round(L.match()*100); m.n=sm.n; m.total=sm.total; return m; }
+function trainQuietly(kind,sm){ const L=LEARN[kind](sm); for(let r=0;r<L.rounds;r++) L.step(r); return stamped(L,sm); }
+function useModel(){ S.model=(S.stress ? S.stress.models : S.models)[S.kind] || null; }
+// Training, shown stage by stage: guess, check against the examples, adjust, repeat.
+async function runTraining(){
+  const sc=S.scene, sm=gather(sc); if(!sm || S.training){ syncModel(); return; }
+  const tok=S.token, calm=matchMedia("(prefers-reduced-motion: reduce)").matches, kind=S.kind, L=LEARN[kind](sm);
+  if(S.dirty || S.models[kind] || S.stress){ S.models={}; S.stress=null; S.cmp=false; }     // the examples changed, so every map is out of date
+  S.training=true; S.dirty=false; S.showPred=true; if(S.groups){ S.groups=false; syncGroups(); }
+  allImgs(sc).forEach(img=>{ img.fresh=null; });
+  syncModel();
+  for(let r=0;r<L.rounds;r++){
+    L.step(r); S.model=stamped(L,sm);
+    $("#mlRead").innerHTML=`Round ${r+1} of ${L.rounds}<small>${esc(L.note(r))} It matches ${S.model.fit}% of your examples.</small>`;
+    render();
+    if(!calm && r<L.rounds-1) await sleep(300);
+    if(tok!==S.token){ S.training=false; return; }
+  }
+  S.models[kind]=S.model; S.training=false; syncModel();
+}
+// Train whichever of the three is missing, quietly, so their maps can sit side by side.
+async function compareAll(){
+  const sc=S.scene, sm=gather(sc); if(!sm || S.training) return false;
+  const tok=S.token;
+  if(S.dirty){ S.models={}; S.stress=null; S.dirty=false; allImgs(sc).forEach(img=>{ img.fresh=null; }); }
+  S.training=true; syncModel();
+  for(const k of Object.keys(KINDS)){ if(S.models[k]) continue;
+    $("#cmpSay").textContent=`Training the ${KINDS[k].name.toLowerCase()}…`; await sleep(40);
+    if(tok!==S.token){ S.training=false; return false; }
+    S.models[k]=trainQuietly(k,sm); }
+  S.training=false; S.cmp=true; useModel(); syncModel();
+  return true;
+}
+async function runStress(type){
+  if(S.training) return; const sc=S.scene, tok=S.token;
+  if(!S.cmp || S.dirty){ if(!(await compareAll())) return; }
+  if(!type){ S.stress=null; useModel(); syncModel(); return; }
+  const full=gather(sc), sm=full && (type==="few" ? fewer(full) : mislabel(full)); if(!sm) return;
+  S.training=true; syncModel(); const models={};
+  for(const k of Object.keys(KINDS)){
+    $("#stSay").textContent=`Training the ${KINDS[k].name.toLowerCase()} again…`; await sleep(40);
+    if(tok!==S.token){ S.training=false; return; }
+    models[k]=trainQuietly(k,sm); }
+  S.training=false; S.stress={type,models,n:sm.n}; S.showPred=true; useModel(); syncModel();
+}
+function predict(img,m=S.model){
+  if(!m) return null;
+  const store=img.cache.preds || (img.cache.preds=new Map());
+  if(store.has(m.v)) return store.get(m.v);
+  const K=m.K, out=new Uint8Array(N), cnt=new Array(K).fill(0), raw=img.raw, V=img.valid;
+  if(m.kind==="rf"){
+    const v=new Uint8Array(K), T=m.trees;
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      v.fill(0);
+      for(let t=0;t<T.length;t++){ const tr=T[t], f=tr.f; let nd=0; while(f[nd]>=0) nd = raw[f[nd]][p]<=tr.t[nd] ? tr.l[nd] : tr.r[nd]; v[tr.c[nd]]++; }
+      let best=0; for(let k=1;k<K;k++) if(v[k]>v[best]) best=k;
+      out[p]=best; cnt[best]++;
+    }
+  } else if(m.kind==="nn"){
+    const {W1,b1,W2,b2,mu,sg,H,F}=m, D=BANDS.length, cx=nearby(img), f=new Float32Array(F), h=new Float32Array(H);
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      for(let d=0;d<D;d++) f[d]=(raw[d][p]-mu[d])/sg[d];
+      for(let j=0;j<F-D;j++) f[D+j]=(cx[j][p]-mu[D+j])/sg[D+j];
+      for(let j=0;j<H;j++){ let s=b1[j]; const o=j*F; for(let d=0;d<F;d++) s+=W1[o+d]*f[d]; h[j]=s>0?s:0; }
+      let best=0, bs=-1e18;
+      for(let k=0;k<K;k++){ if(!m.has[k]) continue; let s=b2[k]; const o=k*H; for(let j=0;j<H;j++) s+=W2[o+j]*h[j]; if(s>bs){ bs=s; best=k; } }
+      out[p]=best; cnt[best]++;
+    }
+  } else {
+    const {W,D}=m, f=new Float32Array(D);
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      for(let d=0;d<D;d++) f[d]=(raw[d][p]/255*img.range[d]-m.mean[d])/m.sd[d];
+      let best=0, bs=-1e18;
+      for(let k=0;k<K;k++){ if(!m.has[k]) continue; const o=k*(D+1); let s=W[o+D]; for(let d=0;d<D;d++) s+=W[o+d]*f[d]; if(s>bs){ bs=s; best=k; } }
+      out[p]=best; cnt[best]++;
+    }
+  }
+  const res={out,cnt}; store.set(m.v,res);
+  if(store.size>10) store.delete(store.keys().next().value);
+  return res;
+}
+function paintModel(img){
+  const pr=predict(img); if(!pr) return;
+  const out=pr.out, cols=CLASS_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=out[p]; if(k===255) continue; const c=cols[k];
+    px[q]=px[q]*.3+c[0]*.7; px[q+1]=px[q+1]*.3+c[1]*.7; px[q+2]=px[q+2]*.3+c[2]*.7; }
+}
+// The strokes you painted. On the computer's map only strokes it has not been trained on yet are drawn.
+function paintLabels(onlyNew){
+  const img=curImg(), lab=img.lab, fresh=img.fresh; if(!lab || (onlyNew && !fresh)) return; const cols=CLASS_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=lab[p]; if(k<0 || (onlyNew && !fresh[p])) continue; const c=cols[k]; px[q]=c[0]; px[q+1]=c[1]; px[q+2]=c[2]; }
+}
+function drawThumb(cv,out){
+  const g=cv.getContext("2d"), im=g.createImageData(128,128), d=im.data, cols=CLASS_COLORS.map(hex);
+  for(let ty=0;ty<128;ty++) for(let tx=0;tx<128;tx++){ const k=out[(ty*4+2)*SIZE+tx*4+2], q=(ty*128+tx)*4, c=k===255?[22,22,22]:cols[k];
+    d[q]=c[0]; d[q+1]=c[1]; d[q+2]=c[2]; d[q+3]=255; }
+  g.putImageData(im,0,0);
+}
+// The three-learner box: which one is on the big image, the three small maps, and the two stress tests.
+function syncCompare(){
+  const sc=S.scene, box=$("#learners"), any=Object.keys(S.models).length>0;
+  box.hidden=!any; if(!any) return;
+  $$("#kindBtns button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.kind===S.kind)); b.disabled=S.training; });
+  $("#kindSay").textContent=KINDS[S.kind].say;
+  const full=S.cmp && !S.dirty && Object.keys(KINDS).every(k=>S.models[k]);
+  $("#thumbs").hidden=!full; $("#stressBox").hidden=!full; $("#cmpBtn").hidden=full; $("#cmpBtn").disabled=S.training;
+  ["stFew","stBad","stOff"].forEach(id=>{ $("#"+id).disabled=S.training; });
+  if(S.training) return;
+  if(!full){ $("#cmpSay").textContent = S.dirty ? "Your examples changed. Train again, then compare." : "Train the other two on the same examples and put the three maps side by side."; return; }
+  const img=curImg(), set=S.stress ? S.stress.models : S.models, outs={}, changed={}, nv=Math.max(1,img.nv);
+  $$("#thumbs .thumb").forEach(t=>{
+    const k=t.dataset.kind, pr=predict(img,set[k]); outs[k]=pr.out;
+    drawThumb(t.querySelector("canvas"),pr.out);
+    let cap=`${sc.classes[0]}: ${Math.round(pr.cnt[0]/nv*100)}%`;
+    if(S.stress){ const base=predict(img,S.models[k]).out; let n=0; for(let p=0;p<N;p++) if(img.valid[p] && base[p]!==pr.out[p]) n++;
+      changed[k]=Math.round(n/nv*100); cap+=`. Map changed by ${changed[k]}%`; }
+    t.querySelector("span").textContent=cap; t.setAttribute("aria-pressed", String(k===S.kind));
+  });
+  let dis=0; for(let p=0;p<N;p++) if(img.valid[p] && (outs.lin[p]!==outs.rf[p] || outs.lin[p]!==outs.nn[p])) dis++;
+  $("#cmpSay").textContent=`The three disagree on ${Math.round(dis/nv*100)}% of this view. Tap a small map to see it large. The places where they disagree are the ones someone would have to go and check.`;
+  $("#stFew").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="few"));
+  $("#stBad").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="bad"));
+  $("#stOff").setAttribute("aria-pressed", String(!S.stress));
+  if(!S.stress){ $("#stSay").textContent=""; return; }
+  const least=Object.keys(changed).sort((a,b)=>changed[a]-changed[b])[0];
+  $("#stSay").textContent=(S.stress.type==="few"
+      ? `Each learner was retrained on only ${S.stress.n.toLocaleString("en-US")} example pixels. `
+      : `Each learner was retrained with 1 in 5 examples given a wrong label. `)
+    +`Its map changed by: linear ${changed.lin}%, forest ${changed.rf}%, network ${changed.nn}%. ${Math.max(changed.lin,changed.rf,changed.nn)-changed[least]<=1 ? "They coped about equally here." : `The ${KINDS[least].name.toLowerCase()} held up best here.`} Try other spots and labels: the winner can change.`;
+}
+// The checklist, the Train button and the readout. Training itself only happens in runTraining.
+function syncModel(){
+  const sc=S.scene; if(!sc || !sc._after) return;
+  const count=labelCount(sc), have=count.filter(n=>n>0).length, need=sc.classes.filter((c,k)=>!count[k]);
+  $("#td1").classList.toggle("done",have>=1); $("#td2").classList.toggle("done",have>=2); $("#td3").classList.toggle("done",!!S.model && !S.dirty && !S.training);
+  const btn=$("#trainBtn"); btn.disabled = have<2 || S.training; btn.textContent = S.training ? "Training…" : S.model ? "Train again" : "Train the computer";
+  const onMap=S.showPred && !!S.model;
+  $("#vMap").disabled=!S.model; $("#vMap").setAttribute("aria-pressed", String(onMap)); $("#vLabels").setAttribute("aria-pressed", String(!onMap));
+  syncCompare();
+  if(S.training) return;
+  const out=$("#mlRead"), how=$("#mlHow");
+  if(!S.model){
+    how.hidden=true;
+    out.innerHTML = have>=2 ? `Ready to train<small>Press the button. The computer will study your examples, then color in everything else.</small>`
+      : have===1 ? `Now paint some "${esc(need[0])}"<small>It needs at least two labels to tell them apart.</small>`
+      : `No examples yet<small>Choose a label, then drag over a spot you are sure about.</small>`;
+    render(); return;
+  }
+  const img=curImg(), pr=curPair(), m=S.model, cnt=predict(img).cnt, share=cnt[0]/Math.max(1,img.nv), km2=cnt[0]*pxKm2();
+  let extra="";
+  if(sc.each && km2>0) extra=` That is roughly ${Math.round(km2/sc.each.km2).toLocaleString("en-US")} ${sc.each.name}.`;
+  if(pr.after && pr.before) extra+=` Before: ${fmtArea(predict(pr.before).cnt[0]*pxKm2())}. After: ${fmtArea(predict(pr.after).cnt[0]*pxKm2())}.`;
+  const others=sc.classes.map((c,k)=>k&&m.has[k]?`${esc(c)} ${Math.round(cnt[k]/Math.max(1,img.nv)*100)}%`:"").filter(Boolean).join(", ");
+  out.innerHTML=`${esc(sc.classes[0])}: ${Math.round(share*100)}% of this view<small>About ${fmtArea(km2)}.${extra}${others?` The rest: ${others}.`:""}</small>`;
+  how.hidden=false;
+  const nEx=m.total.toLocaleString("en-US");
+  how.textContent = S.dirty ? "You changed the examples. Press Train again so the computer uses them."
+    : S.stress ? (S.stress.type==="few" ? `This map comes from only ${m.n.toLocaleString("en-US")} of your example pixels.` : "This map comes from examples where 1 in 5 was given a wrong label on purpose.")
+    : m.kind==="rf" ? `What just happened: the computer grew 20 decision trees from your ${nEx} example pixels. Each tree asks yes-or-no questions about the colors, and the trees vote on every pixel in view. Together they match ${m.fit}% of your examples.`
+    : m.kind==="nn" ? `What just happened: the network went through your ${nEx} example pixels 40 times, adjusting its connections whenever it was wrong. It matches ${m.fit}% of your examples and now colors every pixel in view.`
+    : `What just happened: the computer guessed, checked the guess against your ${nEx} example pixels, adjusted its rule, and repeated that 300 times. The rule matches ${m.fit}% of your examples and now colors every pixel in view.`;
+  render();
+}
+
+function pickKind(kind){
+  if(S.training || !KINDS[kind]) return;
+  S.kind=kind; S.showPred=true;
+  const set=S.stress ? S.stress.models : S.models;
+  if(set[kind] && !S.dirty){ useModel(); syncModel(); } else runTraining();
+}
+
+/* ---------- step 5: other instruments ---------- */
+const EYES = {
+  sun:  {t:"Sunlight, Sentinel-2", text:()=>"The camera view you started with. It needs daylight and a clear sky."},
+  radar:{t:"Radar, Sentinel-1", text:sc=>"Radar sends its own microwave pulse and listens for the echo, so it works at night and through clouds. Smooth surfaces look dark, rough or leafy ones bright. "+(sc.radarSay||"")},
+  heat: {t:"Heat, Landsat", text:sc=>"Landsat measures the heat the ground gives off, the pit viper's trick. "+(sc.heat||"Water and plants stay cooler than pavement and bare soil.")},
+  pace: {t:"Hundreds of colors, PACE", text:()=>"PACE joined NASA's fleet in 2024. It splits the light coming off the water into hundreds of narrow colors, enough to measure how much algae there is and to work on telling harmful kinds from harmless ones. The trade: one pixel is about a kilometer wide. The white square is your image."},
+  nisar:{t:"Soil moisture, NISAR", text:()=>"NISAR is a radar launched in 2025 by NASA and India's space agency. Wet soil sends back a stronger echo than dry soil, so NISAR can estimate soil moisture in pixels 200 meters wide, one field at a time. Older satellites such as SMAP use pixels about 9 km wide. These data are early and provisional."},
+  soil: {t:"Soil moisture, SMAP", text:()=>"SMAP senses faint natural microwaves from the ground, which change with how wet the soil is. It sees through clouds, but one pixel is about 9 km wide. This map blends SMAP with a computer model. The white square is your whole image."}
+};
+// Small moving diagrams: what travels between the ground and the satellite for each instrument.
+function eyeHow(kind){
+  const sat=(x,y)=>`<g transform="translate(${x},${y})" stroke="#15171A"><rect x="-7" y="-5" width="14" height="10" fill="#E9EDF5" stroke-width="1.2"/><rect x="-25" y="-3.5" width="15" height="7" fill="#2C6FD6"/><rect x="10" y="-3.5" width="15" height="7" fill="#2C6FD6"/></g>`;
+  const cloud=(x,y,cls)=>`<g class="${cls||""}"><g transform="translate(${x},${y})" fill="#fff" stroke="#9AA6B8"><ellipse rx="23" ry="9"/><ellipse cx="-10" cy="-6" rx="11" ry="8"/><ellipse cx="9" cy="-8" rx="13" ry="9"/></g></g>`;
+  const land=parts=>parts.map(([x,w,c,t])=>`<rect x="${x}" y="96" width="${w}" height="22" fill="${c}"/><text x="${x+7}" y="111" fill="#fff">${t}</text>`).join("");
+  const day="#CFE4F7", night="#18203A", moon=`<circle cx="28" cy="22" r="10" fill="#F2E9C4"/><circle cx="33" cy="19" r="9" fill="${night}"/>`;
+  const open=bg=>`<svg viewBox="0 0 320 118" role="img"><rect width="320" height="118" fill="${bg}"/>`;
+  if(kind==="sun") return open(day)+`<circle cx="28" cy="22" r="11" fill="#FFC93C"/>`
+    +land([[0,210,"#5E9E45","crops"],[210,110,"#2E77C0","lake"]])
+    +`<path class="ray" d="M38,30 L116,94" stroke="#D99A00"/><path class="ray" d="M124,94 L236,30" stroke="#D99A00"/>`
+    +`<text x="48" y="80" fill="#15171A">sunlight in</text><text x="186" y="80" fill="#15171A">reflection out</text>`
+    +cloud(0,58,"drift")+sat(250,22)+`</svg>`;
+  if(kind==="radar") return open(night)+moon
+    +land([[0,236,"#5E9E45","rough field"],[236,84,"#2E77C0","calm water"]])+cloud(108,40)
+    +`<path class="ray" d="M240,32 L134,94" stroke="#5FE3F0"/><path class="ray slow" d="M122,94 L228,32" stroke="#fff"/>`
+    +`<path class="ray thin" d="M258,34 L282,94" stroke="#5FE3F0"/><path class="ray thin" d="M284,94 L318,68" stroke="#5FE3F0"/>`
+    +`<text x="126" y="88" fill="#fff" text-anchor="end">echo comes back</text><text x="176" y="88" fill="#5FE3F0">its own pulse</text><text x="318" y="58" fill="#5FE3F0" text-anchor="end">bounces away</text>`
+    +sat(250,22)+`</svg>`;
+  if(kind==="heat") return open(day)
+    +land([[0,112,"#C39A52","dry field"],[112,104,"#4E9E45","watered crop"],[216,104,"#2E77C0","lake"]])
+    +`<path class="ray" d="M58,94 L150,28" stroke="#E5482D" style="stroke-width:4.4"/><path class="ray slow" d="M164,94 L161,30" stroke="#F08A2B"/><path class="ray thin slow" d="M268,94 L172,28" stroke="#F0B32B"/>`
+    +`<text x="46" y="56" fill="#15171A">lots of heat</text><text x="232" y="56" fill="#15171A">a little</text>`+sat(160,18)+`</svg>`;
+  if(kind==="nisar") return open(night)+moon
+    +land([[0,160,"#C39A52","dry soil"],[160,160,"#6B4A2C","wet soil"]])+cloud(160,56)
+    +`<path class="ray thin" d="M150,28 L66,94" stroke="#5FE3F0"/><path class="ray thin" d="M170,28 L254,94" stroke="#5FE3F0"/>`
+    +`<path class="ray thin slow" d="M56,94 L140,28" stroke="#fff"/><path class="ray slow" d="M264,94 L180,28" stroke="#fff" style="stroke-width:4.4"/>`
+    +`<text x="34" y="56" fill="#fff">weak echo</text><text x="236" y="56" fill="#fff">strong echo</text>`+sat(160,18)+`</svg>`;
+  if(kind==="pace") return open(day)+`<circle cx="28" cy="22" r="11" fill="#FFC93C"/>`
+    +land([[0,120,"#2E77C0","clear water"],[120,120,"#3E9B6A","algae bloom"],[240,80,"#2E77C0",""]])
+    +`<path class="ray" d="M38,30 L150,94" stroke="#D99A00"/>`
+    +["#7A3FD6","#3F5BE0","#2C8BE5","#19B3A0","#3DB54A","#B6C81A","#F2A81A","#E8652C","#C8283C"].map((c,i)=>`<path class="ray thin" d="M${166+i*3},94 L${222+i*6},30" stroke="${c}"/>`).join("")
+    +`<text x="52" y="80" fill="#15171A">sunlight in</text><text x="104" y="56" fill="#15171A">many colors out</text>`+sat(250,20)+`</svg>`;
+  return open(day)                                    // SMAP: natural microwaves from the soil
+    +land([[0,160,"#C39A52","dry soil"],[160,160,"#6B4A2C","wet soil"]])+cloud(160,56)
+    +`<path class="ray slow" d="M60,94 L146,28" stroke="#8E5BD9" style="stroke-width:4.4"/><path class="ray thin slow" d="M260,94 L174,28" stroke="#8E5BD9"/>`
+    +`<text x="24" y="56" fill="#15171A">strong signal</text><text x="232" y="56" fill="#15171A">weak signal</text>`+sat(160,18)+`</svg>`;
+}
+async function findItem(collection,sc,days,ok){
+  const bb=bboxOf(sc), d=sc.after.date;
+  const f=await stacSearch(collection,bb,addDays(d,-days),addDays(d,days),collection==="landsat-c2-l2"?"&sortby=eo:cloud_cover":"");
+  const good=f.filter(x=>contains(x.bbox,bb) && ok(x.properties||{}));
+  if(collection!=="landsat-c2-l2") good.sort((a,b)=>Math.abs(new Date(a.properties.datetime)-new Date(d))-Math.abs(new Date(b.properties.datetime)-new Date(d)));
+  return good.slice(0,3).map(x=>({item:x.id, date:(x.properties.datetime||d).slice(0,10)}));
+}
+async function loadEye(kind){
+  const sc=S.scene, key="_"+kind; if(sc[key]) return sc[key];
+  const bb=bboxOf(sc);
+  const cands = kind==="radar"
+    ? (sc.radar ? [sc.radar] : await findItem("sentinel-1-rtc",sc,14,()=>true))
+    : (sc.thermal ? [sc.thermal] : await findItem("landsat-c2-l2",sc,24,p=>/landsat-[89]/.test(p.platform||"") && (p["eo:cloud_cover"]??0)<40));
+  if(!cands.length) throw new Error(kind==="radar" ? "No radar pass was found for this place near this date." : "No clear Landsat pass was found for this place near this date.");
+  let last;
+  for(const ref of cands){
+    try{
+      const q = kind==="radar" ? `expression=${encodeURIComponent("10*log10(vv_b1)")}&rescale=-25,0&resampling=bilinear`
+                               : `assets=lwir11&rescale=30000,56000&nodata=0&resampling=bilinear`;
+      const data=await fetchPixels(cropUrl(kind==="radar"?"sentinel-1-rtc":"landsat-c2-l2",ref.item,bb,q));
+      let n=0; for(let p=0;p<N;p++) if(data[4*p+3]) n++;
+      if(n<N*0.6){ last=new Error("That pass only covered part of this place."); continue; }
+      return sc[key]={data, date:ref.date};
+    }catch(e){ last=e; }
+  }
+  throw last;
+}
+function heatLegend(e){
+  $("#eyeLegend").hidden=false; $("#lgBar").style.background=rampCss("heat");
+  $("#lgLo").textContent=`${Math.round(cToF(e.lo))} °F`; $("#lgHi").textContent=`${Math.round(cToF(e.hi))} °F`;
+}
+function wmsUrl(layer,bb,date,fmt){
+  return `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layer}&STYLES=&FORMAT=${encodeURIComponent(fmt||"image/png")}&TRANSPARENT=TRUE&SRS=EPSG:4326&BBOX=${bb.map(v=>v.toFixed(3)).join(",")}&WIDTH=640&HEIGHT=640${date?"&TIME="+date:""}`;
+}
+// Coarse, wide-area products are shown as a regional map from NASA's map service, with a pin for the scene.
+const REGION={
+  soil:{layer:"SMAP_L4_Analyzed_Root_Zone_Soil_Moisture", half:5,   note:(mi,d)=>`This map is about ${mi} miles from top to bottom, on ${d}.`},
+  pace:{layer:"OCI_PACE_Chlorophyll_a",                   half:1.2, note:(mi,d)=>`This map is about ${mi} miles from top to bottom, on ${d}. Color shows chlorophyll, the green pigment in algae. Blank water means clouds were in the way that day.`}
+};
+function showRegion(kind){
+  const sc=S.scene, R=REGION[kind], half=R.half, dLon=half/Math.cos(sc.lat*Math.PI/180);
+  const bb=[sc.lon-dLon, Math.max(-85,sc.lat-half), sc.lon+dLon, Math.min(85,sc.lat+half)];
+  const base=$("#wmsBase"), data=$("#wmsData"), coast=$("#wmsCoast");
+  base.style.display=coast.style.display="";
+  coast.onerror=()=>{ coast.style.display="none"; }; base.onerror=()=>{ base.style.display="none"; };
+  data.onerror=()=>{ if(S.eye===kind) $("#eyeRead").innerHTML=`NASA's map server did not answer. You can see this map in <a href="https://worldview.earthdata.nasa.gov/?l=${R.layer}&t=${sc.after.date}" target="_blank" rel="noopener">NASA Worldview</a>.`; };
+  data.onload=()=>{ if(S.eye===kind) $("#eyeRead").textContent=R.note(Math.round(half*2*69/10)*10, niceDate(sc.after.date)); };
+  const lg=$("#soilLegend"); lg.onerror=()=>{ lg.hidden=true; }; lg.onload=()=>{ lg.hidden = S.eye!==kind; };
+  lg.src=`https://gibs.earthdata.nasa.gov/legends/${R.layer}_H.png`;
+  base.src=wmsUrl("BlueMarble_ShadedRelief_Bathymetry",bb,null,"image/jpeg");
+  data.src=wmsUrl(R.layer,bb,sc.after.date);
+  coast.src=wmsUrl("Coastlines_15m",bb,null);
+}
+async function setEye(kind){
+  const sc=S.scene; S.eye=kind;
+  $$("#eyeBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.eye===kind)));
+  const E = kind==="soil" && nisarOf() ? EYES.nisar : EYES[kind];
+  $("#eyeT").textContent=E.t; $("#eyeText").textContent=E.text(sc);
+  $("#eyeHow").innerHTML=eyeHow(kind==="soil" ? (nisarOf() ? "nisar" : "smap") : kind);
+  $("#eyeLegend").hidden=true; $("#soilLegend").hidden=true; $("#eyeRead").textContent="";
+  hideFail(); setChip();
+  if(kind==="sun"){ render(); return; }
+  if(kind==="pace"){ showRegion("pace"); render(); setChip(); return; }
+  if(kind==="soil"){
+    const ns=nisarOf();
+    if(!ns){ showRegion("soil"); render(); setChip(); return; }
+    if(!sc._nisar){
+      const tok=S.token;
+      try{
+        const data=await fetchPixels(ns.png,1), h=new Uint32Array(256); let n=0;
+        for(let p=0;p<N;p++) if(data[4*p+3]){ h[data[4*p]]++; n++; }
+        let lo=0, hi=255, acc=0;
+        for(let v=0;v<256;v++){ acc+=h[v]; if(acc<n*.02) lo=v; if(acc<n*.98) hi=v; }
+        sc._nisar={data, date:ns.date, max:ns.max||0.6, lo, hi:Math.max(hi,lo+1)};
+      }catch(e){ delete window.NISAR[S.id]; if(tok===S.token && S.eye==="soil") setEye("soil"); return; }   // unreadable file: fall back to SMAP
+      if(tok!==S.token || S.eye!=="soil" || S.step!==5) return;
+    }
+    const e=sc._nisar, pc=v=>Math.round(v/255*e.max*100);
+    setChip(); render();
+    $("#eyeLegend").hidden=false; $("#lgBar").style.background=rampCss("soil");
+    $("#lgLo").textContent=`dry, ${pc(e.lo)}%`; $("#lgHi").textContent=`wet, ${pc(e.hi)}%`;
+    $("#eyeRead").textContent="Percent of the soil's volume that is water. Tap the image to read a spot. Gray means NISAR made no estimate there, which happens over water, towns and thick forest.";
+    return;
+  }
+  if(!sc["_"+kind]){
+    const tok=S.token; busy(kind==="radar" ? "Asking Sentinel-1 for a radar image…" : "Asking Landsat for a heat image…");
+    try{ await loadEye(kind); }catch(e){ if(tok===S.token && S.eye===kind){ busy(false); fail(e.message, ()=>setEye(kind)); } return; }
+    if(tok!==S.token || S.eye!==kind || S.step!==5) { busy(false); return; }
+    busy(false);
+  }
+  setChip(); render();
+  $("#eyeRead").textContent = kind==="heat" ? "Tap the image to read the temperature of a spot." : "Bright means a strong echo. Black means the pulse bounced away.";
+}
+
+/* ---------- the opening: light is a wave ---------- */
+const LMIN=Math.log10(200), LMAX=Math.log10(4e8);        // the ruler runs from 200 nanometers to 40 centimeters, each step ten times longer
+const ZONES=[
+  {to:400,      name:"Ultraviolet", who:"Bees and mantis shrimp see it. You can't."},
+  {to:700,      name:"Visible light", who:"The only waves your eyes catch."},
+  {to:2500,     name:"Near and shortwave infrared", who:"Invisible to you. Sentinel-2 and Landsat record it, and plants shine in it."},
+  {to:5000,     name:"Mid infrared", who:"Satellites watch here to spot wildfires."},
+  {to:30000,    name:"Thermal infrared, which is heat", who:"Pit vipers sense it. So does Landsat."},
+  {to:1e6,      name:"Far infrared", who:"The air soaks up most of it, so few satellites look here."},
+  {to:Infinity, name:"Microwaves", who:"No animal senses these. Radar satellites and SMAP do, and microwaves pass through clouds."}
+];
+// Everyday things at the wavelength they use. The round pictures are cut from NASA's diagram of the electromagnetic spectrum.
+const DEVICES=[
+  {nm:320,   name:"Sunburn",        img:"photos/ems-sunburn.png"},
+  {nm:550,   name:"Your eye",       img:"photos/ems-eye.png"},
+  {nm:940,   name:"TV remote",      img:"photos/ems-remote.png"},
+  {nm:1e4,   name:"Body heat",      img:"photos/ems-body.png"},
+  {nm:1.2e8, name:"Microwave oven", img:"photos/ems-oven.png"},
+  {nm:3e8,   name:"Cell phone",     img:"photos/ems-phone.png"}
+];
+const WAVE={nm:550, phase:0, raf:0, t:0, W:560, x0:12, x1:548};
+const nmOf = v => Math.pow(10, LMIN+v/1000*(LMAX-LMIN));
+const wavePos = nm => (Math.log10(nm)-LMIN)/(LMAX-LMIN);
+const two = v => Number(v.toPrecision(2)).toLocaleString("en-US");
+const fmtWave = nm => nm<1000 ? `${Math.round(nm/10)*10} nanometers` : nm<1e6 ? `${two(nm/1e3)} micrometers` : nm<1e7 ? `${two(nm/1e6)} millimeters` : `${two(nm/1e7)} centimeters`;
+function fmtFreq(nm){ const hz=2.998e17/nm; return hz>=1e12 ? `${two(hz/1e12)} trillion` : `${two(hz/1e9)} billion`; }
+const wavePeriod = () => 7+wavePos(WAVE.nm)*150;           // how long one wave is drawn on screen
+function buildWave(){
+  const svg=$("#waveSvg"), W=Math.max(280,Math.min(620,(svg.parentNode.clientWidth||588)-28)), x0=12, x1=W-12;
+  Object.assign(WAVE,{W,x0,x1});
+  svg.setAttribute("viewBox",`0 0 ${W} 122`);
+  const X=nm=>x0+wavePos(nm)*(x1-x0), P=wavePeriod(), mx=X(WAVE.nm);
+  const seg=(a,b,fill)=>`<rect x="${X(a).toFixed(1)}" y="70" width="${(X(b)-X(a)).toFixed(1)}" height="16" fill="${fill}"/>`;
+  const lab=(a,b,t)=>`<text x="${((X(a)+X(b))/2).toFixed(1)}" y="104" text-anchor="middle">${t}</text>`;
+  const col = WAVE.nm>=400 && WAVE.nm<=700 ? `hsl(${Math.round(270*(700-WAVE.nm)/300)},78%,46%)` : "var(--ink)";
+  svg.innerHTML=`<defs><linearGradient id="wvis" x1="0" x2="1"><stop offset="0" stop-color="#6A3FD6"/><stop offset=".3" stop-color="#2C7BE5"/><stop offset=".5" stop-color="#19B36B"/><stop offset=".7" stop-color="#F2C81A"/><stop offset="1" stop-color="#E8452C"/></linearGradient></defs>`
+    +`<path d="M${x0},5 v8 M${x0},9 h${P.toFixed(1)} M${(x0+P).toFixed(1)},5 v8" fill="none" style="stroke:var(--ink2)" stroke-width="1.5"/><text x="${(x0+P+6).toFixed(1)}" y="13">one wavelength</text>`
+    +`<path id="wavePath" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:${col}"/>`
+    +seg(200,400,"#8E6BE0")+seg(400,700,"url(#wvis)")+seg(700,5000,"#9B2433")+seg(5000,3e4,"#D2562B")+seg(3e4,1e6,"#8F8790")+seg(1e6,4e8,"#59647C")
+    +`<text x="${(X(400)-10).toFixed(1)}" y="64">your eyes</text>`
+    +lab(200,400,"UV")+lab(700,5000,"infrared")+lab(5000,3e4,"heat")+(W>=400?lab(3e4,1e6,"far infrared"):"")+lab(1e6,4e8,"microwaves")
+    +`<path d="M${mx.toFixed(1)},66 v24" fill="none" style="stroke:var(--ink)" stroke-width="3"/><path d="M${(mx-6).toFixed(1)},116 h12 l-6,-9z" style="fill:var(--ink)"/>`;
+  wavePath();
+}
+function wavePath(){
+  const el=$("#wavePath"); if(!el) return;
+  const {x0,x1,phase}=WAVE, k=2*Math.PI/wavePeriod(); let d="";
+  for(let x=x0;x<=x1;x+=1) d+=(x===x0?"M":"L")+x+","+(35-14*Math.sin(k*(x-phase))).toFixed(1);
+  el.setAttribute("d",d);
+}
+// The wave always travels at the same speed, so short waves pass more often: that is frequency.
+function waveTick(t){
+  WAVE.raf=0; if(S.step!==0) return;
+  if(WAVE.t) WAVE.phase=(WAVE.phase+Math.min(100,t-WAVE.t)/1000*46)%100000;
+  WAVE.t=t; wavePath(); WAVE.raf=requestAnimationFrame(waveTick);
+}
+function waveGo(){
+  if(!$("#wavePath")) return;
+  wavePath();
+  if(!WAVE.raf && !matchMedia("(prefers-reduced-motion: reduce)").matches){ WAVE.t=0; WAVE.raf=requestAnimationFrame(waveTick); }
+}
+function setWave(nm,fromSlider){
+  WAVE.nm=nm; if(!fromSlider) $("#waveIn").value=Math.round(wavePos(nm)*1000);
+  const z=ZONES.find(z=>nm<z.to);
+  let near=null, gap=0.06;                                  // the device within about 15 percent of this wavelength, if any
+  DEVICES.forEach(d=>{ const g=Math.abs(Math.log10(d.nm/nm)); if(g<gap){ gap=g; near=d; } });
+  $$("#devs .dev").forEach((b,i)=>b.setAttribute("aria-pressed", String(DEVICES[i]===near)));
+  $("#waveRead").innerHTML=`Wavelength: ${fmtWave(nm)}<small>Frequency: about ${fmtFreq(nm)} waves a second.<br>${z.name}. ${z.who}</small>`;
+  buildWave();
+}
+function initLight(){
+  // each photo is looked for in the photos folder first, then on its original site
+  $$(".pic img").forEach(im=>{
+    im.onerror=()=>{ if(!im.dataset.tried){ im.dataset.tried="1"; im.src=im.dataset.remote; } else im.closest(".pic").classList.add("missing"); };
+    im.src=im.dataset.local;
+  });
+  $$(".shot .seg").forEach(seg=>seg.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return; const fig=seg.closest(".shot");
+    fig.querySelector(".pic").dataset.show=b.dataset.show;
+    seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+    fig.querySelector("figcaption").textContent=b.dataset.cap;
+    setWave(+b.dataset.nm);
+  }));
+  $("#devs").innerHTML=DEVICES.map((d,i)=>`<button class="dev" data-i="${i}" aria-pressed="false"><img src="${d.img}" alt="" width="144" height="144">${esc(d.name)}</button>`).join("");
+  $("#devs").addEventListener("click",e=>{ const b=e.target.closest(".dev"); if(b) setWave(DEVICES[+b.dataset.i].nm); });
+  $$(".ibtn").forEach(b=>b.addEventListener("click",()=>{
+    const panel=$("#"+b.getAttribute("aria-controls")), open=panel.hidden;
+    $$(".info").forEach(x=>{ x.hidden=true; }); $$(".ibtn").forEach(x=>x.setAttribute("aria-expanded","false"));
+    if(open){ panel.hidden=false; b.setAttribute("aria-expanded","true"); }
+  }));
+  $("#waveIn").addEventListener("input",e=>setWave(nmOf(+e.target.value),true));
+  $("#waveSvg").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*WAVE.W;
+    setWave(nmOf(Math.max(0,Math.min(1000,(x-WAVE.x0)/(WAVE.x1-WAVE.x0)*1000)))); });
+  setWave(550);
+}
+
+/* ---------- screens ---------- */
+function busy(msg){ $("#busy").hidden=!msg; if(msg) $("#busyText").textContent=msg; }
+let retryFn=null;
+function fail(msg,fn){
+  if(/failed to fetch|networkerror|load failed/i.test(msg||"")) msg="The satellite archive could not be reached.";
+  $("#failText").textContent=(msg||"Something went wrong.")+" Check the internet connection, then try again."; $("#fail").hidden=false; retryFn=fn;
+}
+function hideFail(){ $("#fail").hidden=true; }
+function setChip(){
+  const sc=S.scene; if(!sc) return;
+  if(!sc.after){ $("#chip").innerHTML=`<b>${esc(sc.place)}</b>`; return; }
+  let who="Sentinel-2", date=sc.after.date;
+  if(S.step<5 && S.which==="before" && sc.before) date=sc.before.date;
+  if(S.step===5 && S.eye==="radar"){ who="Sentinel-1 radar"; date=(sc._radar||sc.radar||{}).date||date; }
+  if(S.step===5 && S.eye==="heat"){ who="Landsat thermal"; date=(sc._heat||sc.thermal||{}).date||date; }
+  if(S.step===5 && S.eye==="pace"){ who="PACE chlorophyll"; }
+  const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
+  if(S.step===5 && S.eye==="soil"){ who = ns ? "NISAR soil moisture" : "SMAP soil moisture"; if(ns && ns.date) date=ns.date; }
+  $("#chip").innerHTML=`<b>${esc(sc.place)}</b>${who}, ${niceDate(date)}`;
+  const soil = S.step===5 && ((S.eye==="soil" && !ns) || S.eye==="pace");
+  $("#scale").hidden=soil;
+  const km=viewKm(), target=km*0.25, nice=[0.2,0.5,1,2,5,10,20,50].reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
+  $("#scale i").style.width=(nice/km*100)+"%"; $("#scale").style.width="100%";
+  $("#scale span").textContent=`${nice} km / ${(nice*0.621).toFixed(nice<10?1:0)} mi`;
+  $("#credit").textContent = ns ? "Soil moisture: NISAR, NASA and ISRO, provisional data from the Alaska Satellite Facility."
+    : soil && S.eye==="pace" ? "Chlorophyll: NASA PACE Ocean Color Instrument, served by NASA GIBS."
+    : soil ? "Soil moisture: NASA SMAP Level 4, served by NASA GIBS."
+    : "Contains modified Copernicus Sentinel data or NASA/USGS Landsat data, served by the Microsoft Planetary Computer.";
+}
+function fillScene(){
+  const sc=S.scene;
+  $("#tag1").textContent=sc.tag; $("#lookText").textContent=sc.look; $("#lookAsk").textContent=sc.ask;
+  $("#lensHint").textContent=sc.lensHint; $("#measureText").textContent=sc.measure; $("#teachHint").textContent=sc.teachHint; $("#whyText").textContent=sc.why;
+  $("#clsBtns").innerHTML=sc.classes.map((c,k)=>`<button data-c="${k}" style="--k:${CLASS_COLORS[k]}" aria-pressed="${k===0}">${esc(c)}</button>`).join("")
+    +`<button data-c="-1" style="--k:#fff" aria-pressed="false">Eraser</button>`;
+  $("#when").hidden=!sc.before;
+  $("#eyePace").hidden=!sc.pace;
+  $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===S.which)));
+}
+function setStep(n, quiet){
+  if(n>0 && !S.scene) n=0;
+  S.step=n; S.zoomPick=false; if(gcActive()){ S.view=null; S.which="after"; }
+  $("#pick").hidden=n!==0; $("#lab").hidden=!(n>=1&&n<=5); $("#you").hidden=n!==6;
+  $$(".steps button").forEach(b=>{ const g=+b.dataset.go; b.toggleAttribute("aria-current",false); if(g===n) b.setAttribute("aria-current","step");
+    b.classList.toggle("done",g<n); b.disabled = g>0 && !S.scene; });
+  $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
+  $("#well").classList.toggle("paint",n===4);
+  if(n>=1&&n<=5){
+    $("#next").textContent=STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
+    $("#when").hidden = !S.scene.before || n===5;
+    hideFail();
+    if(n===2) syncLens();
+    if(n===3){ if(!S.ix) setIndex(S.scene.index); else syncIndex(false); }
+    if(n===4){ if(gcActive()) gcSync(false); syncModel(); syncGroups(); }
+    $("#gcTiles").hidden=!gcActive()||!GC.grid; $("#gcRoom").hidden=!gcActive(); $("#gcPollBox").hidden=!gcActive(); $("#gcCompareBox").hidden=!gcActive(); if(gcActive())$("#when").hidden=true;
+    if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
+    setChip(); syncZoom(); render();
+  }
+  if(!gcActive())$("#gcTiles").hidden=true;
+  if(n===0) waveGo();
+  if(n===6) fillYou();
+  if(!quiet){ try{ history.replaceState(null,"", n===0 ? location.pathname+location.search : `#${S.id}/${n}`); }catch(e){} window.scrollTo(0,0); }
+}
+async function ensureAfter(sc){
+  if(sc._after) return;
+  const bb=bboxOf(sc);
+  if(sc.after && sc.after.item){ sc._after=await loadS2(sc.after,bb); return; }
+  // "your place": find the clearest recent pass that covers the whole square
+  const today=new Date().toISOString().slice(0,10);
+  const feats=await stacSearch("sentinel-2-l2a",bb,addDays(today,-120),today,"&sortby=eo:cloud_cover");
+  const cands=feats.filter(f=>contains(f.bbox,bb) && (f.properties["eo:cloud_cover"]??100)<60).slice(0,4);
+  if(!cands.length) throw new Error("No clear Sentinel-2 image of that place was found in the last four months.");
+  let best=null;
+  for(const f of cands){
+    const img=await loadS2({item:f.id, offset:s2Offset(f.id,f.properties)},bb);
+    if(!best || img.nv>best.img.nv) best={img,f};
+    if(img.nv>N*0.95) break;
+  }
+  if(best.img.nv<N*0.5) throw new Error("The recent images only cover part of that place. Try a spot a few miles away.");
+  sc._after=best.img; sc.after={item:best.f.id, date:best.f.properties.datetime.slice(0,10)};
+  sc.where=niceDate(sc.after.date);
+}
+async function start(id, step){
+  const sc=SCENES[id]; if(!sc) return setStep(0);
+  const tok=++S.token;
+  Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun",
+    view:null, zoomPick:false, dirty:false, training:false, kind:"lin", models:{}, stress:null, cmp:false});
+  fillScene(); setStep(step||1); ctx.clearRect(0,0,SIZE,SIZE);
+  if(!sc._after){
+    busy(sc.after && sc.after.item ? "Downloading nine colors of light from Sentinel-2…" : "Searching the last four months for a clear day…");
+    try{ await ensureAfter(sc); }
+    catch(e){ if(tok===S.token){ busy(false); fail(e.message, ()=>start(id,S.step)); } return; }
+    if(tok!==S.token) return;
+    busy(false);
+  }
+  fillScene(); setStep(S.step, true);
+}
+async function setWhich(w){
+  const sc=S.scene; if(!sc.before) return;
+  const v=viewOn() ? S.view : null;
+  if(!hasImg(sc,v,w)){
+    const tok=S.token; busy(w==="before" ? "Downloading the earlier image…" : "Downloading the later image…");
+    try{ await getImg(sc,v,w); }
+    catch(e){ busy(false); if(tok===S.token) fail(e.message, ()=>setWhich(w)); return; }
+    busy(false); if(tok!==S.token) return;
+  }
+  S.which=w; S.pins=[];
+  $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===w)));
+  refresh();
+}
+function fillYou(){
+  const sc=S.scene, P=PRESENTER, mine=$("#mine");
+  let line="";
+  if(sc && S.model && sc._after){ const c=predict(sc._after).cnt; line=`Your map of ${sc.place}: ${Math.round(c[0]/Math.max(1,sc._after.nv)*100)}% ${sc.classes[0].toLowerCase()}, about ${fmtArea(c[0]*(sc.km/SIZE)*(sc.km/SIZE))}.`; }
+  mine.hidden=!line; mine.textContent=line;
+  $("#journeyLink").href=P.journey;
+  const a=$("#siteLink"); a.href=P.site; a.textContent=`More about ${P.name.split(" ")[0]}'s work`;
+}
+
+/* ---------- start-up and events ---------- */
+function buildPick(){
+  const cards=Object.keys(SCENES).filter(k=>k!=="myplace").map(k=>{ const s=SCENES[k];
+    return `<button class="card" data-scene="${k}" style="--k:${s.color}"><b>${esc(s.q)}</b><span>${esc(s.where)}</span><u>${esc(s.tag)}</u></button>`; }).join("");
+  $("#cards").innerHTML=cards+`<div class="card place"><div class="t"><b>What does my town look like from orbit?</b><br><span>Type a town, or a latitude and longitude. The page finds the clearest image from the last four months.</span></div>
+    <form class="placeform" id="placeForm"><input id="placeIn" aria-label="Town name, or latitude and longitude" placeholder="Greenbelt, Maryland" autocomplete="off"><button class="btn go">Find it</button><button class="btn" type="button" id="geo">Use my location</button></form>
+    <div class="hits" id="hits" aria-live="polite"></div></div>`;
+}
+function goPlace(lat,lon,name){
+  SCENES.myplace={ q:"What does my town look like from orbit?", where:"", tag:"Your place", color:"#0F1E36", place:name, lat, lon, km:12, after:null,
+    look:`${name}, on the clearest day Sentinel-2 has seen in the last four months. Press + to zoom until each dot is one 10 meter pixel. You can find parks, big buildings and highways, but not your front door.`,
+    ask:"Find a place you know. What gives it away: its color, its shape, or what is next to it?",
+    lens:"cir", lensHint:"Try Color infrared. Parks, lawns and woods glow red. Roofs and roads stay gray and blue.",
+    index:"ndvi", measure:"Leaves soak up red light and bounce back near infrared. Compare the two and each pixel gets a greenness score from -1 to 1.",
+    classes:["Trees and plants","Buildings and roads","Water"],
+    teachHint:"No water here? Skip that label. Find a mistake, paint the right label there and train again.",
+    heat:"Pavement and roofs get much hotter than parks and water. City planners use maps like this to decide where to plant trees.",
+    why:"Cities use images like these to track trees, pavement and heat, block by block." };
+  try{ sessionStorage.setItem("sat-place", JSON.stringify({lat,lon,name})); }catch(e){}
+  start("myplace",1);
+}
+async function findPlace(q){
+  const hits=$("#hits"); q=q.trim(); if(!q) return;
+  const m=/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(q);
+  if(m){ const la=+m[1], lo=+m[2]; if(Math.abs(la)<=80 && Math.abs(lo)<=180) return goPlace(la,lo,`${la.toFixed(2)}, ${lo.toFixed(2)}`); }
+  hits.innerHTML="<p>Searching…</p>";
+  try{
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(",")[0].trim())}&count=6&language=en&format=json`);
+    const res=(await r.json()).results||[];
+    if(!res.length){ hits.innerHTML="<p>No place by that name was found. Try a nearby city, or type a latitude and longitude like 39.00, -76.88.</p>"; return; }
+    hits.innerHTML=res.map((x,i)=>`<button class="btn sm" data-i="${i}">${esc([x.name,x.admin1,x.country].filter(Boolean).join(", "))}</button>`).join("");
+    hits.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const x=res[+b.dataset.i]; goPlace(x.latitude,x.longitude,[x.name,x.admin1].filter(Boolean).join(", ")); };
+  }catch(e){ hits.innerHTML="<p>The place search did not answer. Type a latitude and longitude instead, like 39.00, -76.88.</p>"; }
+}
+// presenter preflight: one small request to every service the page depends on
+async function preflight(){
+  const out=$("#checkOut"), rows=[], f=SCENES.farms, fl=SCENES.flood;
+  const tryIt=async(name,fn)=>{ out.textContent=`Testing ${name}…`; try{ rows.push(`${name}: ${await fn()}`); }catch(e){ rows.push(`${name}: FAILED (${e.message})`); } };
+  await tryIt("image catalogue", async()=>{ const r=await stacSearch("sentinel-2-l2a",bboxOf(f),addDays(f.after.date,-3),addDays(f.after.date,3)); if(!r.length) throw new Error("no results"); return "ok"; });
+  await tryIt("Sentinel-2 pixels", async()=>{ const img=await loadS2(f.after,bboxOf(f)); if(img.nv<N*.9) throw new Error("image mostly empty"); return "ok"; });
+  await tryIt("Sentinel-1 radar", async()=>{ const d=await fetchPixels(cropUrl("sentinel-1-rtc",fl.radar.item,bboxOf(fl),`expression=${encodeURIComponent("10*log10(vv_b1)")}&rescale=-25,0`),1); if(!d[3]) throw new Error("empty"); return "ok"; });
+  await tryIt("Landsat heat", async()=>{ const d=await fetchPixels(cropUrl("landsat-c2-l2",f.thermal.item,bboxOf(f),"assets=lwir11&rescale=30000,56000&nodata=0"),1); if(!d[3]) throw new Error("empty"); return "ok"; });
+  await tryIt("NASA soil moisture map", ()=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res("ok"); i.onerror=()=>rej(new Error("no image"));
+    i.src=wmsUrl("SMAP_L4_Analyzed_Root_Zone_Soil_Moisture",[-106,33,-96,43],f.after.date); }));
+  await tryIt("NASA PACE map", ()=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res("ok"); i.onerror=()=>rej(new Error("no image"));
+    i.src=wmsUrl("OCI_PACE_Chlorophyll_a",[-84.6,40.5,-81.4,42.9],"2024-08-26"); }));
+  await tryIt("place search", async()=>{ const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name=Greenbelt&count=1&format=json"); if(!(await r.json()).results) throw new Error("no results"); return "ok"; });
+  out.innerHTML=rows.map(esc).join("<br>");
+}
+
+/* Classroom prototype: intentionally local, no student data sent to servers. */
+const GC_NAMES=["Scientist","Team 1","Team 2","Team 3","Team 4"];
+const GC_KEY="borrow-a-satellite-demo-farms-20260703-v1";
+const GC={who:GC_NAMES[0],source:"all",grid:true,maps:Object.fromEntries(GC_NAMES.map(x=>[x,new Map()])),votes:{},busy:false};
+function gcActive(){return S.id==="farms"&&S.step===4;}
+function gcPaint(p,c){const m=GC.maps[GC.who];if(c<0)m.delete(p);else m.set(p,c);}
+function gcSave(){try{localStorage.setItem(GC_KEY,JSON.stringify({maps:Object.fromEntries(GC_NAMES.map(k=>[k,[...GC.maps[k]]])),votes:GC.votes,who:GC.who,source:GC.source}));$("#gcSaved").textContent="Saved in this browser. Reload to resume. No cross-device sync.";}catch(e){$("#gcSaved").textContent="Browser storage unavailable or full. Export before closing.";}}
+function gcLoad(){try{const a=JSON.parse(localStorage.getItem(GC_KEY));if(!a)return;for(const k of GC_NAMES){const m=a.maps?.[k]||[];GC.maps[k]=new Map(m.filter(([p,c])=>Number.isInteger(p)&&p>=0&&p<N&&p%SIZE<384&&Number.isInteger(c)&&c>=0&&c<4));}GC.votes=a.votes||{};if(GC_NAMES.includes(a.who))GC.who=a.who;if(["all","mine","students","scientist"].includes(a.source))GC.source=a.source;}catch(e){}}
+function gcKeys(source){return source==="mine"?[GC.who]:source==="scientist"?["Scientist"]:source==="students"?GC_NAMES.slice(1):GC_NAMES;}
+function gcMerged(source){const counts=new Map(),out=new Map();let ties=0;for(const k of gcKeys(source))for(const [p,c] of GC.maps[k]){if(!counts.has(p))counts.set(p,[0,0,0,0]);counts.get(p)[c]++;}for(const [p,v] of counts){const hi=Math.max(...v);if(v.filter(x=>x===hi).length>1)ties++;else out.set(p,v.indexOf(hi));}return {out,ties};}
+function gcSync(changed){if(!gcActive()||!S.scene._after)return;const img=S.scene._after,m=gcMerged(GC.source),a=gcMerged("all");img.lab=new Int8Array(N).fill(-1);for(const [p,c] of m.out)if(img.valid[p])img.lab[p]=c;img.fresh=null;
+if(changed){dropModels();S.showPred=false;$("#gcMaps").hidden=true;$("#gcCompareStatus").textContent="Labels or settings changed. Train both models again.";}
+$("#gcTotal").textContent=a.out.size.toLocaleString();$("#gcConflicts").textContent=a.ties;$("#gcContributors").textContent=GC_NAMES.filter(k=>GC.maps[k].size>0).length;
+const max=Math.max(1,...GC_NAMES.map(k=>GC.maps[k].size));$("#gcProgress").innerHTML=GC_NAMES.map(k=>'<div class="gc-progress-line"><span>'+k+'</span><div class="gc-track"><i style="width:'+(100*GC.maps[k].size/max)+'%"></i></div><span>'+GC.maps[k].size.toLocaleString()+'</span></div>').join("");
+if(changed)syncModel();gcPoll();render();}
+function gcPoll(){const names=["Yes","Sometimes, with uncertainty","No, more evidence is needed"];$("#gcPoll").innerHTML=names.map((a,i)=>'<button type="button" class="btn sm" data-vote="'+i+'" aria-pressed="'+(GC.votes[GC.who]===i)+'"><span>'+a+'</span><b>'+Object.values(GC.votes).filter(v=>v===i).length+'</b></button>').join("");}
+function gcDownload(name,data){const b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function gcSample(map,quotas,seed){const img=S.scene._after,by=[[],[],[],[]],r=rng(seed);for(const [p,c] of map)if(img.valid[p]&&p%SIZE<384)by[c].push(p);const P=[],Y=[];by.forEach((a,k)=>{a.sort((x,y)=>x-y);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const n=Math.min(a.length,quotas[k]);for(let i=0;i<n;i++){P.push(a[i]);Y.push(k);}});return finishSample({K:4,imgs:[img],base:img,total:map.size,n:P.length,si:new Int32Array(P.length),sp:Int32Array.from(P),y:Uint8Array.from(Y)});}
+async function gcCompare(){
+ if(!gcActive()||!S.scene._after||S.training||GC.busy)return;const a=gcMerged("scientist").out,b=gcMerged("students").out,img=S.scene._after;
+ const count=m=>{const v=[0,0,0,0];for(const [p,c] of m)if(img.valid[p]&&p%SIZE<384)v[c]++;return v;};const ca=count(a),cb=count(b),status=$("#gcCompareStatus"),kind=$("#gcAlg").value;
+ if(ca.filter(n=>n>0).length<2||ca.some((n,k)=>(n>0)!==(cb[k]>0))){status.textContent="Both label sources need at least two of the same classes. Label those classes before comparing.";return;}
+ const equal=$("#gcEqual").checked,qa=ca.map((n,k)=>Math.min(n,equal?cb[k]:n,1000)),qb=cb.map((n,k)=>Math.min(n,equal?ca[k]:n,1000));
+ GC.busy=true;S.training=true;$("#gcCompare").disabled=true;$("#gcMaps").hidden=true;status.textContent="Training the two real models in this browser…";const token=S.token;
+ try{await sleep(45);const sa=gcSample(a,qa,41),sb=gcSample(b,qb,42);if(!sa||!sb)throw Error("Insufficient samples");const ma=trainQuietly(kind,sa),mb=trainQuietly(kind,sb),pa=predict(img,ma).out,pb=predict(img,mb).out;if(token!==S.token||!gcActive())return;
+ drawThumb($("#gcMapA"),pa);drawThumb($("#gcMapB"),pb);$("#gcCapA").textContent="Scientist · "+sa.n+" sampled pixels · "+ma.fit+"% training fit";$("#gcCapB").textContent="Classroom · "+sb.n+" sampled pixels · "+mb.fit+"% training fit";let same=0,total=0;for(let p=0;p<N;p++)if(img.valid[p]&&p%SIZE>=384){total++;if(pa[p]===pb[p])same++;}$("#gcMaps").hidden=false;status.textContent=KINDS[kind].name+" · "+(equal?"Equal sample counts per class. ":"Up to 1,000 samples per class. ")+(total?Math.round(100*same/total)+"% prediction agreement on the held-out east quarter. ":"No valid holdout pixels. ")+"Agreement and training fit are not independent accuracy; reference labels are needed.";
+ }catch(e){status.textContent="Comparison failed: "+e.message;}finally{GC.busy=false;S.training=false;$("#gcCompare").disabled=false;if(gcActive())syncModel();}
+}
+function gcInit(){gcLoad();$("#gcWho").value=GC.who;$("#gcSource").value=GC.source;
+ $("#gcLaunch").onclick=()=>start("farms",4);$("#gcLearn").onclick=()=>$("#gcScience").scrollIntoView({block:"center",behavior:"smooth"});
+ $("#gcWho").onchange=e=>{GC.who=e.target.value;gcSave();gcSync(true);};$("#gcSource").onchange=e=>{GC.source=e.target.value;gcSave();gcSync(true);};
+ for(const [id,k] of [["gcRgb","nat"],["gcCir","cir"],["gcSwir","swir"]])$("#"+id).onclick=()=>setLens(k);
+ $("#gcGrid").onclick=()=>{GC.grid=!GC.grid;$("#gcTiles").hidden=!GC.grid;};
+ $("#gcPoll").onclick=e=>{const b=e.target.closest("[data-vote]");if(b){GC.votes[GC.who]=+b.dataset.vote;gcSave();gcPoll();}};
+ $("#gcReset").onclick=()=>{if(S.training||!confirm("Delete all local classroom preview contributions?"))return;for(const k of GC_NAMES)GC.maps[k].clear();GC.votes={};gcSave();gcSync(true);};
+ $("#gcExport").onclick=()=>gcDownload("geoclub-local-contributions.json",{scene:"farms",item:SCENES.farms.after.item,bbox:bboxOf(SCENES.farms),size:SIZE,classes:SCENES.farms.classes,maps:Object.fromEntries(GC_NAMES.map(k=>[k,[...GC.maps[k]]])),votes:GC.votes});
+ $("#gcCompare").onclick=gcCompare;for(const id of ["gcAlg","gcEqual"])$("#"+id).onchange=()=>{$("#gcMaps").hidden=true;$("#gcCompareStatus").textContent="Settings changed. Train both models again.";};gcPoll();
+}
+
+function init(){
+  if(new URLSearchParams(location.search).has("presenter")) document.body.classList.add("presenter");
+  buildPick();
+  gcInit();
+  $("#foot").textContent=PRESENTER.disclaimer;
+  const opts=BANDS.map((b,i)=>`<option value="${i}">${b.name}</option>`).join("");
+  ["#chR","#chG","#chB","#ixA","#ixB"].forEach(s=>$(s).innerHTML=opts);
+  $("#lensBtns").innerHTML=Object.keys(LENSES).map(k=>`<button class="btn sm" data-lens="${k}" aria-pressed="false">${LENSES[k].label}</button>`).join("");
+  $("#idxBtns").innerHTML=Object.keys(INDICES).map(k=>`<button class="btn sm" data-ix="${k}" aria-pressed="false">${INDICES[k].label}</button>`).join("");
+
+  $("#cards").addEventListener("click",e=>{ const c=e.target.closest("[data-scene]"); if(c) start(c.dataset.scene,1); });
+  document.addEventListener("submit",e=>{ e.preventDefault();
+    if(e.target.id==="placeForm") findPlace($("#placeIn").value);
+    if(e.target.id==="chaseForm"){ const v=$("#chaseIn").value.trim(); $("#chaseOut").textContent=v; $("#chaseNote").hidden=!v; } });
+  document.addEventListener("click",e=>{ if(e.target.id!=="geo") return;
+    const hits=$("#hits");
+    if(!navigator.geolocation){ hits.innerHTML="<p>This browser can't share a location. Type a town instead.</p>"; return; }
+    hits.innerHTML="<p>Waiting for your browser to share a location…</p>";
+    navigator.geolocation.getCurrentPosition(p=>goPlace(p.coords.latitude,p.coords.longitude,"Your location"),
+      ()=>{ hits.innerHTML="<p>No location was shared. Type a town instead.</p>"; },{timeout:15000}); });
+  $$(".steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.go)));
+  $("#checkBtn").onclick=preflight;
+  $("#home").onclick=()=>setStep(0); $("#again").onclick=()=>setStep(0);
+  $("#next").onclick=()=>setStep(S.step+1); $("#back").onclick=()=>setStep(S.step-1);
+  $("#retry").onclick=()=>{ hideFail(); if(retryFn) retryFn(); };
+  $("#when").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setWhich(b.dataset.w); });
+
+  $("#lensBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setLens(b.dataset.lens); });
+  ["#chR","#chG","#chB"].forEach((s,i)=>$(s).addEventListener("change",e=>{ S.rgb[i]=+e.target.value; S.single=null;
+    S.lens=Object.keys(LENSES).find(k=>LENSES[k].rgb.join()===S.rgb.join())||null; syncLens(); render(); }));
+  const pickBand=e=>{ const m=e.target.closest(".mk"); if(!m) return; const i=+m.dataset.b; S.single=i; S.rgb=[i,i,i]; S.lens=null; syncLens(); setChip(); render(); };
+  $("#spec").addEventListener("click",pickBand);
+  $("#spec").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickBand(e); } });
+
+  $("#idxBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setIndex(b.dataset.ix); });
+  $("#ixA").onchange=customIndex; $("#ixB").onchange=customIndex;
+  $("#thr").addEventListener("input",e=>{ S.ix.thr=+e.target.value; S.hl=true; syncIndex(false); });
+  $("#dAbove").onclick=()=>{ S.ix.dir="above"; S.hl=true; syncIndex(false); };
+  $("#dBelow").onclick=()=>{ S.ix.dir="below"; S.hl=true; syncIndex(false); };
+  $("#vScore").onclick=()=>{ S.hl=false; syncIndex(false); };
+  $("#vMine").onclick=()=>{ S.hl=true; syncIndex(false); };
+
+  $("#clsBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.cls=+b.dataset.c;
+    $$("#clsBtns button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); });
+  $("#vLabels").onclick=()=>{ S.showPred=false; syncModel(); };
+  $("#vMap").onclick=()=>{ S.showPred=true; syncModel(); };
+  $("#kindBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) pickKind(b.dataset.kind); });
+  $("#thumbs").addEventListener("click",e=>{ const b=e.target.closest(".thumb"); if(b) pickKind(b.dataset.kind); });
+  $("#cmpBtn").onclick=compareAll;
+  $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
+  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#trainBtn").onclick=runTraining;
+  $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };
+  $("#zOut").onclick=zoomOut;
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape" && S.zoomPick){ S.zoomPick=false; syncZoom(); } });
+  $("#kmBtn").onclick=()=>{ S.groups=!S.groups; syncGroups(); render(); };
+  $("#eyeBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setEye(b.dataset.eye); });
+
+  let painting=false, raf=0;
+  view.addEventListener("pointerdown",e=>{
+    const img=curImg(); if(!img) return;
+    const r=view.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*SIZE), y=Math.floor((e.clientY-r.top)/r.height*SIZE);
+    if(x<0||y<0||x>=SIZE||y>=SIZE) return; const p=y*SIZE+x;
+    if(S.zoomPick){ zoomAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height); return; }
+    if(S.step===4){ if(S.training) return; if(gcActive()&&x>=384)return; if(S.groups){ S.groups=false; syncGroups(); } painting=true; try{ view.setPointerCapture(e.pointerId); }catch(_){} paintAt(e,true); render(); }
+    else if(S.step===2){ if(!img.valid[p]) return; const used=S.pins.map(pn=>pn.c), c=[0,1,2].find(i=>!used.includes(i));
+      if(c==null){ const old=S.pins.shift(); S.pins.push({p,c:old.c}); } else S.pins.push({p,c}); drawSpectrum(); render(); }
+    else if(S.step===3 && S.ix){ const v=getIndex(img,S.ix.a,S.ix.b)[p]; if(v===v) $("#thrVal").textContent=`${S.ix.thr.toFixed(2)}. The pixel you tapped scores ${v.toFixed(2)}.`; }
+    else if(S.step===5 && S.eye==="soil" && S.scene._nisar && nisarOf()){ const e=S.scene._nisar;
+      $("#eyeRead").textContent = e.data[4*p+3] ? `That spot: about ${Math.round(e.data[4*p]/255*e.max*100)}% water by volume when NISAR passed over.` : "NISAR made no estimate at that spot."; }
+    else if(S.step===5 && S.eye==="heat" && S.scene._heat){ const d=S.scene._heat.data; if(d[4*p+3]){ const c=dnToC(d[4*p]); $("#eyeRead").textContent=`That spot was about ${Math.round(cToF(c))} °F (${Math.round(c)} °C) when Landsat passed over.`; } }
+  });
+  view.addEventListener("pointermove",e=>{ if(!painting) return; paintAt(e); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); });
+  const stop=()=>{ if(!painting) return; painting=false; if(gcActive()){gcSave();gcSync(true);} if(S.model) S.dirty=true; syncModel(); };
+  view.addEventListener("pointerup",stop); view.addEventListener("pointercancel",stop);
+
+  let rz=0; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.step===2) drawSpectrum(); if(S.step===0) buildWave(); },150); });
+  initLight();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) $$(".see svg").forEach(v=>{ if(v.pauseAnimations) v.pauseAnimations(); });
+  // open straight into a scene when the address ends in, for example, #flood/3
+  const h=/^#(\w+)\/(\d)$/.exec(location.hash);
+  if(h){
+    if(h[1]==="myplace"){ try{ const s=JSON.parse(sessionStorage.getItem("sat-place")); if(s){ goPlace(s.lat,s.lon,s.name); setStep(Math.min(6,+h[2]),true); return; } }catch(e){} }
+    else if(SCENES[h[1]]){ start(h[1],Math.min(6,+h[2])); return; }
+  }
+  setStep(0,true);
+}
+init();
+</script>
+</body>
+</html>

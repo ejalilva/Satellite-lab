@@ -205,6 +205,14 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
 .todo>li::before{content:counter(t);width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
 .todo>li.done::before{content:"\2713";background:var(--ink);color:var(--card)}
 .todo .cls{margin-top:8px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.thumb{border:var(--bw) solid var(--line);background:var(--card);border-radius:var(--r);padding:6px;text-align:left;font-size:13px;line-height:1.3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.thumb canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.thumb b{font-weight:700}
+.thumb[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.builds{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px;font-size:15px}
+.builds a{font-weight:700}
+.builds span{display:block;color:var(--ink2)}
 .ways{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-top:16px}
 .ways>div{background:var(--card);padding:12px 14px}
 .ways h3{font:700 16px/1.25 var(--body)}
@@ -496,23 +504,54 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
           <p class="read" id="mlRead" aria-live="polite"></p>
           <p class="small" id="mlHow" hidden style="margin-top:8px"></p>
           <div class="row">
-            <button class="btn sm" id="showPred" aria-pressed="true">Show the computer's map</button>
-            <button class="btn sm" id="clearLab">Clear my examples</button>
+            <span class="small">Show</span>
+            <div class="seg" role="group" aria-label="What to show on the image">
+              <button id="vLabels" aria-pressed="true">My labels</button><button id="vMap" aria-pressed="false" disabled>The computer's map</button>
+            </div>
+            <button class="btn sm" id="clearLab">Clear my labels</button>
           </div>
         </div>
         <p class="ask" id="teachHint"></p>
+        <div class="box" id="learners" hidden>
+          <h3>Same examples, three kinds of learner</h3>
+          <div class="row" id="kindBtns" style="margin-top:8px" role="group" aria-label="Kind of learner">
+            <button class="btn sm" data-kind="lin" aria-pressed="true">Linear model</button>
+            <button class="btn sm" data-kind="rf" aria-pressed="false">Random forest</button>
+            <button class="btn sm" data-kind="nn" aria-pressed="false">Neural network</button>
+          </div>
+          <p class="small" id="kindSay" style="margin-top:8px"></p>
+          <div class="row"><button class="btn sm" id="cmpBtn">Compare all three</button></div>
+          <div class="thumbs" id="thumbs" hidden>
+            <button class="thumb" data-kind="lin" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Linear model</b><span></span></button>
+            <button class="thumb" data-kind="rf" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Random forest</b><span></span></button>
+            <button class="thumb" data-kind="nn" aria-pressed="false"><canvas width="128" height="128"></canvas><b>Neural network</b><span></span></button>
+          </div>
+          <p class="small" id="cmpSay" style="margin-top:8px" aria-live="polite"></p>
+          <div id="stressBox" hidden>
+            <h3 style="margin-top:12px">Now make it hard</h3>
+            <p class="small">Real projects never have enough labels, and some of them are always wrong. See which learner copes.</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm" id="stFew" aria-pressed="false">Keep only 1 in 10 examples</button>
+              <button class="btn sm" id="stBad" aria-pressed="false">Mislabel 1 in 5 on purpose</button>
+              <button class="btn sm" id="stOff" aria-pressed="true">All my examples</button>
+            </div>
+            <p class="small" id="stSay" style="margin-top:8px" aria-live="polite"></p>
+          </div>
+        </div>
         <div class="ways">
-          <div><h3>That was supervised learning</h3>
-            <p>You gave labeled examples. The map shows exactly what you asked for, but it is only as good as your examples, and it can fail in a place or season it never saw. Most land-cover maps are made this way, often with decision trees.</p></div>
+          <div><h3>All three are supervised learning</h3>
+            <p>They learn from labeled examples, so a map is only as good as its labels, and it can fail in a place or season the examples never covered.</p></div>
           <div><h3>Unsupervised learning needs no examples</h3>
             <p>The computer groups pixels that look alike. It is fast, but it can't name the groups, and they may not be the ones you care about.</p>
             <div class="row" style="margin-top:8px"><button class="btn sm" id="kmBtn" aria-pressed="false">Sort into 4 groups</button></div>
             <div class="groups" id="kmLegend" hidden></div>
             <p class="small" id="kmSay" hidden style="margin-top:8px">Which group is water? Which is crops? The computer has no idea.</p></div>
-          <div><h3>Deep learning sees shapes</h3>
-            <p>Your model judges one pixel at a time by its nine colors, so it can't tell that a circle is a field. Neural networks learn shapes and textures too. The largest, called foundation models (NASA and IBM's Prithvi is one), study millions of unlabeled images first, so they need few examples from you. The price: big computers, and it is hard to see why they decided something.</p></div>
+          <div><h3>Foundation models learn before you arrive</h3>
+            <p>The largest neural networks, such as NASA and IBM's Prithvi and Google DeepMind's AlphaEarth, first study millions of unlabeled satellite images. After that they need only a few labels from you. The price: big computers, and it is hard to see why they decided something.</p></div>
+          <div><h3>Go deeper</h3>
+            <p><a href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-machine-learning-earth-science" target="_blank" rel="noopener">NASA ARSET: Fundamentals of Machine Learning for Earth Science</a> covers training data, random forests and how to check a map. <a href="https://developers.google.com/earth-engine/guides/classification" target="_blank" rel="noopener">Google Earth Engine: Supervised Classification</a> is a worked example on real satellite images.</p></div>
         </div>
-        <p class="pnote">Have them paint two labels and press Train, then find a spot where the map is wrong, fix it and train again. If the scene has Before and After, flip it to test the model on a day it never saw. Then press Sort into 4 groups and ask which approach they would trust for a flood map.</p>
+        <p class="pnote">Have them paint two labels and press Train, then find a spot where the map is wrong, fix it and train again. Then switch learner, press Compare all three, and ask where the maps disagree and why. The two "make it hard" buttons are the real lesson: few labels and wrong labels are the daily problems of this job.</p>
       </article>
 
       <article data-step="5" hidden>
@@ -572,15 +611,18 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
         </ul>
       </div>
       <div>
-        <h3>Who hires for them</h3>
-        <dl>
-          <dt>Space and science agencies</dt><dd>NASA, NOAA, USGS, the European Space Agency</dd>
-          <dt>Satellite companies</dt><dd>Planet, Muon Space</dd>
-          <dt>AI and tech companies</dt><dd>Google DeepMind, NVIDIA, Microsoft</dd>
-          <dt>Floods, weather and risk</dt><dd>Floodbase, Climavision, insurers such as AIG</dd>
-          <dt>And many others</dt><dd>Universities, the World Bank, city governments, conservation groups</dd>
-        </dl>
-        <p class="small" style="margin-top:8px">Examples from job listings in late 2026. They are not endorsements.</p>
+        <h3>What they are building right now</h3>
+        <ul class="builds">
+          <li><a href="https://deepmind.google/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/" target="_blank" rel="noopener">Google DeepMind: AlphaEarth Foundations</a><span>An AI model that boils piles of satellite data down to a map-ready summary of every 10 meter square of land.</span></li>
+          <li><a href="https://sites.research.google/gr/wildfires/firesat/" target="_blank" rel="noopener">Google Research and Muon Space: FireSat</a><span>Satellites built to spot wildfires while they are still small.</span></li>
+          <li><a href="https://huggingface.co/ibm-nasa-geospatial" target="_blank" rel="noopener">NASA and IBM: Prithvi</a><span>An open foundation model trained on NASA's archive of Landsat and Sentinel-2 images.</span></li>
+          <li><a href="https://www.nvidia.com/en-us/high-performance-computing/earth-2/" target="_blank" rel="noopener">NVIDIA: Earth-2</a><span>Open AI models for forecasting weather.</span></li>
+          <li><a href="https://planetarycomputer.microsoft.com/" target="_blank" rel="noopener">Microsoft: Planetary Computer</a><span>The free archive this page gets its satellite images from.</span></li>
+          <li><a href="https://www.planet.com/" target="_blank" rel="noopener">Planet</a><span>A fleet of small satellites that photographs Earth's land nearly every day.</span></li>
+          <li><a href="https://www.floodbase.com/" target="_blank" rel="noopener">Floodbase</a><span>Flood maps from satellites, so insurance can pay out soon after a flood.</span></li>
+          <li><a href="https://climavision.com/" target="_blank" rel="noopener">Climavision</a><span>Its own weather radars, placed in the gaps between the government's.</span></li>
+        </ul>
+        <p class="small" style="margin-top:10px">Also hiring for this work: NASA, NOAA, USGS, the European Space Agency, universities, the World Bank, insurers, city governments and conservation groups. These are examples from late 2026, not endorsements.</p>
       </div>
     </div>
     <blockquote class="quote" id="quote"></blockquote>
@@ -763,7 +805,7 @@ const frame = ctx.createImageData(SIZE,SIZE), px = frame.data;
 
 const S = { id:null, scene:null, step:0, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[],
             ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun", token:0,
-            view:null, zoomPick:false, dirty:false, training:false, fit:null, examples:0 };
+            view:null, zoomPick:false, dirty:false, training:false, kind:"lin", models:{}, stress:null, cmp:false };
 
 /* ---------- small helpers ---------- */
 function bboxOf(sc){
@@ -1008,7 +1050,12 @@ function render(){
     return;
   }
   if(S.step===3) paintIndex(img);
-  else if(S.step===4){ paintComposite(img,S.rgb,S.single!=null); if(S.groups) paintGroups(img); else { paintModel(img); paintLabels(); } }
+  else if(S.step===4){
+    paintComposite(img,S.rgb,S.single!=null);
+    if(S.groups) paintGroups(img);
+    else if(S.showPred && S.model){ paintModel(img); paintLabels(true); }     // the map alone, plus strokes not yet trained on
+    else paintLabels(false);
+  }
   else if(S.step===2) paintComposite(img,S.rgb,S.single!=null);
   else paintComposite(img,[2,1,0]);
   ctx.putImageData(frame,0,0);
@@ -1157,28 +1204,33 @@ function syncGroups(){
     lg.innerHTML=km.cnt.map((n,k)=>`<span><i style="--k:${GROUP_COLORS[k]}"></i>Group ${"ABCD"[k]}: ${Math.round(n/Math.max(1,img.nv)*100)}%</span>`).join(""); }
 }
 
-/* ---------- step 4b: supervised. A small classifier (logistic regression on the nine colors) ---------- */
+/* ---------- step 4b: supervised learning with three kinds of learner ----------
+   lin: logistic regression, one straight dividing rule per label, on the nine colors
+   rf:  a random forest of 20 small decision trees, on the nine colors
+   nn:  a small neural network (one hidden layer) on the nine colors plus what the neighbors look like */
 let MODEL_V=0, lastPt=null;
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const labOf = img => img.lab || (img.lab=new Int8Array(N).fill(-1));
+function rng(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 // every image loaded for this scene: both dates, at every zoom
 function allImgs(sc){
   const out=[]; if(sc._after) out.push(sc._after); if(sc._before) out.push(sc._before);
   Object.values(sc.zoom||{}).forEach(pr=>{ if(pr.after) out.push(pr.after); if(pr.before) out.push(pr.before); });
   return out;
 }
-function resetLabels(){ allImgs(S.scene).forEach(img=>{ img.lab=null; }); S.model=null; S.dirty=false; S.fit=null; }
+function dropModels(){ S.model=null; S.models={}; S.stress=null; S.cmp=false; S.dirty=false; }
+function resetLabels(){ allImgs(S.scene).forEach(img=>{ img.lab=null; img.fresh=null; }); dropModels(); }
 function labelCount(sc){
   const count=new Array(sc.classes.length).fill(0);
   allImgs(sc).forEach(img=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0) count[c]++; } });
   return count;
 }
 function stamp(cx,cy){
-  const img=curImg(), lab=labOf(img), R=5;
+  const img=curImg(), lab=labOf(img), fresh=img.fresh||(img.fresh=new Uint8Array(N)), R=5;
   for(let dy=-R;dy<=R;dy++) for(let dx=-R;dx<=R;dx++){
     if(dx*dx+dy*dy>R*R) continue;
     const x=cx+dx, y=cy+dy; if(x<0||y<0||x>=SIZE||y>=SIZE) continue;
-    const p=y*SIZE+x; if(img.valid[p]) lab[p]=S.cls;
+    const p=y*SIZE+x; if(img.valid[p]){ lab[p]=S.cls; fresh[p]=1; }
   }
 }
 function paintAt(e,fresh){
@@ -1188,81 +1240,290 @@ function paintAt(e,fresh){
     for(let i=1;i<=n;i++) stamp(Math.round(lastPt.x+dx*i/n),Math.round(lastPt.y+dy*i/n)); }
   lastPt={x:cx,y:cy};
 }
-// Gathers every painted pixel, from every zoom level and date, and returns a learner that can be
-// run a few steps at a time so the page can show it improving. Returns null with fewer than two labels.
-function trainer(sc){
-  const K=sc.classes.length, D=BANDS.length, base=sc._after, imgs=allImgs(sc), I=[], P=[], Y=[];
-  imgs.forEach((img,ii)=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0 && c<K){ I.push(ii); P.push(p); Y.push(c); } } });
-  const step=Math.max(1,Math.ceil(P.length/6000)), n=Math.ceil(P.length/step);
-  const X=new Float32Array(n*D), y=new Uint8Array(n), nk=new Array(K).fill(0);
-  for(let i=0;i<n;i++){
-    const j=i*step, img=imgs[I[j]];
-    for(let d=0;d<D;d++) X[i*D+d]=(refl(img,d,P[j])-base.mean[d])/base.sd[d];
-    y[i]=Y[j]; nk[y[i]]++;
+// What the neighbors look like: for four colors, the average and the spread in a 7 by 7 window.
+const CTXB=[1,2,6,7];
+function nearby(img){
+  if(img.cache.ctx) return img.cache.ctx;
+  const W1=SIZE+1, I1=new Float64Array(W1*W1), I2=new Float64Array(W1*W1), out=[], R=3;
+  for(const b of CTXB){
+    const raw=img.raw[b];
+    for(let y=0;y<SIZE;y++){ let s=0, s2=0;
+      for(let x=0;x<SIZE;x++){ const v=raw[y*SIZE+x]; s+=v; s2+=v*v; const o=(y+1)*W1+x+1; I1[o]=I1[o-W1]+s; I2[o]=I2[o-W1]+s2; } }
+    const m=new Uint8Array(N), sd=new Uint8Array(N);
+    for(let y=0;y<SIZE;y++){ const y0=Math.max(0,y-R), y1=Math.min(SIZE,y+R+1);
+      for(let x=0;x<SIZE;x++){ const x0=Math.max(0,x-R), x1=Math.min(SIZE,x+R+1), n=(y1-y0)*(x1-x0);
+        const a=y1*W1+x1, bb=y0*W1+x1, c=y1*W1+x0, d=y0*W1+x0;
+        const mean=(I1[a]-I1[bb]-I1[c]+I1[d])/n, q=(I2[a]-I2[bb]-I2[c]+I2[d])/n;
+        m[y*SIZE+x]=mean; sd[y*SIZE+x]=Math.min(255,Math.sqrt(Math.max(0,q-mean*mean))*4); } }
+    out.push(m,sd);
   }
-  const present=nk.filter(v=>v>0).length; if(present<2) return null;
-  const cw=nk.map(v=>v ? 1/(present*v) : 0);          // every label counts equally, however much was painted
-  const W=new Float64Array(K*(D+1)), G=new Float64Array(K*(D+1)), z=new Float64Array(K);
-  const score=i=>{ let m=-1e9; for(let k=0;k<K;k++){ let s=nk[k]?W[k*(D+1)+D]:-1e9; if(nk[k]) for(let d=0;d<D;d++) s+=W[k*(D+1)+d]*X[i*D+d]; z[k]=s; if(s>m) m=s; } return m; };
-  return {
-    total:P.length,
-    run(iters){
-      for(let it=0;it<iters;it++){
-        G.fill(0);
-        for(let i=0;i<n;i++){
-          const m=score(i); let sum=0; for(let k=0;k<K;k++){ z[k]=Math.exp(z[k]-m); sum+=z[k]; }
-          const w=cw[y[i]];
-          for(let k=0;k<K;k++){ if(!nk[k]) continue; const g=(z[k]/sum-(k===y[i]?1:0))*w, o=k*(D+1);
-            for(let d=0;d<D;d++) G[o+d]+=g*X[i*D+d]; G[o+D]+=g; }
-        }
-        for(let j=0;j<W.length;j++) W[j]-=1.2*(G[j]+0.002*W[j]);
-      }
-    },
-    match(){ let ok=0; for(let i=0;i<n;i++){ score(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
-    model(){ return {W:W.slice(),K,D,has:nk.map(v=>v>0),mean:base.mean.slice(),sd:base.sd.slice(),v:++MODEL_V}; }
-  };
+  return img.cache.ctx=out;
 }
-// Training, shown round by round: guess, check against the examples, adjust, repeat.
-const ROUNDS=[0,2,6,20,60,212];      // learning steps before each redraw, 300 in all
+// The training sample: up to 4,000 painted pixels, from every zoom level and date. Null with fewer than two labels.
+function finishSample(sm){
+  sm.nk=new Array(sm.K).fill(0); for(let i=0;i<sm.n;i++) sm.nk[sm.y[i]]++;
+  sm.present=sm.nk.filter(v=>v>0).length;
+  return sm.present>=2 ? sm : null;
+}
+function gather(sc){
+  const K=sc.classes.length, imgs=allImgs(sc), I=[], P=[], Y=[];
+  imgs.forEach((img,ii)=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0 && c<K){ I.push(ii); P.push(p); Y.push(c); } } });
+  const step=Math.max(1,Math.ceil(P.length/4000)), n=Math.ceil(P.length/step);
+  const si=new Int32Array(n), sp=new Int32Array(n), y=new Uint8Array(n);
+  for(let i=0;i<n;i++){ const j=i*step; si[i]=I[j]; sp[i]=P[j]; y[i]=Y[j]; }
+  return finishSample({K, imgs, base:sc._after, total:P.length, n, si, sp, y});
+}
+// Two ways to make the job harder, as real projects do.
+function fewer(sm){              // keep about one example in ten, but at least six of each label
+  const rnd=rng(5), keep=[];
+  for(let k=0;k<sm.K;k++){ const a=[]; for(let i=0;i<sm.n;i++) if(sm.y[i]===k) a.push(i);
+    for(let i=a.length-1;i>0;i--){ const j=(rnd()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; }
+    keep.push(...a.slice(0,Math.min(a.length,Math.max(6,Math.ceil(a.length/10))))); }
+  return finishSample({...sm, n:keep.length, si:Int32Array.from(keep,i=>sm.si[i]), sp:Int32Array.from(keep,i=>sm.sp[i]), y:Uint8Array.from(keep,i=>sm.y[i])});
+}
+function mislabel(sm){           // give one example in five a wrong label
+  const rnd=rng(9), y=sm.y.slice(), pres=[]; sm.nk.forEach((v,k)=>{ if(v) pres.push(k); });
+  for(let i=0;i<sm.n;i++) if(rnd()<0.2){ let k; do{ k=pres[(rnd()*pres.length)|0]; }while(k===y[i]); y[i]=k; }
+  return finishSample({...sm, y});
+}
+// Each learner can be run a stage at a time, so the page can show it improving.
+const LEARN={
+  lin(sm){
+    const {K,n,y,nk,present,base}=sm, D=BANDS.length, X=new Float32Array(n*D), STEPS=[0,2,6,20,60,212];
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]]; for(let d=0;d<D;d++) X[i*D+d]=(refl(img,d,sm.sp[i])-base.mean[d])/base.sd[d]; }
+    const cw=nk.map(v=>v ? 1/(present*v) : 0);          // every label counts equally, however much was painted
+    const W=new Float64Array(K*(D+1)), G=new Float64Array(K*(D+1)), z=new Float64Array(K);
+    const score=i=>{ let m=-1e9; for(let k=0;k<K;k++){ let s=nk[k]?W[k*(D+1)+D]:-1e9; if(nk[k]) for(let d=0;d<D;d++) s+=W[k*(D+1)+d]*X[i*D+d]; z[k]=s; if(s>m) m=s; } return m; };
+    return {
+      rounds:STEPS.length,
+      step(r){
+        for(let it=0;it<STEPS[r];it++){
+          G.fill(0);
+          for(let i=0;i<n;i++){
+            const m=score(i); let sum=0; for(let k=0;k<K;k++){ z[k]=Math.exp(z[k]-m); sum+=z[k]; }
+            const w=cw[y[i]];
+            for(let k=0;k<K;k++){ if(!nk[k]) continue; const g=(z[k]/sum-(k===y[i]?1:0))*w, o=k*(D+1);
+              for(let d=0;d<D;d++) G[o+d]+=g*X[i*D+d]; G[o+D]+=g; }
+          }
+          for(let j=0;j<W.length;j++) W[j]-=1.2*(G[j]+0.002*W[j]);
+        }
+      },
+      note:r=> r===0 ? "It has not learned anything yet." : "It checked its guess against your examples and adjusted its rule.",
+      match(){ let ok=0; for(let i=0;i<n;i++){ score(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
+      model(){ return {kind:"lin",W:W.slice(),K,D,has:nk.map(v=>v>0),mean:base.mean.slice(),sd:base.sd.slice()}; }
+    };
+  },
+  rf(sm){
+    const {K,n,y,nk}=sm, D=BANDS.length, T=20, ADD=[1,2,4,6,7], rnd=rng(7), Xb=new Uint8Array(n*D), by=[], pres=[];
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]]; for(let d=0;d<D;d++) Xb[i*D+d]=img.raw[d][sm.sp[i]]; }
+    for(let k=0;k<K;k++){ by.push([]); if(nk[k]) pres.push(k); } for(let i=0;i<n;i++) by[y[i]].push(i);
+    const trees=[];
+    const grow=()=>{
+      const m=Math.min(1200,Math.max(200,n)), ids=[];        // a random draw of examples, the same number from each label
+      for(let i=0;i<m;i++){ const a=by[pres[(rnd()*pres.length)|0]]; ids.push(a[(rnd()*a.length)|0]); }
+      const f=[], t=[], l=[], r=[], c=[];
+      const build=(ids,depth)=>{
+        const cnt=new Array(K).fill(0); for(const i of ids) cnt[y[i]]++;
+        let best=0; for(let k=1;k<K;k++) if(cnt[k]>cnt[best]) best=k;
+        const node=f.length; f.push(-1); t.push(0); l.push(-1); r.push(-1); c.push(best);
+        if(depth>=9 || ids.length<4 || cnt[best]===ids.length) return node;
+        let bg=Infinity, bf=-1, bt=0;
+        for(let a=0;a<3;a++){ const d=(rnd()*D)|0;             // try three random colors, eight cut-offs each
+          for(let b=0;b<8;b++){ const th=Xb[ids[(rnd()*ids.length)|0]*D+d], L=new Array(K).fill(0); let nl=0;
+            for(const i of ids) if(Xb[i*D+d]<=th){ L[y[i]]++; nl++; }
+            const nr=ids.length-nl; if(!nl || !nr) continue;
+            let gl=1, gr=1; for(let k=0;k<K;k++){ const pl=L[k]/nl, pr=(cnt[k]-L[k])/nr; gl-=pl*pl; gr-=pr*pr; }
+            const g=nl*gl+nr*gr; if(g<bg){ bg=g; bf=d; bt=th; } } }
+        if(bf<0) return node;
+        const A=[], B=[]; for(const i of ids) (Xb[i*D+bf]<=bt ? A : B).push(i);
+        f[node]=bf; t[node]=bt; l[node]=build(A,depth+1); r[node]=build(B,depth+1);
+        return node;
+      };
+      build(ids,0);
+      trees.push({f:Int8Array.from(f),t:Uint8Array.from(t),l:Int32Array.from(l),r:Int32Array.from(r),c:Int8Array.from(c)});
+    };
+    const vote=(get)=>{ const v=new Array(K).fill(0); for(const tr of trees){ let nd=0; while(tr.f[nd]>=0) nd = get(tr.f[nd])<=tr.t[nd] ? tr.l[nd] : tr.r[nd]; v[tr.c[nd]]++; }
+      let best=0; for(let k=1;k<K;k++) if(v[k]>v[best]) best=k; return best; };
+    return {
+      rounds:ADD.length,
+      step(r){ for(let i=0;i<ADD[r];i++) grow(); },
+      note:()=>`It has grown ${trees.length} of ${T} decision trees. Each asks yes-or-no questions about the colors, then the trees vote.`,
+      match(){ let ok=0; for(let i=0;i<n;i++) if(vote(d=>Xb[i*D+d])===y[i]) ok++; return ok/n; },
+      model(){ return {kind:"rf",trees:trees.slice(),K,has:nk.map(v=>v>0)}; }
+    };
+  },
+  nn(sm){
+    const {K,n,y,nk,present}=sm, D=BANDS.length, F=D+2*CTXB.length, H=16, EP=[1,3,6,10,20], rnd=rng(11);
+    const X=new Float32Array(n*F), mu=new Float32Array(F), sg=new Float32Array(F);
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]], p=sm.sp[i], cx=nearby(img);
+      for(let d=0;d<D;d++) X[i*F+d]=img.raw[d][p]; for(let j=0;j<cx.length;j++) X[i*F+D+j]=cx[j][p]; }
+    for(let d=0;d<F;d++){ let a=0, b=0; for(let i=0;i<n;i++){ const v=X[i*F+d]; a+=v; b+=v*v; } mu[d]=a/n; sg[d]=Math.max(1,Math.sqrt(Math.max(0,b/n-mu[d]*mu[d]))); }
+    for(let i=0;i<n;i++) for(let d=0;d<F;d++) X[i*F+d]=(X[i*F+d]-mu[d])/sg[d];
+    const gauss=()=>{ let u=0; for(let i=0;i<6;i++) u+=rnd(); return (u-3)*1.41; };
+    const W1=new Float32Array(H*F).map(()=>gauss()*Math.sqrt(2/F)), b1=new Float32Array(H), W2=new Float32Array(K*H).map(()=>gauss()*Math.sqrt(2/H)), b2=new Float32Array(K);
+    const h=new Float32Array(H), z=new Float32Array(K), order=Array.from({length:n},(_,i)=>i), cw=nk.map(v=>v ? n/(present*v) : 0);
+    let done=0;
+    const fwd=i=>{ const o=i*F;
+      for(let j=0;j<H;j++){ let s=b1[j]; for(let d=0;d<F;d++) s+=W1[j*F+d]*X[o+d]; h[j]=s>0?s:0; }
+      let m=-1e9; for(let k=0;k<K;k++){ if(!nk[k]){ z[k]=-1e9; continue; } let s=b2[k]; for(let j=0;j<H;j++) s+=W2[k*H+j]*h[j]; z[k]=s; if(s>m) m=s; } return m; };
+    const epoch=()=>{
+      for(let i=n-1;i>0;i--){ const j=(rnd()*(i+1))|0, t=order[i]; order[i]=order[j]; order[j]=t; }
+      const lr=0.03, gh=new Float32Array(H);
+      for(const i of order){
+        const m=fwd(i), o=i*F; let sum=0; for(let k=0;k<K;k++){ z[k]=Math.exp(z[k]-m); sum+=z[k]; }
+        gh.fill(0); const w=Math.min(4,cw[y[i]])*lr;
+        for(let k=0;k<K;k++){ if(!nk[k]) continue; const g=(z[k]/sum-(k===y[i]?1:0))*w;
+          for(let j=0;j<H;j++){ gh[j]+=g*W2[k*H+j]; W2[k*H+j]-=g*h[j]; } b2[k]-=g; }
+        for(let j=0;j<H;j++){ if(h[j]<=0) continue; const g=gh[j]; for(let d=0;d<F;d++) W1[j*F+d]-=g*X[o+d]; b1[j]-=g; }
+      }
+      done++;
+    };
+    return {
+      rounds:EP.length,
+      step(r){ for(let i=0;i<EP[r];i++) epoch(); },
+      note:()=>`It has gone through your examples ${done} of 40 times, adjusting ${H*F+H+K*H+K} connections whenever it was wrong.`,
+      match(){ let ok=0; for(let i=0;i<n;i++){ fwd(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
+      model(){ return {kind:"nn",W1:W1.slice(),b1:b1.slice(),W2:W2.slice(),b2:b2.slice(),mu,sg,K,H,F,has:nk.map(v=>v>0)}; }
+    };
+  }
+};
+const KINDS={
+  lin:{name:"Linear model",  say:"One straight dividing rule per label, drawn through the nine colors. Quick, easy to explain, and it gets by on few examples. It can't learn a rule with a twist in it, such as bright in infrared unless also bright in blue."},
+  rf: {name:"Random forest", say:"Twenty decision trees, each asking yes-or-no questions about the colors, and then they vote. It can learn twisty rules, and a few wrong labels rarely swing the vote. It can also memorize: matching 100% of your examples does not mean the map is right."},
+  nn: {name:"Neural network",say:"A small network that also looks at each pixel's neighbors, so it can pick up texture. That is a taste of what deep learning does with shapes. It usually wants more examples, and wrong labels can mislead it."}
+};
+function stamped(L,sm){ const m=L.model(); m.v=++MODEL_V; m.fit=Math.round(L.match()*100); m.n=sm.n; m.total=sm.total; return m; }
+function trainQuietly(kind,sm){ const L=LEARN[kind](sm); for(let r=0;r<L.rounds;r++) L.step(r); return stamped(L,sm); }
+function useModel(){ S.model=(S.stress ? S.stress.models : S.models)[S.kind] || null; }
+// Training, shown stage by stage: guess, check against the examples, adjust, repeat.
 async function runTraining(){
-  const sc=S.scene, t=trainer(sc); if(!t){ syncModel(); return; }
-  const tok=S.token, calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sc=S.scene, sm=gather(sc); if(!sm || S.training){ syncModel(); return; }
+  const tok=S.token, calm=matchMedia("(prefers-reduced-motion: reduce)").matches, kind=S.kind, L=LEARN[kind](sm);
+  if(S.dirty || S.models[kind] || S.stress){ S.models={}; S.stress=null; S.cmp=false; }     // the examples changed, so every map is out of date
   S.training=true; S.dirty=false; S.showPred=true; if(S.groups){ S.groups=false; syncGroups(); }
+  allImgs(sc).forEach(img=>{ img.fresh=null; });
   syncModel();
-  for(let r=0;r<ROUNDS.length;r++){
-    t.run(ROUNDS[r]); S.model=t.model(); S.fit=Math.round(t.match()*100);
-    $("#mlRead").innerHTML = r===0
-      ? `Round 1 of ${ROUNDS.length}: no idea yet<small>Its first guess matches ${S.fit}% of your examples.</small>`
-      : `Round ${r+1} of ${ROUNDS.length}<small>It checked its guess against your examples and adjusted its rule. Now it matches ${S.fit}% of them.</small>`;
+  for(let r=0;r<L.rounds;r++){
+    L.step(r); S.model=stamped(L,sm);
+    $("#mlRead").innerHTML=`Round ${r+1} of ${L.rounds}<small>${esc(L.note(r))} It matches ${S.model.fit}% of your examples.</small>`;
     render();
-    if(!calm && r<ROUNDS.length-1) await sleep(300);
+    if(!calm && r<L.rounds-1) await sleep(300);
     if(tok!==S.token){ S.training=false; return; }
   }
-  S.training=false; S.examples=t.total; syncModel();
+  S.models[kind]=S.model; S.training=false; syncModel();
 }
-function predict(img){
-  const m=S.model; if(!m) return null;
-  if(img.cache.pred && img.cache.predV===m.v) return img.cache.pred;
-  const {W,K,D}=m, out=new Uint8Array(N), cnt=new Array(K).fill(0), f=new Float32Array(D);
-  for(let p=0;p<N;p++){
-    if(!img.valid[p]){ out[p]=255; continue; }
-    for(let d=0;d<D;d++) f[d]=(img.raw[d][p]/255*img.range[d]-m.mean[d])/m.sd[d];
-    let best=0, bs=-1e18;
-    for(let k=0;k<K;k++){ if(!m.has[k]) continue; const o=k*(D+1); let s=W[o+D]; for(let d=0;d<D;d++) s+=W[o+d]*f[d]; if(s>bs){ bs=s; best=k; } }
-    out[p]=best; cnt[best]++;
+// Train whichever of the three is missing, quietly, so their maps can sit side by side.
+async function compareAll(){
+  const sc=S.scene, sm=gather(sc); if(!sm || S.training) return false;
+  const tok=S.token;
+  if(S.dirty){ S.models={}; S.stress=null; S.dirty=false; allImgs(sc).forEach(img=>{ img.fresh=null; }); }
+  S.training=true; syncModel();
+  for(const k of Object.keys(KINDS)){ if(S.models[k]) continue;
+    $("#cmpSay").textContent=`Training the ${KINDS[k].name.toLowerCase()}…`; await sleep(40);
+    if(tok!==S.token){ S.training=false; return false; }
+    S.models[k]=trainQuietly(k,sm); }
+  S.training=false; S.cmp=true; useModel(); syncModel();
+  return true;
+}
+async function runStress(type){
+  if(S.training) return; const sc=S.scene, tok=S.token;
+  if(!S.cmp || S.dirty){ if(!(await compareAll())) return; }
+  if(!type){ S.stress=null; useModel(); syncModel(); return; }
+  const full=gather(sc), sm=full && (type==="few" ? fewer(full) : mislabel(full)); if(!sm) return;
+  S.training=true; syncModel(); const models={};
+  for(const k of Object.keys(KINDS)){
+    $("#stSay").textContent=`Training the ${KINDS[k].name.toLowerCase()} again…`; await sleep(40);
+    if(tok!==S.token){ S.training=false; return; }
+    models[k]=trainQuietly(k,sm); }
+  S.training=false; S.stress={type,models,n:sm.n}; S.showPred=true; useModel(); syncModel();
+}
+function predict(img,m=S.model){
+  if(!m) return null;
+  const store=img.cache.preds || (img.cache.preds=new Map());
+  if(store.has(m.v)) return store.get(m.v);
+  const K=m.K, out=new Uint8Array(N), cnt=new Array(K).fill(0), raw=img.raw, V=img.valid;
+  if(m.kind==="rf"){
+    const v=new Uint8Array(K), T=m.trees;
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      v.fill(0);
+      for(let t=0;t<T.length;t++){ const tr=T[t], f=tr.f; let nd=0; while(f[nd]>=0) nd = raw[f[nd]][p]<=tr.t[nd] ? tr.l[nd] : tr.r[nd]; v[tr.c[nd]]++; }
+      let best=0; for(let k=1;k<K;k++) if(v[k]>v[best]) best=k;
+      out[p]=best; cnt[best]++;
+    }
+  } else if(m.kind==="nn"){
+    const {W1,b1,W2,b2,mu,sg,H,F}=m, D=BANDS.length, cx=nearby(img), f=new Float32Array(F), h=new Float32Array(H);
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      for(let d=0;d<D;d++) f[d]=(raw[d][p]-mu[d])/sg[d];
+      for(let j=0;j<cx.length;j++) f[D+j]=(cx[j][p]-mu[D+j])/sg[D+j];
+      for(let j=0;j<H;j++){ let s=b1[j]; const o=j*F; for(let d=0;d<F;d++) s+=W1[o+d]*f[d]; h[j]=s>0?s:0; }
+      let best=0, bs=-1e18;
+      for(let k=0;k<K;k++){ if(!m.has[k]) continue; let s=b2[k]; const o=k*H; for(let j=0;j<H;j++) s+=W2[o+j]*h[j]; if(s>bs){ bs=s; best=k; } }
+      out[p]=best; cnt[best]++;
+    }
+  } else {
+    const {W,D}=m, f=new Float32Array(D);
+    for(let p=0;p<N;p++){
+      if(!V[p]){ out[p]=255; continue; }
+      for(let d=0;d<D;d++) f[d]=(raw[d][p]/255*img.range[d]-m.mean[d])/m.sd[d];
+      let best=0, bs=-1e18;
+      for(let k=0;k<K;k++){ if(!m.has[k]) continue; const o=k*(D+1); let s=W[o+D]; for(let d=0;d<D;d++) s+=W[o+d]*f[d]; if(s>bs){ bs=s; best=k; } }
+      out[p]=best; cnt[best]++;
+    }
   }
-  img.cache.pred=out; img.cache.predV=m.v; img.cache.predCnt=cnt;
-  return out;
+  const res={out,cnt}; store.set(m.v,res);
+  if(store.size>10) store.delete(store.keys().next().value);
+  return res;
 }
 function paintModel(img){
-  if(!S.showPred) return; const pr=predict(img); if(!pr) return;
-  const cols=CLASS_COLORS.map(hex);
-  for(let p=0,q=0;p<N;p++,q+=4){ const k=pr[p]; if(k===255) continue; const c=cols[k], a=k===0?.55:.22, b=1-a;
-    px[q]=px[q]*b+c[0]*a; px[q+1]=px[q+1]*b+c[1]*a; px[q+2]=px[q+2]*b+c[2]*a; }
+  const pr=predict(img); if(!pr) return;
+  const out=pr.out, cols=CLASS_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=out[p]; if(k===255) continue; const c=cols[k];
+    px[q]=px[q]*.3+c[0]*.7; px[q+1]=px[q+1]*.3+c[1]*.7; px[q+2]=px[q+2]*.3+c[2]*.7; }
 }
-function paintLabels(){
-  const lab=curImg().lab; if(!lab) return; const cols=CLASS_COLORS.map(hex);
-  for(let p=0,q=0;p<N;p++,q+=4){ const k=lab[p]; if(k<0) continue; const c=cols[k]; px[q]=c[0]; px[q+1]=c[1]; px[q+2]=c[2]; }
+// The strokes you painted. On the computer's map only strokes it has not been trained on yet are drawn.
+function paintLabels(onlyNew){
+  const img=curImg(), lab=img.lab, fresh=img.fresh; if(!lab || (onlyNew && !fresh)) return; const cols=CLASS_COLORS.map(hex);
+  for(let p=0,q=0;p<N;p++,q+=4){ const k=lab[p]; if(k<0 || (onlyNew && !fresh[p])) continue; const c=cols[k]; px[q]=c[0]; px[q+1]=c[1]; px[q+2]=c[2]; }
+}
+function drawThumb(cv,out){
+  const g=cv.getContext("2d"), im=g.createImageData(128,128), d=im.data, cols=CLASS_COLORS.map(hex);
+  for(let ty=0;ty<128;ty++) for(let tx=0;tx<128;tx++){ const k=out[(ty*4+2)*SIZE+tx*4+2], q=(ty*128+tx)*4, c=k===255?[22,22,22]:cols[k];
+    d[q]=c[0]; d[q+1]=c[1]; d[q+2]=c[2]; d[q+3]=255; }
+  g.putImageData(im,0,0);
+}
+// The three-learner box: which one is on the big image, the three small maps, and the two stress tests.
+function syncCompare(){
+  const sc=S.scene, box=$("#learners"), any=Object.keys(S.models).length>0;
+  box.hidden=!any; if(!any) return;
+  $$("#kindBtns button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.kind===S.kind)); b.disabled=S.training; });
+  $("#kindSay").textContent=KINDS[S.kind].say;
+  const full=S.cmp && !S.dirty && Object.keys(KINDS).every(k=>S.models[k]);
+  $("#thumbs").hidden=!full; $("#stressBox").hidden=!full; $("#cmpBtn").hidden=full; $("#cmpBtn").disabled=S.training;
+  ["stFew","stBad","stOff"].forEach(id=>{ $("#"+id).disabled=S.training; });
+  if(S.training) return;
+  if(!full){ $("#cmpSay").textContent = S.dirty ? "Your examples changed. Train again, then compare." : "Train the other two on the same examples and put the three maps side by side."; return; }
+  const img=curImg(), set=S.stress ? S.stress.models : S.models, outs={}, changed={}, nv=Math.max(1,img.nv);
+  $$("#thumbs .thumb").forEach(t=>{
+    const k=t.dataset.kind, pr=predict(img,set[k]); outs[k]=pr.out;
+    drawThumb(t.querySelector("canvas"),pr.out);
+    let cap=`${sc.classes[0]}: ${Math.round(pr.cnt[0]/nv*100)}%`;
+    if(S.stress){ const base=predict(img,S.models[k]).out; let n=0; for(let p=0;p<N;p++) if(img.valid[p] && base[p]!==pr.out[p]) n++;
+      changed[k]=Math.round(n/nv*100); cap+=`. Map changed by ${changed[k]}%`; }
+    t.querySelector("span").textContent=cap; t.setAttribute("aria-pressed", String(k===S.kind));
+  });
+  let dis=0; for(let p=0;p<N;p++) if(img.valid[p] && (outs.lin[p]!==outs.rf[p] || outs.lin[p]!==outs.nn[p])) dis++;
+  $("#cmpSay").textContent=`The three disagree on ${Math.round(dis/nv*100)}% of this view. Tap a small map to see it large. The places where they disagree are the ones someone would have to go and check.`;
+  $("#stFew").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="few"));
+  $("#stBad").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="bad"));
+  $("#stOff").setAttribute("aria-pressed", String(!S.stress));
+  if(!S.stress){ $("#stSay").textContent=""; return; }
+  const least=Object.keys(changed).sort((a,b)=>changed[a]-changed[b])[0];
+  $("#stSay").textContent=(S.stress.type==="few"
+      ? `Each learner was retrained on only ${S.stress.n.toLocaleString("en-US")} example pixels. `
+      : `Each learner was retrained with 1 in 5 examples given a wrong label. `)
+    +`Its map changed by: linear ${changed.lin}%, forest ${changed.rf}%, network ${changed.nn}%. ${Math.max(changed.lin,changed.rf,changed.nn)-changed[least]<=1 ? "They coped about equally here." : `The ${KINDS[least].name.toLowerCase()} held up best here.`} Try other spots and labels: the winner can change.`;
 }
 // The checklist, the Train button and the readout. Training itself only happens in runTraining.
 function syncModel(){
@@ -1270,7 +1531,9 @@ function syncModel(){
   const count=labelCount(sc), have=count.filter(n=>n>0).length, need=sc.classes.filter((c,k)=>!count[k]);
   $("#td1").classList.toggle("done",have>=1); $("#td2").classList.toggle("done",have>=2); $("#td3").classList.toggle("done",!!S.model && !S.dirty && !S.training);
   const btn=$("#trainBtn"); btn.disabled = have<2 || S.training; btn.textContent = S.training ? "Training…" : S.model ? "Train again" : "Train the computer";
-  $("#showPred").setAttribute("aria-pressed", String(S.showPred));
+  const onMap=S.showPred && !!S.model;
+  $("#vMap").disabled=!S.model; $("#vMap").setAttribute("aria-pressed", String(onMap)); $("#vLabels").setAttribute("aria-pressed", String(!onMap));
+  syncCompare();
   if(S.training) return;
   const out=$("#mlRead"), how=$("#mlHow");
   if(!S.model){
@@ -1280,20 +1543,27 @@ function syncModel(){
       : `No examples yet<small>Choose a label, then drag over a spot you are sure about.</small>`;
     render(); return;
   }
-  const img=curImg(), pr=curPair(); predict(img);
-  const cnt=img.cache.predCnt, share=cnt[0]/Math.max(1,img.nv), km2=cnt[0]*pxKm2();
+  const img=curImg(), pr=curPair(), m=S.model, cnt=predict(img).cnt, share=cnt[0]/Math.max(1,img.nv), km2=cnt[0]*pxKm2();
   let extra="";
   if(sc.each && km2>0) extra=` That is roughly ${Math.round(km2/sc.each.km2).toLocaleString("en-US")} ${sc.each.name}.`;
-  if(pr.after && pr.before){
-    predict(pr.after); predict(pr.before);
-    extra+=` Before: ${fmtArea(pr.before.cache.predCnt[0]*pxKm2())}. After: ${fmtArea(pr.after.cache.predCnt[0]*pxKm2())}.`;
-  }
-  const others=sc.classes.map((c,k)=>k&&S.model.has[k]?`${esc(c)} ${Math.round(cnt[k]/Math.max(1,img.nv)*100)}%`:"").filter(Boolean).join(", ");
+  if(pr.after && pr.before) extra+=` Before: ${fmtArea(predict(pr.before).cnt[0]*pxKm2())}. After: ${fmtArea(predict(pr.after).cnt[0]*pxKm2())}.`;
+  const others=sc.classes.map((c,k)=>k&&m.has[k]?`${esc(c)} ${Math.round(cnt[k]/Math.max(1,img.nv)*100)}%`:"").filter(Boolean).join(", ");
   out.innerHTML=`${esc(sc.classes[0])}: ${Math.round(share*100)}% of this view<small>About ${fmtArea(km2)}.${extra}${others?` The rest: ${others}.`:""}</small>`;
   how.hidden=false;
+  const nEx=m.total.toLocaleString("en-US");
   how.textContent = S.dirty ? "You changed the examples. Press Train again so the computer uses them."
-    : `What just happened: the computer guessed, checked the guess against your ${S.examples.toLocaleString("en-US")} example pixels, adjusted its rule, and repeated that 300 times. The rule matches ${S.fit}% of your examples and now colors every pixel in view.`;
+    : S.stress ? (S.stress.type==="few" ? `This map comes from only ${m.n.toLocaleString("en-US")} of your example pixels.` : "This map comes from examples where 1 in 5 was given a wrong label on purpose.")
+    : m.kind==="rf" ? `What just happened: the computer grew 20 decision trees from your ${nEx} example pixels. Each tree asks yes-or-no questions about the colors, and the trees vote on every pixel in view. Together they match ${m.fit}% of your examples.`
+    : m.kind==="nn" ? `What just happened: the network went through your ${nEx} example pixels 40 times, adjusting its connections whenever it was wrong. It matches ${m.fit}% of your examples and now colors every pixel in view.`
+    : `What just happened: the computer guessed, checked the guess against your ${nEx} example pixels, adjusted its rule, and repeated that 300 times. The rule matches ${m.fit}% of your examples and now colors every pixel in view.`;
   render();
+}
+
+function pickKind(kind){
+  if(S.training || !KINDS[kind]) return;
+  S.kind=kind; S.showPred=true;
+  const set=S.stress ? S.stress.models : S.models;
+  if(set[kind] && !S.dirty){ useModel(); syncModel(); } else runTraining();
 }
 
 /* ---------- step 5: other instruments ---------- */
@@ -1597,7 +1867,7 @@ async function start(id, step){
   const sc=SCENES[id]; if(!sc) return setStep(0);
   const tok=++S.token;
   Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun",
-    view:null, zoomPick:false, dirty:false, training:false, fit:null, examples:0});
+    view:null, zoomPick:false, dirty:false, training:false, kind:"lin", models:{}, stress:null, cmp:false});
   fillScene(); setStep(step||1); ctx.clearRect(0,0,SIZE,SIZE);
   if(!sc._after){
     busy(sc.after && sc.after.item ? "Downloading nine colors of light from Sentinel-2…" : "Searching the last four months for a clear day…");
@@ -1624,7 +1894,7 @@ async function setWhich(w){
 function fillYou(){
   const sc=S.scene, P=PRESENTER, mine=$("#mine");
   let line="";
-  if(sc && S.model && sc._after){ predict(sc._after); const c=sc._after.cache.predCnt; line=`Your map of ${sc.place}: ${Math.round(c[0]/Math.max(1,sc._after.nv)*100)}% ${sc.classes[0].toLowerCase()}, about ${fmtArea(c[0]*(sc.km/SIZE)*(sc.km/SIZE))}.`; }
+  if(sc && S.model && sc._after){ const c=predict(sc._after).cnt; line=`Your map of ${sc.place}: ${Math.round(c[0]/Math.max(1,sc._after.nv)*100)}% ${sc.classes[0].toLowerCase()}, about ${fmtArea(c[0]*(sc.km/SIZE)*(sc.km/SIZE))}.`; }
   mine.hidden=!line; mine.textContent=line;
   $("#quote").textContent="“"+P.quote+"”";
   $("#by").innerHTML=`${esc(P.name)}, ${esc(P.role)}. From the <a href="${esc(P.quoteUrl)}" target="_blank" rel="noopener">${esc(P.quoteSource)}</a>. Each stop below is a problem, not a place.`;
@@ -1724,7 +1994,12 @@ function init(){
 
   $("#clsBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.cls=+b.dataset.c;
     $$("#clsBtns button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); });
-  $("#showPred").onclick=e=>{ S.showPred=!S.showPred; e.target.setAttribute("aria-pressed", String(S.showPred)); render(); };
+  $("#vLabels").onclick=()=>{ S.showPred=false; syncModel(); };
+  $("#vMap").onclick=()=>{ S.showPred=true; syncModel(); };
+  $("#kindBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) pickKind(b.dataset.kind); });
+  $("#thumbs").addEventListener("click",e=>{ const b=e.target.closest(".thumb"); if(b) pickKind(b.dataset.kind); });
+  $("#cmpBtn").onclick=compareAll;
+  $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
   $("#clearLab").onclick=()=>{ if(S.training) return; resetLabels(); syncModel(); };
   $("#trainBtn").onclick=runTraining;
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };

@@ -51,7 +51,7 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
 | 5 to 7 | Look: what can you tell from a normal picture? Press + and zoom to 10 m pixels. |
 | 7 to 10 | Change the lens: infrared presets, then tap two different things and compare curves. |
 | 10 to 13 | Measure: move the line. Let them disagree about where it goes. |
-| 13 to 18 | Teach a computer: paint two labels, press Train, fix a mistake, train again. Then the three kinds of learning. |
+| 13 to 18 | Teach a computer: paint two labels, press Train, fix a mistake, train again. Then Compare all three learners and try one stress test. |
 | 18 to 20 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
 | 20 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
 
@@ -61,9 +61,17 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
   downloads a sharper image, down to 5.1 km wide, where one dot on screen is one 10 m
   Sentinel-2 pixel. The line under the image says how many pixels each dot blends.
   Examples painted at any zoom all count when the model is trained.
-- "Teach a computer" trains only when the Train button is pressed, and shows six rounds of
-  the model improving. Below it, three short boxes compare supervised learning, unsupervised
-  learning (with a "Sort into 4 groups" button) and deep learning.
+- "Teach a computer" trains only when the Train button is pressed, and shows the model
+  improving round by round. "The computer's map" shows the classified map alone; "My labels"
+  shows the painted strokes. Strokes painted after the last training stay visible on the map
+  until Train is pressed again.
+- After the first training a box offers three learners on the same examples: a linear model
+  (logistic regression), a random forest (20 trees) and a small neural network that also looks
+  at each pixel's neighbors. "Compare all three" puts their maps side by side. Two stress
+  tests retrain all three on one tenth of the examples, or with one label in five flipped,
+  and report how much each map changed.
+- The neural network is a small one that runs in the browser. It is not a foundation model;
+  those are described in text with links.
 - The algae scene (Lake Erie, 26 August 2024) has an extra "Hundreds of colors" tab in
   "More eyes" that shows NASA PACE chlorophyll for the whole region. Add `pace:true` to another
   scene dated 2024 or later to give it the same tab.
@@ -143,6 +151,6 @@ layer or the grid coordinates it says so and stops.
 - Soil moisture is NISAR (NASA and ISRO, from the Alaska Satellite Facility) where a scene has
   it, otherwise NASA SMAP Level 4 served by NASA GIBS.
 - Place search uses the Open-Meteo geocoding service.
-- The Teach step runs two things in the student's browser: a logistic regression
-  (supervised) and k-means clustering (unsupervised), both on nine Sentinel-2 bands.
+- The Teach step runs entirely in the student's browser: logistic regression, a random
+  forest, a small neural network and k-means clustering, all on nine Sentinel-2 bands.
   Nothing a student paints or types is sent anywhere.

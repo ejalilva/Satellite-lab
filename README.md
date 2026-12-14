@@ -54,6 +54,16 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
 | 17 to 19 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
 | 19 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
 
+## What the views are made of
+
+- "Change the lens" has four buttons that redraw the same image. You: red, green, blue.
+  A pit viper: the Landsat heat image of the same place. A mantis shrimp: a stand-in, all nine
+  downloaded bands at once with one hue each, because no satellite here records ultraviolet or
+  polarized light. This satellite: the infrared mixes.
+- The algae scene (Lake Erie, 26 August 2024) has an extra "Hundreds of colors" tab in
+  "More eyes" that shows NASA PACE chlorophyll for the whole region. Add `pace:true` to another
+  scene dated 2024 or later to give it the same tab.
+
 ## Looks
 
 The page has three looks. Add one of these to the address to preview it:

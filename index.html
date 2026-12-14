@@ -179,11 +179,11 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
 .bars i b{position:absolute;top:0;bottom:0;background:var(--accent)}
 .legend{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}
 .legend i{flex:1;height:10px}
-.seers{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);overflow:hidden}
-.seers li{background:var(--card);padding:10px 11px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
-.seers li:last-child{background:var(--inv);color:var(--on-inv2)}
+.seers{margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);overflow:hidden}
+.seers button{background:var(--card);border:0;text-align:left;padding:10px 11px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.seers button[aria-pressed="true"]{background:var(--inv);color:var(--on-inv2)}
 .seers b{display:block;font:700 15.5px/1.2 var(--body);color:var(--ink);margin-bottom:3px}
-.seers li:last-child b{color:var(--on-inv)}
+.seers button[aria-pressed="true"] b{color:var(--on-inv)}
 .eyes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .eyes li{padding-left:14px;border-left:3px solid var(--soft);font-size:14.5px}
 .eyes b{font-weight:700}
@@ -331,7 +331,7 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
       <div class="well" id="well">
         <canvas id="view" width="512" height="512" role="img" aria-label="Satellite image of the place you picked"></canvas>
         <div class="wms" id="wms" hidden>
-          <img id="wmsBase" alt=""><img id="wmsData" alt="Soil moisture map" style="opacity:.86"><img id="wmsCoast" alt="">
+          <img id="wmsBase" alt=""><img id="wmsData" alt="Map from NASA" style="opacity:.86"><img id="wmsCoast" alt="">
           <span class="pin" aria-hidden="true"></span>
         </div>
         <div class="chip" id="chip"></div>
@@ -367,15 +367,15 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
       <article data-step="2" hidden>
         <p class="kick">Seeing beyond the visible</p>
         <h2>Change the lens</h2>
-        <p>Your eyes catch three colors of light. Some animals catch more, and each extra kind of light shows them something you miss. Satellites are built on the same idea.</p>
-        <ul class="seers">
-          <li><b>You</b>red, green and blue</li>
-          <li><b>Some snakes</b>add infrared heat, so they find prey in total darkness</li>
-          <li><b>Mantis shrimp</b>add ultraviolet and polarized light</li>
-          <li><b>This satellite</b>adds near and shortwave infrared, thirteen colors in all</li>
-        </ul>
-        <p class="small" style="margin-top:8px"><a href="https://www.youtube.com/watch?v=IiVKwpWXDic" target="_blank" rel="noopener">What does the mantis shrimp see?</a> (video)</p>
-        <p>This page downloads nine of the satellite's colors. Put any three on screen as red, green and blue.</p>
+        <p>Your eyes catch three colors of light. Some animals catch more, and satellites are built on the same idea. Tap one to see this same place its way.</p>
+        <div class="seers" id="seers" role="group" aria-label="See this place like">
+          <button data-seer="you" aria-pressed="true"><b>You</b>red, green and blue</button>
+          <button data-seer="snake" aria-pressed="false"><b>A pit viper</b>senses heat, so it hunts in total darkness</button>
+          <button data-seer="shrimp" aria-pressed="false"><b>A mantis shrimp</b>twelve kinds of color sensor, not three</button>
+          <button data-seer="sat" aria-pressed="false"><b>This satellite</b>adds near and shortwave infrared</button>
+        </div>
+        <p class="small" id="seerSay" style="margin-top:8px"></p>
+        <p>The page downloads nine of the satellite's thirteen colors. Put any three on screen as red, green and blue.</p>
         <div class="row" id="lensBtns"></div>
         <p class="small" id="lensSay" style="margin-top:8px"></p>
         <div class="chan">
@@ -456,7 +456,7 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
       </article>
 
       <article data-step="5" hidden>
-        <p class="kick">One place, four instruments</p>
+        <p class="kick">One place, several instruments</p>
         <h2>More eyes in orbit</h2>
         <p>Everything so far used sunlight bouncing off the ground, so clouds and night stop it. Other satellites measure the same place in completely different ways.</p>
         <div class="row" id="eyeBtns">
@@ -464,6 +464,7 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
           <button class="btn sm" data-eye="radar" aria-pressed="false">Radar</button>
           <button class="btn sm" data-eye="heat" aria-pressed="false">Heat</button>
           <button class="btn sm" data-eye="soil" aria-pressed="false">Soil moisture</button>
+          <button class="btn sm" data-eye="pace" id="eyePace" aria-pressed="false" hidden>Hundreds of colors</button>
         </div>
         <div class="box">
           <div class="how" id="eyeHow" aria-hidden="true"></div>
@@ -637,9 +638,10 @@ const SCENES = {
     why:"Burned slopes shed rain instead of soaking it up, so floods and mudslides follow fires. Burn maps tell crews where to work first."
   },
   bloom: {
-    q:"Where is the algae?", where:"Lake Erie, August 2019", tag:"Water quality", color:"#7B4AD9",
+    q:"Where is the algae?", where:"Lake Erie, August 2024", tag:"Water quality", color:"#7B4AD9",
     place:"Western Lake Erie, Ohio and Michigan", lat:41.72, lon:-83.05, km:44,
-    after:{item:"S2B_MSIL2A_20190828T161839_R040_T17TLG_20201005T060925", date:"2019-08-28"},
+    after:{item:"S2A_MSIL2A_20240826T161831_R040_T17TLG_20240826T234850", date:"2024-08-26"},
+    pace:true,          // adds a PACE tab to "More eyes" (PACE has flown since 2024)
     look:"The western end of Lake Erie in late summer. Fertilizer washing off farms feeds huge blooms of algae-like bacteria here. In 2014 a bloom made tap water unsafe for more than 400,000 people around Toledo.",
     ask:"Which water would you swim in? Green swirls, brown river mud and clear water can be hard to tell apart.",
     lens:"edge", lensHint:"Try Red edge. Chlorophyll in the bloom absorbs red light and reflects the color just past red, which your eyes can't see.",
@@ -701,7 +703,7 @@ const view = $("#view"), ctx = view.getContext("2d");
 const frame = ctx.createImageData(SIZE,SIZE), px = frame.data;
 
 const S = { id:null, scene:null, step:0, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[],
-            ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun", token:0 };
+            ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, seer:"you", eye:"sun", token:0 };
 
 /* ---------- small helpers ---------- */
 function bboxOf(sc){
@@ -879,8 +881,9 @@ function paintSoil(img,e){
 function render(){
   const sc=S.scene, img=curImg(); if(!sc || !img) return;
   const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
-  $("#wms").hidden = !(S.step===5 && S.eye==="soil" && !ns);
+  $("#wms").hidden = !(S.step===5 && ((S.eye==="soil" && !ns) || S.eye==="pace"));
   if(S.step===5 && S.eye!=="sun"){
+    if(S.eye==="pace") return;
     if(S.eye==="soil"){ if(ns && sc._nisar){ paintSoil(img,sc._nisar); ctx.putImageData(frame,0,0); } return; }
     const e = sc["_"+S.eye]; if(!e || !e.data) return;
     (S.eye==="heat" ? paintHeat : paintGray)(e);
@@ -890,7 +893,9 @@ function render(){
   }
   if(S.step===3) paintIndex(img);
   else if(S.step===4){ paintComposite(img,S.rgb,S.single!=null); if(S.groups) paintGroups(img); else { paintModel(img); paintLabels(); } }
-  else if(S.step===2) paintComposite(img,S.rgb,S.single!=null);
+  else if(S.step===2){
+    if(S.seer==="snake" && sc._heat) paintHeat(sc._heat); else if(S.seer==="shrimp") paintRainbow(img); else paintComposite(img,S.rgb,S.single!=null);
+  }
   else paintComposite(img,[2,1,0]);
   ctx.putImageData(frame,0,0);
   if(S.step===2) drawPins();
@@ -904,12 +909,50 @@ function drawPins(){
 }
 
 /* ---------- step 2: lens and spectrum ---------- */
-function setLens(key){ S.lens=key; S.rgb=LENSES[key].rgb.slice(); S.single=null; syncLens(); render(); }
+function setLens(key){ S.lens=key; S.rgb=LENSES[key].rgb.slice(); S.single=null; S.seer = key==="nat" ? "you" : "sat"; syncLens(); setChip(); render(); }
+// "See it like": you (natural color), a pit viper (Landsat heat), a mantis shrimp (all nine colors at once), the satellite
+async function setSeer(kind){
+  const sc=S.scene;
+  if(kind==="you") return setLens("nat");
+  if(kind==="sat") return setLens(sc.lens||"cir");
+  if(kind==="snake" && !sc._heat){
+    const tok=S.token; busy("Asking Landsat for a heat image…");
+    try{ await loadEye("heat"); }
+    catch(e){ busy(false); if(tok===S.token){ setLens("nat"); $("#seerSay").textContent="No heat image of this place could be loaded just now, so the snake's view is missing here."; } return; }
+    busy(false); if(tok!==S.token) return;
+  }
+  S.seer=kind; syncSeers(); setChip(); render();
+}
+function syncSeers(){
+  $$("#seers button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.seer===S.seer)));
+  const sc=S.scene, el=$("#seerSay"); if(!sc) return;
+  if(S.seer==="snake") el.textContent=`Pit vipers have heat sensors beside their eyes. This is the same place in heat, measured by the Landsat satellite on ${niceDate((sc._heat||sc.thermal||sc.after).date)}. Bright is hot. A real snake's heat picture is far blurrier than this.`;
+  else if(S.seer==="shrimp") el.innerHTML=`Mantis shrimp have twelve or more kinds of color sensor, and they also see ultraviolet and polarized light. Nobody knows what that looks like to the shrimp, and this satellite records no ultraviolet. So this is a stand-in: all nine of the satellite's colors on screen at once, each in its own hue. <a href="https://www.youtube.com/watch?v=IiVKwpWXDic" target="_blank" rel="noopener">What does the mantis shrimp see?</a> (video)`;
+  else if(S.seer==="sat") el.textContent="The satellite swaps in kinds of light you can't see. Choose a mix below.";
+  else el.textContent="This is what your eyes would see from orbit: red, green and blue light.";
+}
+// All nine colors at once: each band gets its own hue and the hues are added together.
+const RAINBOW=[250,205,160,110,70,35,0,320,285].map(h=>{ const f=n=>{ const k=(n+h/30)%12; return .5-.5*Math.max(-1,Math.min(k-3,9-k,1)); }; return [f(0),f(8),f(4)]; });
+function paintRainbow(img){
+  const D=BANDS.length;
+  if(!img.cache.rb) img.cache.rb=BANDS.map((b,i)=>{ const lo=pct(img,i,.02), span=Math.max(1e-4,pct(img,i,.98)-lo), rg=img.range[i], L=new Float32Array(256);
+    for(let v=0;v<256;v++){ const t=(v/255*rg-lo)/span; L[v]=t<0?0:t>1?1:t; } return L; });
+  const T=img.cache.rb, sum=[0,1,2].map(c=>RAINBOW.reduce((a,h)=>a+h[c],0));
+  for(let p=0,q=0;p<N;p++,q+=4){
+    if(!img.valid[p]){ px[q]=px[q+1]=px[q+2]=22; px[q+3]=255; continue; }
+    let r=0,g=0,b=0;
+    for(let i=0;i<D;i++){ const t=T[i][img.raw[i][p]], h=RAINBOW[i]; r+=t*h[0]; g+=t*h[1]; b+=t*h[2]; }
+    r/=sum[0]; g/=sum[1]; b/=sum[2];
+    const m=(r+g+b)/3;                         // push the colors apart so differences between materials show
+    px[q]=255*(m+(r-m)*2.4); px[q+1]=255*(m+(g-m)*2.4); px[q+2]=255*(m+(b-m)*2.4); px[q+3]=255;
+  }
+}
 function syncLens(){
   $$("#lensBtns button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lens===S.lens && S.single==null)));
   $("#chR").value=S.rgb[0]; $("#chG").value=S.rgb[1]; $("#chB").value=S.rgb[2];
   $("#lensSay").textContent = S.single!=null ? `${BANDS[S.single].name} alone, ${BANDS[S.single].nm} nanometers. Bright means the ground reflects a lot of this color.`
     : S.lens ? LENSES[S.lens].say : "Your own mix. Whatever is brightest in a color you picked takes on that color on screen.";
+  syncSeers();
   drawSpectrum();
 }
 function drawSpectrum(){
@@ -1152,6 +1195,7 @@ const EYES = {
   sun:  {t:"Sunlight, Sentinel-2", text:()=>"This is the camera view you started with. It needs daylight and a clear sky."},
   radar:{t:"Radar, Sentinel-1", text:sc=>"Radar sends its own microwave pulse and listens for the echo, so it works at night and through clouds. Smooth surfaces bounce the pulse away and look dark. Rough or leafy ones scatter it back and look bright. "+(sc.radarSay||"")},
   heat: {t:"Heat, Landsat", text:sc=>"Landsat measures the heat the ground gives off, the same trick a snake uses to hunt in the dark. "+(sc.heat||"Water and plants stay cooler than pavement and bare soil.")},
+  pace: {t:"Hundreds of colors, PACE", text:()=>"PACE joined NASA's fleet in 2024. Where this satellite records thirteen colors, PACE splits the light coming off the water into hundreds of narrow ones, from ultraviolet to near infrared. That fine detail lets scientists measure how much algae is in the water and work on telling harmful kinds from harmless ones. The trade is sharpness: one PACE pixel is about a kilometer wide, so it watches whole lakes and oceans every day or two, not single harbors. The white square is your image."},
   nisar:{t:"Soil moisture, NISAR", text:()=>"NISAR is a radar launched in 2025 by NASA and India's space agency. Wet soil sends back a stronger echo than dry soil, and from that NISAR estimates how much water is in the top few centimeters of the ground, in pixels 200 meters wide. That is sharp enough to tell one field from the next. Older soil moisture satellites such as SMAP see it in pixels about 9 km wide, nearly the size of this whole image. These are early, provisional data."},
   soil: {t:"Soil moisture, SMAP", text:()=>"SMAP senses faint natural microwaves from the ground, which change with how wet the soil is. It sees through clouds, but one pixel is about 9 km wide. The white square is your whole image. This map blends SMAP with a computer model to estimate water in the top meter of soil, where roots drink."}
 };
@@ -1182,6 +1226,11 @@ function eyeHow(kind){
     +`<path class="ray thin" d="M150,28 L66,94" stroke="#5FE3F0"/><path class="ray thin" d="M170,28 L254,94" stroke="#5FE3F0"/>`
     +`<path class="ray thin slow" d="M56,94 L140,28" stroke="#fff"/><path class="ray slow" d="M264,94 L180,28" stroke="#fff" style="stroke-width:4.4"/>`
     +`<text x="34" y="56" fill="#fff">weak echo</text><text x="236" y="56" fill="#fff">strong echo</text>`+sat(160,18)+`</svg>`;
+  if(kind==="pace") return open(day)+`<circle cx="28" cy="22" r="11" fill="#FFC93C"/>`
+    +land([[0,120,"#2E77C0","clear water"],[120,120,"#3E9B6A","algae bloom"],[240,80,"#2E77C0",""]])
+    +`<path class="ray" d="M38,30 L150,94" stroke="#D99A00"/>`
+    +["#7A3FD6","#3F5BE0","#2C8BE5","#19B3A0","#3DB54A","#B6C81A","#F2A81A","#E8652C","#C8283C"].map((c,i)=>`<path class="ray thin" d="M${166+i*3},94 L${222+i*6},30" stroke="${c}"/>`).join("")
+    +`<text x="52" y="80" fill="#15171A">sunlight in</text><text x="104" y="56" fill="#15171A">many colors out</text>`+sat(250,20)+`</svg>`;
   return open(day)                                    // SMAP: natural microwaves from the soil
     +land([[0,160,"#C39A52","dry soil"],[160,160,"#6B4A2C","wet soil"]])+cloud(160,56)
     +`<path class="ray slow" d="M60,94 L146,28" stroke="#8E5BD9" style="stroke-width:4.4"/><path class="ray thin slow" d="M260,94 L174,28" stroke="#8E5BD9"/>`
@@ -1221,17 +1270,23 @@ function heatLegend(e){
 function wmsUrl(layer,bb,date,fmt){
   return `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layer}&STYLES=&FORMAT=${encodeURIComponent(fmt||"image/png")}&TRANSPARENT=TRUE&SRS=EPSG:4326&BBOX=${bb.map(v=>v.toFixed(3)).join(",")}&WIDTH=640&HEIGHT=640${date?"&TIME="+date:""}`;
 }
-function showSoil(){
-  const sc=S.scene, half=5, dLon=half/Math.cos(sc.lat*Math.PI/180);
+// Coarse, wide-area products are shown as a regional map from NASA's map service, with a pin for the scene.
+const REGION={
+  soil:{layer:"SMAP_L4_Analyzed_Root_Zone_Soil_Moisture", half:5,   note:(mi,d)=>`This map is about ${mi} miles from top to bottom, on ${d}.`},
+  pace:{layer:"OCI_PACE_Chlorophyll_a",                   half:1.2, note:(mi,d)=>`This map is about ${mi} miles from top to bottom, on ${d}. Color shows chlorophyll, the green pigment in algae. Blank water means clouds were in the way that day.`}
+};
+function showRegion(kind){
+  const sc=S.scene, R=REGION[kind], half=R.half, dLon=half/Math.cos(sc.lat*Math.PI/180);
   const bb=[sc.lon-dLon, Math.max(-85,sc.lat-half), sc.lon+dLon, Math.min(85,sc.lat+half)];
   const base=$("#wmsBase"), data=$("#wmsData"), coast=$("#wmsCoast");
+  base.style.display=coast.style.display="";
   coast.onerror=()=>{ coast.style.display="none"; }; base.onerror=()=>{ base.style.display="none"; };
-  data.onerror=()=>{ $("#eyeRead").innerHTML=`NASA's map server did not answer. You can see this map in <a href="https://worldview.earthdata.nasa.gov/?l=SMAP_L4_Analyzed_Root_Zone_Soil_Moisture" target="_blank" rel="noopener">NASA Worldview</a>.`; };
-  data.onload=()=>{ $("#eyeRead").textContent=`This map is about ${Math.round(half*2*69/10)*10} miles from top to bottom, on ${niceDate(sc.after.date)}.`; };
-  const lg=$("#soilLegend"); lg.onerror=()=>{ lg.hidden=true; }; lg.onload=()=>{ lg.hidden = S.eye!=="soil"; };
-  lg.src="https://gibs.earthdata.nasa.gov/legends/SMAP_L4_Analyzed_Root_Zone_Soil_Moisture_H.png";
+  data.onerror=()=>{ if(S.eye===kind) $("#eyeRead").innerHTML=`NASA's map server did not answer. You can see this map in <a href="https://worldview.earthdata.nasa.gov/?l=${R.layer}&t=${sc.after.date}" target="_blank" rel="noopener">NASA Worldview</a>.`; };
+  data.onload=()=>{ if(S.eye===kind) $("#eyeRead").textContent=R.note(Math.round(half*2*69/10)*10, niceDate(sc.after.date)); };
+  const lg=$("#soilLegend"); lg.onerror=()=>{ lg.hidden=true; }; lg.onload=()=>{ lg.hidden = S.eye!==kind; };
+  lg.src=`https://gibs.earthdata.nasa.gov/legends/${R.layer}_H.png`;
   base.src=wmsUrl("BlueMarble_ShadedRelief_Bathymetry",bb,null,"image/jpeg");
-  data.src=wmsUrl("SMAP_L4_Analyzed_Root_Zone_Soil_Moisture",bb,sc.after.date);
+  data.src=wmsUrl(R.layer,bb,sc.after.date);
   coast.src=wmsUrl("Coastlines_15m",bb,null);
 }
 async function setEye(kind){
@@ -1243,9 +1298,10 @@ async function setEye(kind){
   $("#eyeLegend").hidden=true; $("#soilLegend").hidden=true; $("#eyeRead").textContent="";
   hideFail(); setChip();
   if(kind==="sun"){ render(); return; }
+  if(kind==="pace"){ showRegion("pace"); render(); setChip(); return; }
   if(kind==="soil"){
     const ns=nisarOf();
-    if(!ns){ showSoil(); render(); setChip(); return; }
+    if(!ns){ showRegion("soil"); render(); setChip(); return; }
     if(!sc._nisar){
       const tok=S.token;
       try{
@@ -1295,16 +1351,19 @@ function setChip(){
   let who="Sentinel-2", date=sc.after.date;
   if(S.step<5 && S.which==="before" && sc.before) date=sc.before.date;
   if(S.step===5 && S.eye==="radar"){ who="Sentinel-1 radar"; date=(sc._radar||sc.radar||{}).date||date; }
-  if(S.step===5 && S.eye==="heat"){ who="Landsat thermal"; date=(sc._heat||sc.thermal||{}).date||date; }
+  if((S.step===5 && S.eye==="heat") || (S.step===2 && S.seer==="snake" && sc._heat)){ who="Landsat thermal"; date=(sc._heat||sc.thermal||{}).date||date; }
+  if(S.step===5 && S.eye==="pace"){ who="PACE chlorophyll"; }
   const ns = S.step===5 && S.eye==="soil" ? nisarOf() : null;
   if(S.step===5 && S.eye==="soil"){ who = ns ? "NISAR soil moisture" : "SMAP soil moisture"; if(ns && ns.date) date=ns.date; }
   $("#chip").innerHTML=`<b>${esc(sc.place)}</b>${who}, ${niceDate(date)}`;
-  const soil = S.step===5 && S.eye==="soil" && !ns;
+  const soil = S.step===5 && ((S.eye==="soil" && !ns) || S.eye==="pace");
   $("#scale").hidden=soil;
+  if(soil){ $("#geoNW").textContent=""; $("#geoSE").textContent=""; }     // the wide regional map has other corners
   const target=sc.km*0.25, nice=[0.5,1,2,5,10,20,50].reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
   $("#scale i").style.width=(nice/sc.km*100)+"%"; $("#scale").style.width="100%";
   $("#scale span").textContent=`${nice} km / ${(nice*0.621).toFixed(nice<10?1:0)} mi`;
   $("#credit").textContent = ns ? "Soil moisture: NISAR, NASA and ISRO, provisional data from the Alaska Satellite Facility."
+    : soil && S.eye==="pace" ? "Chlorophyll: NASA PACE Ocean Color Instrument, served by NASA GIBS."
     : soil ? "Soil moisture: NASA SMAP Level 4, served by NASA GIBS."
     : "Contains modified Copernicus Sentinel data or NASA/USGS Landsat data, served by the Microsoft Planetary Computer.";
 }
@@ -1316,6 +1375,7 @@ function fillScene(){
   $("#clsBtns").innerHTML=sc.classes.map((c,k)=>`<button data-c="${k}" style="--k:${CLASS_COLORS[k]}" aria-pressed="${k===0}">${esc(c)}</button>`).join("")
     +`<button data-c="-1" style="--k:#fff" aria-pressed="false">Eraser</button>`;
   $("#when").hidden=!sc.before;
+  $("#eyePace").hidden=!sc.pace;
   $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===S.which)));
 }
 function setStep(n, quiet){
@@ -1361,7 +1421,7 @@ async function ensureAfter(sc){
 async function start(id, step){
   const sc=SCENES[id]; if(!sc) return setStep(0);
   const tok=++S.token;
-  Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun"});
+  Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, seer:"you", eye:"sun"});
   if(!sc.labels) resetLabels();
   fillScene(); setStep(step||1); ctx.clearRect(0,0,SIZE,SIZE);
   if(!sc._after){
@@ -1442,6 +1502,8 @@ async function preflight(){
   await tryIt("Landsat heat", async()=>{ const d=await fetchPixels(cropUrl("landsat-c2-l2",f.thermal.item,bboxOf(f),"assets=lwir11&rescale=30000,56000&nodata=0"),1); if(!d[3]) throw new Error("empty"); return "ok"; });
   await tryIt("NASA soil moisture map", ()=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res("ok"); i.onerror=()=>rej(new Error("no image"));
     i.src=wmsUrl("SMAP_L4_Analyzed_Root_Zone_Soil_Moisture",[-106,33,-96,43],f.after.date); }));
+  await tryIt("NASA PACE map", ()=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res("ok"); i.onerror=()=>rej(new Error("no image"));
+    i.src=wmsUrl("OCI_PACE_Chlorophyll_a",[-84.6,40.5,-81.4,42.9],"2024-08-26"); }));
   await tryIt("place search", async()=>{ const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name=Greenbelt&count=1&format=json"); if(!(await r.json()).results) throw new Error("no results"); return "ok"; });
   out.innerHTML=rows.map(esc).join("<br>");
 }
@@ -1472,9 +1534,10 @@ function init(){
   $("#when").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setWhich(b.dataset.w); });
 
   $("#lensBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setLens(b.dataset.lens); });
-  ["#chR","#chG","#chB"].forEach((s,i)=>$(s).addEventListener("change",e=>{ S.rgb[i]=+e.target.value; S.single=null;
+  $("#seers").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setSeer(b.dataset.seer); });
+  ["#chR","#chG","#chB"].forEach((s,i)=>$(s).addEventListener("change",e=>{ S.rgb[i]=+e.target.value; S.single=null; S.seer="sat";
     S.lens=Object.keys(LENSES).find(k=>LENSES[k].rgb.join()===S.rgb.join())||null; syncLens(); render(); }));
-  const pickBand=e=>{ const m=e.target.closest(".mk"); if(!m) return; const i=+m.dataset.b; S.single=i; S.rgb=[i,i,i]; S.lens=null; syncLens(); render(); };
+  const pickBand=e=>{ const m=e.target.closest(".mk"); if(!m) return; const i=+m.dataset.b; S.single=i; S.rgb=[i,i,i]; S.lens=null; S.seer="sat"; syncLens(); setChip(); render(); };
   $("#spec").addEventListener("click",pickBand);
   $("#spec").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickBand(e); } });
 

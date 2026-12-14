@@ -10,6 +10,8 @@ The files:
 
 - `index.html`: the lab.
 - `photos/` (optional): copies of the three opening photos, see "The opening photos" below.
+- `advice.html`: four pieces of career advice for students to read later. The last screen of
+  the lab links to it. It is plain text, so edit the wording directly in the file.
 - `nisar-data.js`: NISAR soil moisture for the scenes that have it.
 - `tools/bake_nisar.py`: prepares a NISAR soil moisture raster for a scene.
 
@@ -18,7 +20,7 @@ There is nothing to build or install.
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `satellite-lab`.
-2. Upload `index.html` and `nisar-data.js` (Add file, Upload files, Commit).
+2. Upload `index.html`, `advice.html` and `nisar-data.js` (Add file, Upload files, Commit).
 3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
 
 After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.

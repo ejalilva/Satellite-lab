@@ -122,10 +122,11 @@ a{color:var(--link)}
 .wavebox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px}
 .wavebox svg{display:block;width:100%;height:auto;cursor:pointer}
 .wavebox text{font:500 11.5px var(--body);fill:var(--ink2)}
-.devs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.dev{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r);padding:5px 9px 5px 6px;font-size:13.5px;font-weight:600}
-.dev[aria-pressed="true"]{background:var(--inv);color:var(--on-inv);border-color:var(--inv)}
-.wavebox .dev svg{display:block;width:20px;height:20px;flex:none;cursor:inherit}
+.devs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.dev{border:0;background:none;padding:0;color:var(--ink2);font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;opacity:.75}
+.dev img{display:block;width:100%;max-width:64px;height:auto;border-radius:50%}
+.dev[aria-pressed="true"]{opacity:1;color:var(--ink);font-weight:700}
+.dev[aria-pressed="true"] img{outline:3px solid var(--ink);outline-offset:1px}
 .cards{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:34px}
 .card{grid-column:span 3;text-align:left;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;transition:transform .12s, box-shadow .12s}
 .card:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--ink)}
@@ -430,7 +431,7 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
         <input type="range" id="waveIn" min="0" max="1000" step="1" value="70" aria-label="Wavelength, from short to long">
         <div class="devs" id="devs" role="group" aria-label="Things that use each kind of light"></div>
         <p class="read" id="waveRead" aria-live="polite"></p>
-        <p class="small" style="margin-top:8px">Sound is a wave in air. Light is a wave too, one that can cross empty space, and so are the signals from a TV remote, a microwave oven and Wi-Fi. They differ in wavelength, the distance between crests. Shorter waves pass more often, which is what frequency means. Tap a device or drag the slider. <a href="https://science.nasa.gov/ems/" target="_blank" rel="noopener">NASA's tour of the whole spectrum</a></p>
+        <p class="small" style="margin-top:8px">Light is a wave, a bit like sound. Wavelength is the distance between crests. Tap a picture or drag the slider. Pictures: NASA.</p>
       </div>
     </div>
     <div class="see">
@@ -710,7 +711,7 @@ html[data-look="notebook"] .cls button{border-radius:var(--r)}
   <div class="wrap">
     <p id="foot"></p>
     <p class="pnote" id="checkBox"><button class="btn sm" id="checkBtn">Test the data connections</button> <span id="checkOut">Run this on the classroom wifi before the session.</span></p>
-    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo. Opening photos: flower in visible and ultraviolet light by Plantsurfer (Wikimedia Commons, CC BY-SA); hand in visible and infrared light by NASA/JPL-Caltech/R. Hurt (SSC).</p>
+    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo. Opening photos: flower in visible and ultraviolet light by Plantsurfer (Wikimedia Commons, CC BY-SA); hand in visible and infrared light by NASA/JPL-Caltech/R. Hurt (SSC); round device pictures from NASA's diagram of the electromagnetic spectrum.</p>
   </div>
 </footer>
 
@@ -1763,26 +1764,16 @@ const ZONES=[
   {to:5000,     name:"Mid infrared", who:"Satellites watch here to spot wildfires."},
   {to:30000,    name:"Thermal infrared, which is heat", who:"Pit vipers sense it. So does Landsat."},
   {to:1e6,      name:"Far infrared", who:"The air soaks up most of it, so few satellites look here."},
-  {to:Infinity, name:"Microwaves", who:"No animal senses these. Radar satellites such as Sentinel-1 (5.6 cm) and NISAR (24 cm) do, and microwaves pass through clouds."}
+  {to:Infinity, name:"Microwaves", who:"No animal senses these. Radar satellites and SMAP do, and microwaves pass through clouds."}
 ];
-// Everyday things, and satellites, placed at the wavelength they really use.
+// Everyday things at the wavelength they use. The round pictures are cut from NASA's diagram of the electromagnetic spectrum.
 const DEVICES=[
-  {nm:370,    name:"Black light",           icon:'<rect x="3" y="8" width="18" height="5" rx="2.5"/><path d="M7 16v4M12 16v4M17 16v4"/>',
-   note:"A black light makes posters glow with ultraviolet. Bees see this light, and the Sun's ultraviolet is what burns your skin."},
-  {nm:550,    name:"Your eye",              icon:'<path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
-   note:"Your eyes, cameras and phone screens all work here."},
-  {nm:940,    name:"TV remote",             icon:'<rect x="8" y="2" width="8" height="20" rx="2"/><circle cx="12" cy="6.5" r="1.2"/><path d="M10.5 11h3M10.5 14h3M10.5 17h3"/>',
-   note:"A TV remote flashes infrared light. You can't see it, but a phone camera often can. Try it."},
-  {nm:1600,   name:"Sentinel-2",            icon:'<rect x="9" y="8" width="6" height="6"/><path d="M2 9.5h5v3H2zM17 9.5h5v3h-5zM12 14v3M8 21l4-4 4 4"/>',
-   note:"Sentinel-2 and Landsat record this infrared. Water, wet soil and burned ground stand out in it."},
-  {nm:1e4,    name:"Forehead thermometer",  icon:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>',
-   note:"A forehead thermometer reads the heat your skin gives off. Pit vipers and Landsat sense the same waves."},
-  {nm:5.6e7,  name:"Radar satellite",       icon:'<rect x="3" y="3" width="6" height="6"/><path d="M11 12a6 6 0 0 1 6 6M11 7.5A10.5 10.5 0 0 1 21.5 18"/><circle cx="10" cy="18" r="1.3"/>',
-   note:"Sentinel-1 sends 5.6 cm waves down and listens for the echo, through clouds and at night."},
-  {nm:1.22e8, name:"Microwave oven, Wi-Fi", icon:'<rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8"/><circle cx="18.5" cy="10" r="1"/><circle cx="18.5" cy="14" r="1"/>',
-   note:"A microwave oven and Wi-Fi use nearly the same 12 cm waves. The oven's are far stronger and shut inside a metal box."},
-  {nm:2.1e8,  name:"GPS, SMAP, NISAR",      icon:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
-   note:"GPS signals are 19 cm long. NASA's SMAP listens at 21 cm to sense wet soil, and NISAR's radar uses 24 cm."}
+  {nm:320,   name:"Sunburn",        img:"photos/ems-sunburn.png"},
+  {nm:550,   name:"Your eye",       img:"photos/ems-eye.png"},
+  {nm:940,   name:"TV remote",      img:"photos/ems-remote.png"},
+  {nm:1e4,   name:"Body heat",      img:"photos/ems-body.png"},
+  {nm:1.2e8, name:"Microwave oven", img:"photos/ems-oven.png"},
+  {nm:3e8,   name:"Cell phone",     img:"photos/ems-phone.png"}
 ];
 const WAVE={nm:550, phase:0, raf:0, t:0, W:560, x0:12, x1:548};
 const nmOf = v => Math.pow(10, LMIN+v/1000*(LMAX-LMIN));
@@ -1831,7 +1822,7 @@ function setWave(nm,fromSlider){
   let near=null, gap=0.06;                                  // the device within about 15 percent of this wavelength, if any
   DEVICES.forEach(d=>{ const g=Math.abs(Math.log10(d.nm/nm)); if(g<gap){ gap=g; near=d; } });
   $$("#devs .dev").forEach((b,i)=>b.setAttribute("aria-pressed", String(DEVICES[i]===near)));
-  $("#waveRead").innerHTML=`Wavelength: ${fmtWave(nm)}<small>Frequency: about ${fmtFreq(nm)} waves a second.<br>${z.name}. ${near ? near.note : z.who}</small>`;
+  $("#waveRead").innerHTML=`Wavelength: ${fmtWave(nm)}<small>Frequency: about ${fmtFreq(nm)} waves a second.<br>${z.name}. ${z.who}</small>`;
   buildWave();
 }
 function initLight(){
@@ -1847,7 +1838,7 @@ function initLight(){
     fig.querySelector("figcaption").textContent=b.dataset.cap;
     setWave(+b.dataset.nm);
   }));
-  $("#devs").innerHTML=DEVICES.map((d,i)=>`<button class="dev" data-i="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.icon}</svg>${esc(d.name)}</button>`).join("");
+  $("#devs").innerHTML=DEVICES.map((d,i)=>`<button class="dev" data-i="${i}" aria-pressed="false"><img src="${d.img}" alt="" width="144" height="144">${esc(d.name)}</button>`).join("");
   $("#devs").addEventListener("click",e=>{ const b=e.target.closest(".dev"); if(b) setWave(DEVICES[+b.dataset.i].nm); });
   $$(".ibtn").forEach(b=>b.addEventListener("click",()=>{
     const panel=$("#"+b.getAttribute("aria-controls")), open=panel.hidden;

@@ -94,6 +94,9 @@ the photos independent of other sites, save these three files into `photos/` wit
 
 The credits are already printed under the photos and in the footer.
 
+The six round device pictures on the wavelength slider (`photos/ems-*.png`) are already in the
+repository. They are cut from NASA's diagram of the electromagnetic spectrum.
+
 ## Looks
 
 The page has three looks. Add one of these to the address to preview it:

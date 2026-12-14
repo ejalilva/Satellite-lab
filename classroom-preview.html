@@ -1427,7 +1427,7 @@ const LEARN={
   nn(sm){
     const {K,n,y,nk,present}=sm, D=BANDS.length, F=D+(gcActive()?0:2*CTXB.length), H=16, EP=[1,3,6,10,20], rnd=rng(11);
     const X=new Float32Array(n*F), mu=new Float32Array(F), sg=new Float32Array(F);
-    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]], p=sm.sp[i], cx=nearby(img);
+    for(let i=0;i<n;i++){ const img=sm.imgs[sm.si[i]], p=sm.sp[i], cx=F>D?nearby(img):[];
       for(let d=0;d<D;d++) X[i*F+d]=img.raw[d][p]; for(let j=0;j<F-D;j++) X[i*F+D+j]=cx[j][p]; }
     for(let d=0;d<F;d++){ let a=0, b=0; for(let i=0;i<n;i++){ const v=X[i*F+d]; a+=v; b+=v*v; } mu[d]=a/n; sg[d]=Math.max(1,Math.sqrt(Math.max(0,b/n-mu[d]*mu[d]))); }
     for(let i=0;i<n;i++) for(let d=0;d<F;d++) X[i*F+d]=(X[i*F+d]-mu[d])/sg[d];
@@ -1462,7 +1462,7 @@ const LEARN={
 const KINDS={
   lin:{name:"Linear model",  say:"One straight dividing rule per label, drawn through the nine colors. Quick, easy to explain, and it gets by on few examples. It can't learn a rule with a twist in it, such as bright in infrared unless also bright in blue."},
   rf: {name:"Random forest", say:"Twenty decision trees, each asking yes-or-no questions about the colors, and then they vote. It can learn twisty rules, and a few wrong labels rarely swing the vote. It can also memorize: matching 100% of your examples does not mean the map is right."},
-  nn: {name:"Neural network",say:"A small network that also looks at each pixel's neighbors, so it can pick up texture. That is a taste of what deep learning does with shapes. It usually wants more examples, and wrong labels can mislead it."}
+  nn: {name:"Neural network",say:"A small neural network learns nonlinear relationships. In the Nebraska classroom comparison it uses the same nine spectral bands as the other models; elsewhere this lab also provides neighboring-pixel statistics. It usually wants more examples, and wrong labels can mislead it."}
 };
 function stamped(L,sm){ const m=L.model(); m.v=++MODEL_V; m.fit=Math.round(L.match()*100); m.n=sm.n; m.total=sm.total; return m; }
 function trainQuietly(kind,sm){ const L=LEARN[kind](sm); for(let r=0;r<L.rounds;r++) L.step(r); return stamped(L,sm); }
@@ -1524,7 +1524,7 @@ function predict(img,m=S.model){
       out[p]=best; cnt[best]++;
     }
   } else if(m.kind==="nn"){
-    const {W1,b1,W2,b2,mu,sg,H,F}=m, D=BANDS.length, cx=nearby(img), f=new Float32Array(F), h=new Float32Array(H);
+    const {W1,b1,W2,b2,mu,sg,H,F}=m, D=BANDS.length, cx=F>D?nearby(img):[], f=new Float32Array(F), h=new Float32Array(H);
     for(let p=0;p<N;p++){
       if(!V[p]){ out[p]=255; continue; }
       for(let d=0;d<D;d++) f[d]=(raw[d][p]-mu[d])/sg[d];

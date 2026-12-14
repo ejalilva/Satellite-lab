@@ -1,14 +1,15 @@
 # Borrow a satellite
 
-A one-page classroom lab. Students pick a real problem, look at it with Sentinel-2, switch to
-infrared, turn light into a measurement, teach a small machine learning model to map it, then see
-the same place by radar, by heat and by soil moisture. It ends on careers.
+A one-page classroom lab. It opens with two real photos (a flower as a bee sees it, a hand as
+a pit viper senses it) and a ruler of wavelengths. Then students pick a real problem, look at
+it with Sentinel-2, switch to infrared, turn light into a measurement, train a small machine
+learning model to map it, and see the same place by radar, by heat and by soil moisture. It
+ends on careers.
 
 The files:
 
 - `index.html`: the lab.
-- `tutorial.html`: a follow-up tutorial, false color composites and NDVI from Landsat in QGIS.
-  The last screen of the lab links to it.
+- `photos/` (optional): copies of the three opening photos, see "The opening photos" below.
 - `nisar-data.js`: NISAR soil moisture for the scenes that have it.
 - `tools/bake_nisar.py`: prepares a NISAR soil moisture raster for a scene.
 
@@ -17,7 +18,7 @@ There is nothing to build or install.
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `satellite-lab`.
-2. Upload `index.html`, `tutorial.html` and `nisar-data.js` (Add file, Upload files, Commit).
+2. Upload `index.html` and `nisar-data.js` (Add file, Upload files, Commit).
 3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
 
 After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.
@@ -45,24 +46,42 @@ The scene names are `farms`, `flood`, `fire`, `bloom`.
 
 | Minutes | What |
 | --- | --- |
-| 0 to 4 | Who you are and what the lab does. Students open the page. |
-| 4 to 5 | Pick: everyone chooses a problem. |
-| 5 to 7 | Look: what can you tell from a normal picture, and what can't you? |
+| 0 to 2 | Who you are. Students open the page. |
+| 2 to 5 | Start: flip the two photos, drag the wavelength slider, then everyone picks a problem. |
+| 5 to 7 | Look: what can you tell from a normal picture? Press + and zoom to 10 m pixels. |
 | 7 to 10 | Change the lens: infrared presets, then tap two different things and compare curves. |
 | 10 to 13 | Measure: move the line. Let them disagree about where it goes. |
-| 13 to 17 | Teach a computer: let it sort the pixels by itself, then paint examples and fix a mistake. |
-| 17 to 19 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
-| 19 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
+| 13 to 18 | Teach a computer: paint two labels, press Train, fix a mistake, train again. Then the three kinds of learning. |
+| 18 to 20 | More eyes: radar, heat, soil moisture, each with a small moving diagram. |
+| 20 to 30 | Your turn: the quote, the path of problems, "What problem would you chase?", questions. |
 
 ## What the views are made of
 
-- "Change the lens" has four buttons that redraw the same image. You: red, green, blue.
-  A pit viper: the Landsat heat image of the same place. A mantis shrimp: a stand-in, all nine
-  downloaded bands at once with one hue each, because no satellite here records ultraviolet or
-  polarized light. This satellite: the infrared mixes.
+- Zoom: press + on the image, then tap a spot. Each press halves the width of the view and
+  downloads a sharper image, down to 5.1 km wide, where one dot on screen is one 10 m
+  Sentinel-2 pixel. The line under the image says how many pixels each dot blends.
+  Examples painted at any zoom all count when the model is trained.
+- "Teach a computer" trains only when the Train button is pressed, and shows six rounds of
+  the model improving. Below it, three short boxes compare supervised learning, unsupervised
+  learning (with a "Sort into 4 groups" button) and deep learning.
 - The algae scene (Lake Erie, 26 August 2024) has an extra "Hundreds of colors" tab in
   "More eyes" that shows NASA PACE chlorophyll for the whole region. Add `pace:true` to another
   scene dated 2024 or later to give it the same tab.
+
+## The opening photos
+
+The first screen shows three photos. The page looks for them in a `photos` folder next to
+`index.html` and, if they are not there, loads them from their original sites. If a site
+refuses, the photo is replaced by a sentence and the rest of the page works as usual. To make
+the photos independent of other sites, save these three files into `photos/` with these names:
+
+| Save as | From | Credit |
+| --- | --- | --- |
+| `photos/flower-visible-uv.jpg` | https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg | Plantsurfer, CC BY-SA |
+| `photos/hands-visible.jpg` | https://www.spitzer.caltech.edu/system/avm_images/binaries/2152/larger/sig08-004a.jpg | NASA/JPL-Caltech/R. Hurt (SSC) |
+| `photos/hands-infrared.jpg` | https://www.spitzer.caltech.edu/system/avm_images/binaries/2156/larger/sig08-004b.jpg | NASA/JPL-Caltech/R. Hurt (SSC) |
+
+The credits are already printed under the photos and in the footer.
 
 ## Looks
 
@@ -124,6 +143,6 @@ layer or the grid coordinates it says so and stops.
 - Soil moisture is NISAR (NASA and ISRO, from the Alaska Satellite Facility) where a scene has
   it, otherwise NASA SMAP Level 4 served by NASA GIBS.
 - Place search uses the Open-Meteo geocoding service.
-- The Teach step runs two things in the browser: k-means clustering (unsupervised) and a
-  logistic regression (supervised), both on nine Sentinel-2 bands. It runs in the
-  student's browser. Nothing a student paints or types is sent anywhere.
+- The Teach step runs two things in the student's browser: a logistic regression
+  (supervised) and k-means clustering (unsupervised), both on nine Sentinel-2 bands.
+  Nothing a student paints or types is sent anywhere.

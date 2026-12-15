@@ -1,106 +1,291 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="preview">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fafbf8">
 <title>Sign in · Satellite Lab</title>
 <style>
+/* DM Sans, SIL Open Font License 1.1. See DM-Sans-OFL.txt */
+@font-face{font-family:DM;src:url("media/DM-Sans-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url("media/DM-Sans-700.woff") format("woff");font-weight:700;font-display:swap}
+:root{--bg:#fafbf8;--ink:#112a2d;--muted:#516568;--accent:#006653;--line:#c7d1cd;--margin:clamp(14px,1.55vw,32px);--gap:clamp(7px,.72vw,14px)}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--paper:#081725;--ink:#f1f8fb;--mint:#66e4d1;--soft:#b5cad7;--line:#365269}
-body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 15%,#153d53 0%,var(--paper) 67%);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{width:min(100%,440px);min-width:0;background:#102738;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 55px #02101c66;overflow:hidden}
-.sky{height:122px;background:#092030;position:relative;overflow:hidden}
-.sky svg{height:100%;width:100%;display:block}
-.brand{position:absolute;top:23px;left:7%;color:var(--mint);font-weight:750;font-size:14px;letter-spacing:.13em;text-transform:uppercase}
-section{padding:24px 7% 26px}
-h1{font-size:clamp(27px,5vw,34px);letter-spacing:-.035em;line-height:1.12;margin:0 0 9px}
-p{margin:0;color:var(--soft)}
-label{display:block;font-weight:650;font-size:15px;margin:17px 0 6px}
-input,button{font:inherit;width:100%;padding:11px 14px;border-radius:9px;border:1px solid #577990;background:var(--paper);color:var(--ink)}
-button{cursor:pointer;font-weight:700}
-button[type="submit"]{color:var(--paper);background:var(--mint);border:0;padding:13px;margin-top:18px}
-button[type="submit"]:hover{background:#94f3e5}
-button:disabled{opacity:.65;cursor:progress}
-:focus-visible{outline:3px solid #fdd07a;outline-offset:3px}
-.password{display:flex;gap:8px}
-.password input{min-width:0}
-.password button{width:72px;flex-shrink:0;padding:0 8px;background:transparent;font-size:14px}
-.notice{font-size:13px;margin-top:20px;border-top:1px solid var(--line);padding-top:15px;line-height:1.5}
-#error:not(:empty),noscript{display:block;color:#ffcbab;margin-top:12px;font-size:15px}
-@media(max-height:710px){.sky{height:82px}body{padding-block:12px}section{padding-block:18px}.brand{top:13px}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 DM,system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0}
+button:disabled{opacity:.68;cursor:wait}
+:focus-visible{outline:3px solid #0b907c;outline-offset:4px}
+svg{display:block;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{display:grid;grid-template-columns:45% minmax(0,1fr);min-height:100vh;min-height:100svh;max-width:2050px;margin:auto}
+.access{display:grid;grid-template-rows:auto 1fr auto;padding:clamp(28px,6vh,86px) 0 clamp(26px,5.6vh,72px);width:min(74%,400px);margin:0 auto}
+.brand{display:flex;align-items:center;gap:11px;font-size:25px;letter-spacing:-1.1px;font-weight:700;line-height:1.15}
+.brand svg{width:47px;height:45px;margin-left:-3px}
+.auth{align-self:center;padding:clamp(40px,7vh,88px) 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(42px,3.55vw,64px);line-height:1.04;letter-spacing:-.058em}
+.intro{color:var(--muted);font-size:16px;margin-top:12px;letter-spacing:-.2px;text-wrap:pretty}
+form{margin-top:31px}
+.field+.field{margin-top:20px}
+label{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:8px}
+.input,.action{display:flex;align-items:center;border-radius:11px;height:55px}
+.input{border:1px solid var(--line);background:white;padding-left:16px;color:#5d7474;gap:12px;box-shadow:0 1px 2px #18363307}
+.input:hover{border-color:#98aba5}
+.input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #08705f1a}
+input{width:100%;min-width:0;height:100%;padding:0 12px 0 0;border:none;outline:none!important;background:transparent;color:var(--ink);border-radius:10px}
+input::placeholder{color:#637573;opacity:1;font-size:15px}
+#revealPassword{width:52px;height:44px;display:grid;place-items:center;flex:none;border-radius:8px;margin-right:3px}
+#revealPassword:hover{color:var(--accent);background:#f4f7f5}
+#password{padding:0}
+.action{width:100%;justify-content:center;font-weight:700;letter-spacing:-.18px;gap:10px;transition:background-color .16s}
+.primary{margin-top:26px;background:var(--accent);color:white}
+.primary:hover{background:#004c40}
+.primary .icon{stroke-width:2}
+.secondary{border:1px solid #b9c9c4;color:#18433d}
+.secondary:hover{background:#ebf2ee;border-color:#65867b}
+.separator{display:flex;gap:16px;align-items:center;margin:19px 0;color:#677976;font-size:14px}
+.separator:before,.separator:after{content:"";height:1px;background:#d9e0dc;flex:1}
+#back{margin-top:20px;color:var(--accent);font-size:15px}
+.foot{display:flex;align-items:center;gap:15px;font-size:13px;color:var(--muted)}
+.foot button{display:flex;align-items:center;gap:7px;padding:9px 0}
+.foot .icon{width:17px;height:17px}
+.foot button:hover,#back:hover{text-decoration:underline;text-underline-offset:4px}
+.dot{width:3px;height:3px;border-radius:50%;background:#819592}
+#error:not(:empty),noscript{display:block;color:#983c27;margin-top:14px;font-size:15px}
+.notice{margin-top:24px;font-size:13px;color:var(--muted)}
+[data-mode="preview"] .notice{display:none}
+#demo{color:#165447;background:#e9f4ee;border-radius:9px;padding:13px 16px;margin-top:14px;font-size:14px}
+.album{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:var(--gap);margin:var(--margin) var(--margin) var(--margin) 0}
+.shot{position:relative;isolation:isolate;background:#214444;overflow:hidden;border-radius:clamp(13px,1.25vw,24px);text-align:left;color:white;min-width:0;cursor:zoom-in}
+.shot img,.shot:after{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.shot img{transition:scale .5s ease;transform-origin:center}
+.shot:after{content:"";background:linear-gradient(0deg,#041719d9,#051b1b5e 22%,transparent 48%);z-index:-1}
+.shot:focus-visible{outline-offset:-5px;outline-color:#fff}
+.shot:hover img,.shot:focus-visible img{scale:1.04}
+.shot .banks{width:259%;height:259%;left:-129%;top:-118%;object-position:74% 70%}
+.shot .wadi{width:163%;height:163%;left:-16%;top:-59%;object-position:33% 80%}
+.shot .fire{height:114%;width:114%;left:-7%;top:-1%}
+.shot .flood{height:110%;width:110%;left:-3%;top:-2%}
+.caption{position:absolute;left:clamp(18px,1.95vw,40px);right:12px;bottom:clamp(20px,3.1vh,42px);display:grid;gap:5px;text-shadow:0 1px 8px #0005}
+.caption b{font-size:clamp(21px,1.72vw,33px);line-height:1.13;letter-spacing:-.85px}
+.caption small{display:flex;align-items:center;gap:8px;font-weight:400;font-size:clamp(12px,.98vw,16px);line-height:1.4;color:#ffffffed}
+.caption small:before{content:"";background:#acedd3;width:16px;height:2px}
+.enlarge{position:absolute;top:18px;right:18px;color:white;width:34px;height:34px;border:1px solid #fffa;border-radius:50%;display:grid;place-items:center;background:#10272747;backdrop-filter:blur(8px)}
+.enlarge .icon{height:16px;width:16px;stroke-width:2}
+.shot:hover .enlarge{background:#102727a6}
+dialog{padding:30px;border:0;max-width:min(92vw,480px);border-radius:18px;color:var(--ink);background:var(--bg);box-shadow:0 20px 90px #0003}
+dialog::backdrop{background:#051c20c9}
+dialog header{display:flex;gap:18px;align-items:center;justify-content:space-between;margin:0 0 14px}
+dialog h2{letter-spacing:-.04em;font-size:26px}
+dialog .close{border:1px solid var(--line);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none}
+dialog p,dialog li{color:var(--muted);font-size:15px}
+dialog p+p{margin-top:12px}
+dialog ul{margin:0;padding-left:20px}
+dialog li+li{margin-top:10px}
+dialog a{color:var(--accent)}
+#viewer{padding:0;background:#071c21;color:white;max-width:94vw;max-height:95vh}
+#viewer .close{position:absolute;top:16px;right:16px;background:#041c20aa;color:white;border-color:#fff8}
+#viewer img{display:block;width:min(90vw,72vh);max-height:71vh;object-fit:contain}
+#viewer section{padding:18px 24px 22px}
+#viewer p{color:#e3f2f0}
+@media(max-height:770px) and (min-width:801px){
+  .access{padding-block:22px 15px}.auth{padding:24px 0}form{margin-top:22px}.field+.field{margin-top:13px}
+  .primary{margin-top:20px}.separator{margin:13px 0}.action,.input{height:50px}
+  .caption{bottom:20px}.brand{font-size:23px}.brand svg{width:41px}
+}
+@media(max-width:1080px) and (min-width:801px){
+  main{grid-template-columns:46% 1fr}.access{width:82%}.intro{font-size:15px}.caption small{font-size:12px}
+  .enlarge{right:12px;top:12px}.caption b{font-size:20px}
+}
+@media(max-width:800px){
+  main{display:flex;flex-direction:column;width:min(100%,544px);padding:0 clamp(19px,6vw,34px) 14px;min-height:0}
+  .access{display:contents}.brand{order:1;font-size:22px;gap:8px;padding-block:21px 17px}.brand svg{width:39px;height:38px}
+  .album{order:2;width:100%;height:clamp(98px,29vw,143px);grid-template-columns:repeat(4,1fr);grid-template-rows:100%;gap:5px;margin:0}
+  .auth{order:3;width:100%;padding:30px 0 20px}.foot{order:4;justify-content:center;font-size:13px}
+  .shot{border-radius:10px}.caption,.enlarge,.shot:after{display:none}
+  h1{font-size:38px}.intro{font-size:15px;margin-top:8px}form{margin-top:22px}
+  .input,.action{height:51px}.field+.field{margin-top:16px}label{margin-bottom:6px}
+  .primary{margin-top:20px}.separator{margin:14px 0}
+}
+@media(max-width:800px) and (max-height:720px){
+  .album{height:78px}.brand{padding-block:11px}.auth{padding:19px 0 10px}.intro{margin-top:6px}
+  .field+.field{margin-top:10px}form{margin-top:15px}.separator{margin:9px 0}.input,.action{height:47px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6zM15 5v2m0 4v2m0 4v2"/></symbol>
+ </defs>
+</svg>
 <main>
-  <div class="sky">
-    <svg viewBox="0 0 440 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="ocean" x2="0.2" y2="1"><stop stop-color="#3bafc0"/><stop offset="0.18" stop-color="#1a637d"/><stop offset="0.6" stop-color="#102738"/></linearGradient>
-        <clipPath id="globe"><ellipse cx="166" cy="273" rx="292" ry="196"/></clipPath>
-      </defs>
-      <g fill="#91b2c6"><circle cx="29" cy="82" r="1"/><circle cx="218" cy="24" r="1"/><circle cx="263" cy="52" r="1.5"/><circle cx="403" cy="23" r="1"/><circle cx="194" cy="51" r="1"/><circle cx="380" cy="99" r="1.5"/></g>
-      <g transform="rotate(-6 166 273)" clip-path="url(#globe)">
-        <ellipse cx="166" cy="273" rx="292" ry="196" fill="url(#ocean)" stroke="#99fff1" stroke-width="4"/>
-        <g fill="none" stroke="#a5efe9" opacity=".45">
-          <ellipse cx="166" cy="265" rx="298" ry="176"/><ellipse cx="166" cy="256" rx="294" ry="148"/>
-          <ellipse cx="166" cy="272" rx="77" ry="196"/><ellipse cx="166" cy="272" rx="185" ry="196"/>
-          <path d="M166 77V155"/>
+  <div class="access">
+    <header class="brand">
+      <svg viewBox="0 0 52 48" aria-hidden="true">
+        <defs><clipPath id="disk"><circle cx="25.5" cy="24" r="17.7"/></clipPath></defs>
+        <g clip-path="url(#disk)" transform="rotate(-27 25.5 24)">
+          <path fill="#00705e" d="M5 5H46V45H5z"/>
+          <path d="M2 12C15 22 28 4 48 17V0H2Z" fill="#4ac9af"/>
+          <path d="M1 21C19 31 29 10 52 26V48H1Z" fill="#043d45"/>
+          <path d="M0 31C19 43 35 19 52 37V48H0Z" fill="#008779"/>
+          <path d="M-2 25C13 38 35 16 52 30" fill="none" stroke="#fafbf8" stroke-width="2"/>
         </g>
-      </g>
-      <path d="M137 133C242 101 349 62 449 1" fill="none" stroke="#66e4d1" stroke-dasharray="3 5" opacity=".7"/>
-      <g transform="translate(336 61) rotate(-27)" stroke="#a9eae8" stroke-width="1.5">
-        <path fill="#123953" d="M-13 0H-25M13 0H25M-58-10H-25V10H-58ZM25-10H58V10H25ZM-47-10V10M-36-10V10M36-10V10M47-10V10M-58 0H-25M25 0H58"/>
-        <rect x="-13" y="-14" width="26" height="28" rx="3" fill="#66e4d1"/>
-        <path d="M-6 14L-10 24H10L6 14" fill="#f6be67" stroke="#ffd188"/>
-      </g>
-    </svg>
-    <div class="brand">Satellite Lab</div>
-  </div>
-  <section>
-    <h1>Join the classroom</h1>
-    <p>Use the username and password your host shared with you.</p>
-    <form method="post" action="/api/login">
-      <label for="username">Username</label>
-      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label for="password">Password</label>
-      <div class="password">
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button id="revealPassword" type="button" aria-controls="password" aria-label="Show password">Show</button>
+        <path d="M8 26C-10 46 20 39 40 21C53 9 51 5 40 9" stroke="#073f46" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="44" cy="9" r="4.2" fill="#ef8c40" stroke="#fafbf8" stroke-width="1.4"/>
+      </svg>
+      Satellite Lab
+    </header>
+    <section class="auth" aria-labelledby="heading">
+      <h1 id="heading">Sign in</h1>
+      <p class="intro" id="intro">Use the login details from your host.</p>
+      <form method="post" autocomplete="off">
+        <div class="field" id="userField">
+          <label for="username">Username</label>
+          <div class="input">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20c0-4 3-6 7.5-6s7.5 2 7.5 6"/></svg>
+            <input id="username" name="username" placeholder="Enter your username" autocapitalize="none" spellcheck="false" required disabled>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password" id="passwordLabel">Password</label>
+          <div class="input">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>
+            <input id="password" name="password" type="password" placeholder="Enter your password" required disabled>
+            <button id="revealPassword" type="button" aria-controls="password" aria-label="Show password">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="m4 4 16 16" visibility="hidden"/></svg>
+            </button>
+          </div>
+        </div>
+        <p id="error" role="alert"></p>
+        <button class="action primary" id="signIn" type="submit" disabled><span>Sign in</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <noscript>Enable JavaScript to use Satellite Lab.</noscript>
+      </form>
+      <p class="notice">The lab records classroom activity for 30 days. Shared labels and poll results are visible to classmates.</p>
+      <div id="guestOption" hidden>
+        <div class="separator">or</div>
+        <button class="action secondary" id="guest" type="button"><svg class="icon" aria-hidden="true"><use href="#ticket"/></svg>Use a one-time guest pass</button>
       </div>
-      <p id="error" role="alert"></p>
-      <button id="signIn" type="submit" disabled>Sign in</button>
-      <noscript>Enable JavaScript to use Satellite Lab.</noscript>
-    </form>
-    <p class="notice">To help the organizer review participation, the lab keeps an activity log for 30 days. It uses a browser code to record controls used, model activity, votes and label counts. Signed-in classmates can see poll results and shared labels. The log excludes free text and precise locations.</p>
+      <button id="back" class="action" type="button" hidden>Back to username and password</button>
+      <p id="demo" role="status" hidden>This is a design preview. Nothing was sent or saved.</p>
+    </section>
+    <footer class="foot">
+      <button id="privacy" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v5.5c0 4.5 3.5 8 8 10 4.5-2 8-5.5 8-10V6zM8.5 11.8l2.3 2.3 4.7-4.7"/></svg>Activity &amp; privacy</button>
+      <span class="dot"></span>
+      <button id="credits" aria-haspopup="dialog">Image credits</button>
+    </footer>
+  </div>
+  <section class="album" aria-label="Explore satellite images">
+    <button class="shot" aria-haspopup="dialog" aria-label="View the Bahamas from space" data-credit="NASA Blue Marble · Gulf of Mexico and western Atlantic">
+      <img class="banks" src="media/b1.jpg" alt="Turquoise shallows in the Bahamas off the Florida coast">
+      <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
+      <span class="caption"><b>The Bahamas</b><small>Blue Marble</small></span>
+    </button>
+    <button class="shot" aria-haspopup="dialog" aria-label="View irrigated fields at Wadi ad-Dawasir" data-credit="Terra · ASTER · June 30, 2000 · Saudi Arabia">
+      <img class="wadi" src="media/wadi.jpg" alt="Green circles of irrigated farmland in the Saudi desert">
+      <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
+      <span class="caption"><b>Wadi ad-Dawasir</b><small>Terra · ASTER</small></span>
+    </button>
+    <button class="shot" aria-haspopup="dialog" aria-label="View the Dixie Fire burn scar at Lake Almanor" data-credit="Sentinel-2A · September 1, 2022 · California, USA">
+      <img class="fire" src="media/fireafter.jpg" alt="A dark lake surrounded by false-color red burn scars and green forest">
+      <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
+      <span class="caption"><b>Lake Almanor</b><small>Sentinel-2A</small></span>
+    </button>
+    <button class="shot" aria-haspopup="dialog" aria-label="View floodwater in Sindh" data-credit="Sentinel-2B · September 28, 2022 · Pakistan">
+      <img class="flood" src="media/floodafter.jpg" alt="Floodwater across low-lying fields in Sindh, Pakistan">
+      <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
+      <span class="caption"><b>Sindh</b><small>Sentinel-2B</small></span>
+    </button>
   </section>
 </main>
+<dialog id="info" aria-labelledby="infoHeading">
+  <header><h2 id="infoHeading"></h2><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <div id="privacyNote">
+    <p>The classroom keeps an activity log for 30 days. A browser code connects your visits, votes, map edits and model activity. The organizer can review these records.</p>
+    <p>Classmates can see the shared map labels and poll results. The activity log excludes passwords, free text and precise locations.</p>
+  </div>
+  <ul id="creditList">
+    <li>The Bahamas · NASA Blue Marble, via NASA GIBS.</li>
+    <li>Wadi ad-Dawasir · Joshua Stevens, NASA Earth Observatory. ASTER data from NASA, METI, AIST, Japan Space Systems and the U.S./Japan ASTER Science Team. <a href="https://science.nasa.gov/earth/earth-observatory/desert-crops-thrive-as-the-aquifer-shrinks-145975/" target="_blank" rel="noopener noreferrer">View source</a></li>
+    <li>Lake Almanor and Sindh · Modified Copernicus Sentinel-2 data (2022), via Microsoft Planetary Computer.</li>
+  </ul>
+</dialog>
+<dialog id="viewer" aria-labelledby="place">
+  <button class="close" aria-label="Close image"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+  <img alt="">
+  <section><h2 id="place"></h2><p></p></section>
+</dialog>
 <script>
 (() => {
-  const form = document.querySelector('form')
-  const submit = document.getElementById('signIn')
-  const password = document.getElementById('password')
-  const toggle = document.getElementById('revealPassword')
-  const error = document.getElementById('error')
-  toggle.onclick = () => {
-    password.type = password.type === 'password' ? 'text' : 'password'
-    toggle.textContent = password.type === 'password' ? 'Show' : 'Hide'
-    toggle.setAttribute('aria-label', toggle.textContent + ' password')
+  'use strict'
+  const $ = selector => document.querySelector(selector)
+  // Static copies and downloaded previews must never post credentials.
+  const preview = document.documentElement.dataset.mode !== 'classroom'
+  const form = $('form'), submit = $('#signIn'), username = $('#username')
+  const password = $('#password'), toggle = $('#revealPassword'), error = $('#error')
+  const originalIntro = $('#intro').textContent
+  let guest = false
+  function reveal(show) {
+    password.type = show ? 'text' : 'password'
+    toggle.setAttribute('aria-label',show ? 'Hide password' : 'Show password')
+    $('#slash').setAttribute('visibility',show ? 'visible' : 'hidden')
   }
-  form.onsubmit = async e => {
-    e.preventDefault()
+  toggle.onclick = () => reveal(password.type === 'password')
+  function switchMode(usePass) {
+    guest = usePass
+    $('#heading').textContent = guest ? 'Guest access' : 'Sign in'
+    $('#intro').textContent = guest ? 'Enter the one-time pass from your host.' : originalIntro
+    $('#userField').hidden = username.disabled = guest
+    $('#guestOption').hidden = !preview || guest
+    $('#back').hidden = !guest
+    $('#passwordLabel').textContent = guest ? 'Guest pass' : 'Password'
+    password.placeholder = guest ? 'Enter your guest pass' : 'Enter your password'
+    submit.firstElementChild.textContent = guest ? 'Join as guest' : 'Sign in'
+    password.value = ''
+    error.textContent = ''
+    $('#demo').hidden = true
+    reveal(false)
+    if (guest) password.focus()
+    else username.focus()
+  }
+  if(preview) {
+    $('#guestOption').hidden = false
+    $('#guest').onclick = () => switchMode(true)
+    $('#back').onclick = () => switchMode(false)
+  } else {
+    form.autocomplete = 'on'
+    username.autocomplete = 'username'
+    password.autocomplete = 'current-password'
+  }
+  form.oninput = () => { error.textContent = ''; $('#demo').hidden = true }
+  form.onsubmit = async event => {
+    event.preventDefault()
     if (submit.disabled) return
+    if (preview || guest) {
+      form.reset()
+      reveal(false)
+      $('#demo').hidden = false
+      return
+    }
     error.textContent = ''
     submit.disabled = true
-    submit.textContent = 'Signing in…'
+    submit.firstElementChild.textContent = 'Signing in…'
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)
     try {
       const result = await fetch('/api/login', {
-        method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
-        headers: {'Content-Type': 'application/json', 'X-Classroom': '1'},
-        body: JSON.stringify({username: form.elements.username.value.trim(), password: password.value}),
-        signal: controller.signal
+        method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',
+        headers:{'Content-Type':'application/json','X-Classroom':'1'},
+        body:JSON.stringify({username:username.value.trim(),password:password.value}),
+        signal:controller.signal
       })
       if (result.ok) {
         password.value = ''
@@ -112,7 +297,7 @@ button:disabled{opacity:.65;cursor:progress}
       } else if (result.status >= 500) {
         error.textContent = 'The classroom is temporarily unavailable. Try again shortly.'
       } else {
-        error.textContent = 'Sign-in failed. Check your username and password and try again.'
+        error.textContent = 'Check your username and password and try again.'
         password.focus()
         password.select()
       }
@@ -121,10 +306,35 @@ button:disabled{opacity:.65;cursor:progress}
     } finally {
       clearTimeout(timeout)
       submit.disabled = false
-      submit.textContent = 'Sign in'
+      submit.firstElementChild.textContent = 'Sign in'
     }
   }
-  submit.disabled = false
+  submit.disabled = username.disabled = password.disabled = false
+  for (const surface of document.querySelectorAll('dialog')) {
+    surface.querySelector('.close').onclick = () => surface.close()
+    surface.onclick = e => {
+      const b = surface.getBoundingClientRect()
+      if (e.target === surface && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) surface.close()
+    }
+  }
+  for (const shot of document.querySelectorAll('.shot')) {
+    shot.onclick = () => {
+      const img = shot.querySelector('img')
+      $('#viewer img').src = img.src
+      $('#viewer img').alt = img.alt
+      $('#place').textContent = shot.querySelector('b').textContent
+      $('#viewer p').textContent = shot.dataset.credit
+      $('#viewer').showModal()
+    }
+  }
+  function info(privacy) {
+    $('#infoHeading').textContent = privacy ? 'Activity & privacy' : 'Image credits'
+    $('#creditList').hidden = privacy
+    $('#privacyNote').hidden = !privacy
+    $('#info').showModal()
+  }
+  $('#privacy').onclick = () => info(true)
+  $('#credits').onclick = () => info(false)
 })()
 </script>
 </body>

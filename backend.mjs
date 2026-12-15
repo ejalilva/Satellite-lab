@@ -15,6 +15,8 @@ const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.s
 const media=/^\/(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)$/
 const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data)\.js$/
 const styles=/^\/(?:lab|polls|classroom-ui)\.css$/
+// Only the public artwork and type used on the sign-in screen load without a session.
+const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter)\.jpg|DM-Sans-(?:400|700)\.woff)$/
 const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 const nowISO=ms=>new Date(ms).toISOString()
 const eventView=row=>({sequence:row.seq,ts:nowISO(row.created),person:nameFor(row.actor),type:row.type,scene:row.scene,step:row.step,detail:JSON.parse(row.detail),deviceAt:row.device_at})
@@ -144,10 +146,17 @@ export async function handle(request,env,asset,address='local'){
    res.headers.append('Set-Cookie',cookie('desk',desk,30*86400))
    return res
  }
+ if(get&&loginArt.test(path)){
+   const file=await asset(path.slice(1))
+   return file?response(file,200,path.endsWith('.woff')?'font/woff':'image/jpeg'):error(404)
+ }
  const current=/^[a-f0-9]{64}$/.test(token)?await sql('SELECT actor,role FROM access_sessions WHERE token=? AND expires>?',tokenHash,now).first():null
  const home=['/','/index.html','/classroom-preview.html'].includes(path)
  if(!current||current.role.split(':')[1]!==authMarker){
-   if(get&&home)return response(await asset('login.html'),200,'text/html; charset=utf-8')
+   if(get&&home){
+     const login=await asset('login.html')
+     return response(login.replace('data-mode="preview"','data-mode="classroom"'),200,'text/html; charset=utf-8')
+   }
    return error(401)
  }
  const actor=current.actor,role=current.role.split(':')[0]

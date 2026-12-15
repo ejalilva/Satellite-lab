@@ -9,7 +9,7 @@ try{
  key=storage.getItem(liveKey)||key
  storage.setItem(liveKey,key)
 }catch{}
-function gcActive(){return !!missions[S.id]&&S.step===4}
+function gcActive(){return !!missions[S.id]&&!missions[S.id].focus&&S.step===4}
 function gcKeys(source){return source==='mine'?[GC.who]:source==='single'?[$('#baseline').value]:GC_NAMES}
 function gcPaint(p,c){const m=GC.maps[GC.who];if(c<0)m.delete(p);else m.set(p,c)}
 function statusText(msg){

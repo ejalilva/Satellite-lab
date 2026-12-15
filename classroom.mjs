@@ -57,7 +57,7 @@ const server=http.createServer(async(req,res)=>{
    }
    return end(200,JSON.stringify(person))
  }
- if(!/^\/(classroom-preview\.html|advice\.html|(?:qr|lessons|live|nisar-data)\.js|lab\.css|(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png))$/.test(path))return end(404)
+ if(!/^\/(classroom-preview\.html|advice\.html|(?:qr|lessons|live|observations|scales|nisar-data)\.js|lab\.css|(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png))$/.test(path))return end(404)
  const file=await readFile(new URL('.'+path,import.meta.url))
  res.setHeader('Content-Type',types[path.split('.').pop()]+'; charset=utf-8')
  if(/\.(png|jpg)$/.test(path))res.setHeader('Cache-Control','private, max-age=3600')

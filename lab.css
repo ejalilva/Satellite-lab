@@ -33,3 +33,52 @@
 #fieldStage .row{margin:0 0 10px}
 #fieldKey{font-size:15px;margin-top:10px}
 @media(max-width:800px){#fieldStage{max-width:min(100%,40vh)}#fieldKey{font-size:13px;margin-top:4px}#fieldStage .row{gap:4px;margin-bottom:4px}#fieldStage .btn{padding:5px;font-size:12px}}
+#fieldStage{max-width:100%;padding-top:6px}
+#fieldStage h2{font-size:clamp(26px,2.5vw,37px);line-height:1.08;margin:0 0 6px}
+#fieldStage small,.obsInfo{font-size:14px;line-height:1.45;color:var(--ink2);margin:6px 0}
+.obsTabs,.obsControl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.obsControl{flex-wrap:nowrap;font-size:14px;font-weight:600}
+.obsControl input{accent-color:var(--accent);flex:1;min-width:40px}
+.obsControl output{font-variant-numeric:tabular-nums}
+.obsTabs button,.obsControl button{font-size:14px;padding:7px 12px}
+.obsMap{position:relative;border-radius:14px;background:#071625;overflow:hidden}
+.obsMap canvas{display:block;width:min(100%,48vh);margin:auto;cursor:crosshair}
+.obsMap canvas[width="768"]{width:100%}
+.obsMap.planet{background:radial-gradient(ellipse at center,#1a425e,#03101b 72%)}
+.planet canvas{touch-action:none;cursor:grab;filter:drop-shadow(0 0 7px #71d4ff47)}
+.planet canvas:active{cursor:grabbing}
+#obsStamp,#obsLoad{position:absolute;left:10px;top:10px;font-size:13px;padding:5px 9px;border-radius:5px;background:#001422dc;color:white;pointer-events:none}
+#obsLoad{top:50%;left:50%;transform:translate(-50%,-50%)}
+.obsKey{margin:12px 56px 6px 0}
+#obsColors{height:9px;border-radius:3px}
+.obsTicks{position:relative;height:21px;font-size:13px;font-variant-numeric:tabular-nums}
+.obsTicks span,.obsTicks strong{position:absolute;top:2px}
+.obsTicks strong{left:calc(100% + 8px);top:-8px}
+#sample{display:block;background:var(--card);font-size:15px;padding:7px 11px;border-left:3px solid var(--accent);font-variant-numeric:tabular-nums}
+#compareET{max-width:min(100%,57vh);margin:auto;cursor:ew-resize;touch-action:pan-y}
+#etImage,#compareET i{position:absolute;inset:0}
+#compareET i{border-left:2px solid white;pointer-events:none}
+#compareET img{pointer-events:none;user-select:none}
+#compareET b{padding-left:0;text-indent:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+#lab:has(#fieldStage:not([hidden])) .stage{position:relative;top:0}
+#evidence h3{margin:22px 0 10px}
+#advice{max-width:800px;padding:44px 22px 65px}
+#advice h1{font-size:clamp(40px,6vw,72px);margin:12px 0 30px}
+#advice h2{margin:40px 0 10px;font-size:clamp(25px,3.5vw,38px)}
+#advice figure{margin:16px 0 32px}
+#advice img,#advice iframe{width:100%;border:0;border-radius:12px}
+#advice iframe{aspect-ratio:16/9}
+#advice figcaption{font-size:15px;color:var(--ink2)}
+@media(max-width:850px){
+ .top .wrap{gap:8px}.steps button i{width:21px;height:21px}.steps::before,.steps::after{top:7px}
+ .steps li:nth-last-child(2) button[aria-current=step] span{left:auto;right:-10px;transform:none}
+ .obsTabs button{font-size:13px;padding:6px 8px}
+ #obsStamp{font-size:11px}
+ #lab:has(#fieldStage:not([hidden])){grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(max-width:460px){.brand{font-size:15px}.steps button i{width:17px;height:17px}.steps::before,.steps::after{top:5px}.obsTabs{gap:4px}}
+.obsTicks span,.obsTicks strong{white-space:nowrap}
+#fieldStage .obsControl button{font-family:inherit}
+#fieldStage .obsControl output{white-space:nowrap}
+#fieldStage .obsMap canvas{height:auto}
+@media(max-width:650px){.obsTicks{font-size:12px}.obsControl{font-size:13px}.obsControl input{width:80px}}

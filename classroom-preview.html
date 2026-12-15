@@ -363,7 +363,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <li><button data-go="3"><i></i><span>Measure</span><em>3 min</em></button></li>
         <li><button data-go="4"><i></i><span>Teach a computer</span><em>5 min</em></button></li>
         <li><button data-go="5"><i></i><span>More eyes</span><em>2 min</em></button></li>
-        <li><button data-go="6"><i></i><span>Your turn</span><em>10 min</em></button></li>
+        <li><button data-go="6"><i></i><span>Careers</span><em>10 min</em></button></li>
+      <li><button data-go="7"><i></i><span>Advice</span></button></li>
       </ol>
     </nav>
   </div>
@@ -467,7 +468,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     </div>
     <p class="pnote">Order: eye, camera, flip the two photos, drag the slider all the way right (no animal senses microwaves, radar satellites do), then the satellite and the fleet. Launch facts: India's PSLV-C37 carried 104 satellites in February 2017, 88 of them Planet Doves. SpaceX Transporter-1 carried 143 in January 2021, 48 of them Planet's. Hydrosat's first heat sensor went up on Transporter-11 in August 2024 with 115 other payloads.</p>
 <h2 id="catalog">Pick a problem. Borrow a satellite.</h2>
-    <p class="lead">Each card is a real place and a real question. Pick one and look at it in light your eyes can't see.</p>
+    <p class="lead">Choose a question. Explore a satellite observation, compare dates or build a map with your class.</p>
     <div class="cards" id="cards"></div><div class="gc-panel" id="gcNasaLab" style="scroll-margin-top:90px">
  <p class="gc-tag">Mission archive · actual observations</p><h2 style="margin-top:4px">Recreate NASA’s Earth images</h2>
  <p>Choose an original NASA case. Search the original acquisition date and sensor, then process actual Landsat pixels. These are selected study windows in the same region, not claimed to be identical to the published crop. No automatic date substitution.</p>
@@ -520,7 +521,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <div class="gc-poll" id="gcPoll"></div><p id="voteCount" class="small"></p><p class="connection small"></p>
 <details id="reveal"><summary>Reveal the science</summary><p id="answer"></p></details></div>
 <div id="missionActions" class="row"><button class="btn go" id="together">Train AI together</button><button class="btn" onclick="setStep(3)">Explore indices</button></div><div id="evidence"></div></div>
-<h3>Read the Sentinel-2 image</h3>
+<div id="opticalNotes"><h3>Read the Sentinel-2 image</h3>
         <p id="lookText"></p>
         <p class="ask" id="lookAsk"></p>
         <ul class="facts">
@@ -529,7 +530,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <li><b>10 m</b>the width of one pixel, one dot of the picture, on the ground (20 m for some infrared colors)</li>
           <li><b id="fWide"></b>the width of this view. Press + on the image to zoom in</li>
         </ul>
-        <p class="pnote">Ask the room what they can and can't tell from this picture. Collect two or three guesses before moving on.</p>
+        <p class="pnote">Ask the room what they can and can't tell from this picture. Collect two or three guesses before moving on.</p></div>
       </article>
 
       <article data-step="2" hidden>
@@ -705,7 +706,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
   <!-- step 6 -->
   <section class="you wrap" id="you" hidden>
     <h1>That was the job.</h1>
-    <p class="lead">You asked a question about a real place, chose which light to look with, turned it into a measurement and taught a computer to make a map. People do each of those things for a living.</p>
+    <p class="lead">You asked a question about Earth and used observations to test an idea. Who does that work for a living?</p>
     <p class="mine" id="mine" hidden></p>
     <div class="who">
       <div><b>Asking the question</b><span>Hydrologists, ecologists, farmers, city planners, emergency managers</span></div>
@@ -749,12 +750,49 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     </div>
     <div class="more">
       <button class="btn" id="again">Try another problem</button>
-      <a class="btn" href="advice.html">Four things I would tell you</a>
+
       <a class="btn" id="journeyLink" target="_blank" rel="noopener">How I got to NASA</a>
       <a class="btn" href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-remote-sensing" target="_blank" rel="noopener">Take NASA's free beginner course</a>
       <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
       <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
     </div>
+    <div class="nav"><button class="btn go" onclick="setStep(7)">Next · Four things I would tell you →</button></div>
+  </section>
+  <section class="wrap" id="advice" hidden><p class="gc-tag">Career advice · Ehsan Jalilvand</p><h1>Four things I would tell you</h1>
+
+
+<h2>1. Chase a problem, not an institution</h2>
+<p>I never aimed for an institution. I chased a problem, and it brought me to wonderful people and new places.</p>
+<figure>
+  <a href="https://ehsanjalilvand.com/journey.html"><img src="https://ehsanjalilvand.com/assets/about/journey-wide.webp" alt="My journey, from Tehran to NASA Goddard" onerror="this.remove()"></a>
+  <figcaption><a href="https://ehsanjalilvand.com/journey.html">My journey, stop by stop</a></figcaption>
+</figure>
+
+<h2>2. Explore as much as you can</h2>
+<p>The more you explore, the higher your chance of finding the thing you are passionate about.</p>
+<figure>
+  <div class="video"><iframe data-src="https://www.youtube-nocookie.com/embed/UF8uR6Z6KLc" title="Steve Jobs' 2005 Stanford Commencement Address" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <figcaption>Steve Jobs on a calligraphy class he took with no plan to use it. It is the first story he tells. Stanford, 2005.</figcaption>
+</figure>
+
+<h2>3. Go one extra step</h2>
+<p>Go one step further than where everybody else stops. It is maybe ten percent of the work, and it is the part people remember.</p>
+<figure>
+  <img src="https://ehsanjalilvand.com/assets/gallery/irpi-talk.webp" alt="Giving a talk" onerror="this.remove()">
+  <figcaption>After my PhD, nobody expected another paper. A newsletter only needed a PDF. This lab only needed slides.</figcaption>
+</figure>
+
+<h2>4. Keep going when it feels like walking in the dark</h2>
+<p>Sometimes it feels like you are doing the wrong thing, because everybody else is on another path. Keep going, and keep checking your work.</p>
+<figure>
+  <div class="video"><iframe data-src="https://www.youtube-nocookie.com/embed/OfCYs-GZcgw" title="Compton Tucker, Maniac Lecture, NASA Goddard" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <figcaption>Compton Tucker of NASA Goddard chose a blurry weather satellite over the sharp one, because it passed over every day. There was opposition at first. His images became the first maps of how green the whole planet is. This is his own talk about his career.</figcaption>
+</figure>
+
+<p class="sign">Ehsan Jalilvand<br><a href="https://ehsanjalilvand.com/">ehsanjalilvand.com</a></p>
+<p class="small">Views are my own and not those of NASA.</p>
+
+    <div class="row"><button class="btn" onclick="setStep(6)">Back to careers</button><button class="btn" onclick="setStep(0)">Return to the lab</button></div>
   </section>
 </main>
 
@@ -762,7 +800,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
   <div class="wrap">
     <p id="foot"></p>
     <p class="pnote" id="checkBox"><button class="btn sm" id="checkBtn">Test the data connections</button> <span id="checkOut">Run this on the classroom wifi before the session.</span></p>
-    <p>Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Imagery is requested live from the Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo. Opening photos: flower in visible and ultraviolet light by Plantsurfer (Wikimedia Commons, CC BY-SA); hand in visible and infrared light by NASA/JPL-Caltech/R. Hurt (SSC); round device pictures from NASA's diagram of the electromagnetic spectrum.</p>
+    <p id="generalCredits">Sentinel-1 and Sentinel-2: contains modified Copernicus Sentinel data. Landsat: NASA and USGS. Optical scenes include cached data from Microsoft Planetary Computer. Soil moisture is from NISAR (NASA and ISRO) where a scene has it, otherwise NASA SMAP served by NASA GIBS. Place search by Open-Meteo. Opening photos: flower in visible and ultraviolet light by Plantsurfer (Wikimedia Commons, CC BY-SA); hand in visible and infrared light by NASA/JPL-Caltech/R. Hurt (SSC); round device pictures from NASA's diagram of the electromagnetic spectrum.</p>
   </div>
 </footer>
 
@@ -849,21 +887,6 @@ const SCENES = {
     radarSay:"Radar bounces off trunks and branches. Where the canopy burned away, the echo changes, even through smoke.",
     why:"Burned slopes shed rain instead of soaking it up, so floods and mudslides follow fires. Burn maps tell crews where to work first."
   },
-  bloom: {
-    q:"Where is the bloom?", where:"Lake Erie, August 2024", tag:"Water quality", color:"#7B4AD9",
-    place:"Western Lake Erie, Ohio and Michigan", lat:41.72, lon:-83.05, km:44,
-    after:{item:"S2A_MSIL2A_20240826T161831_R040_T17TLG_20240826T234850", date:"2024-08-26"},
-    pace:true,          // adds a PACE tab to "More eyes" (PACE has flown since 2024)
-    look:"The western end of Lake Erie in late summer. Fertilizer washing off farms feeds huge algae blooms here. In 2014 one made tap water unsafe for more than 400,000 people around Toledo.",
-    ask:"Which water would you swim in? Green swirls, brown river mud and clear water can be hard to tell apart.",
-    lens:"edge", lensHint:"Try Red edge. Chlorophyll soaks up red light and reflects the color just past red, which you can't see.",
-    index:"algae", measure:"Chlorophyll soaks up red light and reflects light just past red. Compare the two and blooms score high. Only water is counted.",
-    classes:["Algae bloom","Clear water","Land"],
-    teachHint:"Muddy water near the river mouth is the hard case. Decide what it is, paint it, and train again.",
-    heat:"Shallow water and thick surface scum warm faster than deep clear water, so temperature gives another clue about where blooms gather.",
-    radarSay:"Radar mostly sees the roughness of the waves here, not the color of the water. Not every instrument answers every question.",
-    why:"Blooms can poison drinking water and close beaches. A satellite scans the whole lake in one pass; a boat samples one spot at a time."
-  }
 };
 /* ===================== end of the editable part ===================== */
 
@@ -905,7 +928,7 @@ const RAMPS = {
 };
 const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F","#A8F04A","#FF8A1F"];
 const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
-const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: your turn"];
+const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: careers"];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1850,7 +1873,7 @@ const DEVICES=[
   {nm:1.2e8, name:"Microwave oven", img:"photos/ems-oven.png"},
   {nm:3e8,   name:"Cell phone",     img:"photos/ems-phone.png"}
 ];
-const WAVE={nm:550, phase:0, raf:0, t:0, W:560, x0:12, x1:548};
+const WAVE={nm:550, W:560, x0:12, x1:548};
 const nmOf = v => Math.pow(10, LMIN+v/1000*(LMAX-LMIN));
 const wavePos = nm => (Math.log10(nm)-LMIN)/(LMAX-LMIN);
 const two = v => Number(v.toPrecision(2)).toLocaleString("en-US");
@@ -1876,20 +1899,9 @@ function buildWave(){
 }
 function wavePath(){
   const el=$("#wavePath"); if(!el) return;
-  const {x0,x1,phase}=WAVE, k=2*Math.PI/wavePeriod(); let d="";
-  for(let x=x0;x<=x1;x+=1) d+=(x===x0?"M":"L")+x+","+(35-14*Math.sin(k*(x-phase))).toFixed(1);
+  const {x0,x1}=WAVE, k=2*Math.PI/wavePeriod(); let d="";
+  for(let x=x0;x<=x1;x+=1) d+=(x===x0?"M":"L")+x+","+(35-14*Math.sin(k*(x-x0))).toFixed(1);
   el.setAttribute("d",d);
-}
-// The wave always travels at the same speed, so short waves pass more often: that is frequency.
-function waveTick(t){
-  WAVE.raf=0; if(S.step!==0) return;
-  if(WAVE.t) WAVE.phase=(WAVE.phase+Math.min(100,t-WAVE.t)/1000*46)%100000;
-  WAVE.t=t; wavePath(); WAVE.raf=requestAnimationFrame(waveTick);
-}
-function waveGo(){
-  if(!$("#wavePath")) return;
-  wavePath();
-  if(!WAVE.raf && !matchMedia("(prefers-reduced-motion: reduce)").matches){ WAVE.t=0; WAVE.raf=requestAnimationFrame(waveTick); }
 }
 function setWave(nm,fromSlider){
   WAVE.nm=nm; if(!fromSlider) $("#waveIn").value=Math.round(wavePos(nm)*1000);
@@ -1966,22 +1978,36 @@ function fillScene(){
   $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===S.which)));
 }
 function setStep(n, quiet){
-  if(n>0 && !S.scene) n=0;
+  if(n>0&&n<6&&!S.scene)n=0
+  const short=!!missions[S.id]?.focus
+  if(short&&n>1&&n<6)n=1
+  if(n!==1)stopObservation()
+  $("#advice").hidden=n!==7
+  for(const frame of $$("#advice iframe")){
+    if(n===7&&!frame.hasAttribute("src"))frame.src=frame.dataset.src
+    if(n!==7)frame.removeAttribute("src")
+  }
+  $("#generalCredits").hidden=(short&&n!==0)||n>=6
+  $("#opticalNotes").hidden=short
+  $("#missionActions").hidden=short
+  $(".steps [data-go='1'] span").textContent=short&&n?S.scene.instrument:"Look"
+
   if(n===0){stream?.close();stream=null;session++}else if(S.step===0&&room&&GC.who&&!stream&&missions[S.id])joinScene(S.id)
-  if(n!==1){clearInterval(rainTimer);rainTimer=null;$('#evidence').querySelectorAll('video').forEach(v=>v.pause());if($('#playRain'))$('#playRain').textContent='Play';const frame=$('#evidence iframe');if(frame&&frame.parentNode.open){frame.parentNode.open=false;frame.src=frame.src}}
+  if(n===1&&short&&!observation)openObservation(S.id)
+  if(n!==1){$('#evidence').querySelectorAll('video').forEach(v=>v.pause());const frame=$('#evidence iframe');if(frame&&frame.parentNode.open){frame.parentNode.open=false;frame.src=frame.src}}
   $('#opening').hidden=!missions[S.id]
-  const fields=n===1&&S.id==='et'
-  $('#fieldStage').hidden=!fields
-  $('.stage .frame').hidden=fields
-  $('.stage .under').hidden=fields
+  const focusedStage=n===1&&short
+  $('#fieldStage').hidden=!focusedStage
+  $('.stage .frame').hidden=focusedStage
+  $('.stage .under').hidden=focusedStage
   S.step=n; S.zoomPick=false; if(gcActive()) S.which="after";
   $("#pick").hidden=n!==0; $("#lab").hidden=!(n>=1&&n<=5); $("#you").hidden=n!==6;
   $$(".steps button").forEach(b=>{ const g=+b.dataset.go; b.toggleAttribute("aria-current",false); if(g===n) b.setAttribute("aria-current","step");
-    b.classList.toggle("done",g<n); b.disabled = g>0 && !S.scene; });
+    b.classList.toggle("done",g<n); b.parentElement.hidden=g>1&&g<6&&short&&n!==0; b.disabled = g>0 && g<6 && !S.scene; });
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
-    $("#next").textContent=STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
+    $("#next").textContent=short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
     $("#when").hidden = !S.scene.before || n===5;
     hideFail();
     if(n===2) syncLens();
@@ -1989,12 +2015,12 @@ function setStep(n, quiet){
     if(n===4){ if(gcActive()) gcSync(false); syncModel(); syncGroups(); }
     $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive(); if(gcActive())$("#when").hidden=true;
     if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
-    setChip(); syncZoom(); render();
+    if(!short){setChip(); syncZoom(); render();}
   }
   if(!gcActive())$("#gcTiles").hidden=true;
-  if(n===0) waveGo();
+  if(n===0) buildWave();
   if(n===6) fillYou();
-  if(!quiet){ try{ history.replaceState(null,"", n===0 ? location.pathname+location.search : `#${S.id}/${n}`); }catch(e){} window.scrollTo(0,0); }
+  if(!quiet){ try{ history.replaceState(null,"", n===0 ? location.pathname+location.search : n>=6&&!S.id?`#end/${n}`:`#${S.id}/${n}`); }catch(e){} window.scrollTo(0,0); }
 }
 async function ensureAfter(sc){
   if(sc._after) return;
@@ -2024,7 +2050,14 @@ async function start(id, step){
   $("#gcCompareStatus").textContent="Choose one student's labels to compare with the class."
   Object.assign(S,{id, scene:sc, which:"after", lens:"nat", rgb:[2,1,0], single:null, pins:[], ix:null, hl:false, cls:0, showPred:true, model:null, groups:false, eye:"sun",
     view:null, zoomPick:false, dirty:false, training:false, kind:"lin", models:{}, stress:null, cmp:false});
-  ctx.clearRect(0,0,SIZE,SIZE); joinScene(id); fillScene(); setStep(step||1);
+  stopObservation()
+  ctx.clearRect(0,0,SIZE,SIZE); joinScene(id)
+  if(missions[id]?.focus){
+    $("#tag1").textContent=sc.tag
+    setStep(step||1)
+    return
+  }
+  fillScene(); setStep(step||1);
   if(!sc._after){
     busy(sc.after && sc.after.item ? "Downloading nine colors of light from Sentinel-2…" : "Searching the last four months for a clear day…");
     try{ await ensureAfter(sc); }
@@ -2239,8 +2272,8 @@ function init(){
       ()=>{ hits.innerHTML="<p>No location was shared. Type a town instead.</p>"; },{timeout:15000}); });
   $$(".steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.go)));
   $("#checkBtn").onclick=preflight;
-  $("#home").onclick=()=>setStep(0); $("#again").onclick=()=>setStep(0);
-  $("#next").onclick=()=>setStep(S.step+1); $("#back").onclick=()=>setStep(S.step-1);
+  $("#home").onclick=()=>setStep(0); $("#again").onclick=()=>{setStep(0);$("#catalog").scrollIntoView()};
+  $("#next").onclick=()=>setStep(missions[S.id]?.focus?6:S.step+1); $("#back").onclick=()=>{const pick=S.step===1;setStep(S.step-1);if(pick)$("#catalog").scrollIntoView()};
   $("#retry").onclick=()=>{ hideFail(); if(retryFn) retryFn(); };
   $("#when").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setWhich(b.dataset.w); });
 
@@ -2299,12 +2332,13 @@ function init(){
   // open straight into a scene when the address ends in, for example, #flood/3
   const h=/^#(\w+)\/(\d)$/.exec(location.hash);
   if(h){
-    if(h[1]==="myplace"){ try{ const s=JSON.parse(sessionStorage.getItem("sat-place")); if(s){ goPlace(s.lat,s.lon,s.name); setStep(Math.min(6,+h[2]),true); return; } }catch(e){} }
-    else if(SCENES[h[1]]){ start(h[1],Math.min(6,+h[2])); return; }
+    if(h[1]==="end"&&+h[2]>=6){setStep(Math.min(7,+h[2]));return}
+    if(h[1]==="myplace"){ try{ const s=JSON.parse(sessionStorage.getItem("sat-place")); if(s){ goPlace(s.lat,s.lon,s.name); setStep(Math.min(7,+h[2]),true); return; } }catch(e){} }
+    else if(SCENES[h[1]]){ start(h[1],Math.min(7,+h[2])); return; }
   }
   setStep(0,true);
 }
-</script><script src="qr.js"></script><script src="lessons.js"></script><script src="live.js"></script><script>
+</script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="live.js"></script><script>
 init();
 </script>
 </body>

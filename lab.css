@@ -1,0 +1,35 @@
+#catalog{scroll-margin-top:85px}
+#pick>.row:first-child{margin:0 0 24px}
+.card img{width:100%;height:135px;object-fit:cover;border-radius:var(--r)}
+#evidence img,#evidence video,#evidence iframe{display:block;width:100%;margin:12px 0;border:0;border-radius:var(--r)}
+#evidence iframe{aspect-ratio:16/9}
+#evidence p,#opening h3,.gc-panel p,.gc-panel details{margin:12px 0}
+#evidence,#opening,.panel,.gc-panel,.stage{min-width:0;overflow-wrap:anywhere}
+#evidence a,.gc-panel a{color:var(--link)}
+#evidence input,#redDemo{display:block;width:100%;margin:12px 0;accent-color:var(--accent)}
+#opening{margin-bottom:22px}
+#challenge{font-size:clamp(24px,2.2vw,36px)}
+.join{display:flex;align-items:center;gap:14px;font-weight:bold;font-size:15px;margin-top:12px}
+.join:empty,#evidence:empty{display:none}
+.join svg{width:clamp(145px,17vw,215px);height:auto;display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
+.fields{position:relative}
+.fields b{position:absolute;transform:translate(-50%,-50%);border:3px solid white;border-radius:50%;width:23px;height:23px;box-shadow:0 0 0 2px #111;color:white;text-shadow:1px 1px 2px black;font:bold 17px/1 sans-serif;text-indent:28px}
+#bars{display:flex;align-items:end;height:165px;border-bottom:1px solid var(--ink)}
+#bars button{position:relative;height:100%;flex:1;padding:0;background:none;border:0}
+#bars i,#bars b{position:absolute;left:0;bottom:0;width:90%}
+#bars b{height:3px;background:var(--ink2)}
+#bars button:nth-child(12n){border-right:1px dotted var(--ink)}
+#zoom{z-index:3;bottom:12px;right:12px}
+#zoom button{width:110px;height:42px;font:700 15px/1 sans-serif;border:2px solid white;background:#092439;color:white;box-shadow:0 2px 5px #0005}
+#zoom button[aria-pressed=true]{background:#ffe681;color:#111}
+#zoom button:disabled{opacity:.72}
+#zHint{right:126px;max-width:calc(100% - 136px)}
+#gcProgress{max-height:170px;overflow:auto}
+#gcRoom .join svg{width:150px}
+@media(max-width:700px){.join svg{width:135px}.gc-panel{padding:12px}#zoom button{width:94px;height:37px;font-size:13px}.gc-tile span{font-size:8px}.panel{max-width:100%}}
+#fieldStage{max-width:min(100%,70vh);margin:auto}
+#fieldStage img{width:100%;display:block;border-radius:var(--r)}
+#fieldStage .row{margin:0 0 10px}
+#fieldKey{font-size:15px;margin-top:10px}
+@media(max-width:800px){#fieldStage{max-width:min(100%,40vh)}#fieldKey{font-size:13px;margin-top:4px}#fieldStage .row{gap:4px;margin-bottom:4px}#fieldStage .btn{padding:5px;font-size:12px}}

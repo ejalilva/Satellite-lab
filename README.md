@@ -1,3 +1,5 @@
+> **GeoClub classroom version** — see [CLASSROOM.md](CLASSROOM.md) for live QR polls, shared training, and all eight missions. The instructions below cover the original index.html only.
+
 # Borrow a satellite
 
 A one-page classroom lab. It opens with two real photos (a flower as a bee sees it, a hand as

@@ -1,16 +1,37 @@
 # Borrow a satellite · GeoClub
 
-## Start a shared class
+## Host a class
 
-1. Unzip the project. In its folder, run `node classroom.mjs` with Node.js 20 or newer. No npm install is needed.
-2. On the projector, open the printed Wi-Fi URL, for example `http://192.168.1.20:8080/`. Keep the terminal open. The local test address works on that computer only.
-3. Choose a mission. Have students scan the question QR to vote, then reveal the explanation. In agriculture, flood or wildfire, choose **Train AI together** and have students scan the map QR or open the same activity on their phone.
-4. Paint at least two classes per student. Use **+ Zoom in**, then tap a location. The rightmost quarter is reserved for comparing predictions. Select one student's labels and compare with the pooled class. The baseline student is included in the pool. Use equal counts to control sample size. Training fit and agreement do not establish accuracy.
-5. Export labels before closing the server. Stop it with Ctrl+C. Restart for a new class.
+1. Use the HTTPS classroom link supplied by the organizer. Enter the `host` username and its password on the projector. Give the separate `student` credentials to participants privately. Sign out after the session.
+2. Choose a mission. Select **Present results** to display the question, QR code and poll. Each submitted answer adds one dot to its option. Changing the answer moves that dot. Counts and percentages update as submissions arrive. Anyone signed in can vote, including the presenter.
+3. Scan the QR code on a second device. It opens the same question after sign-in. The link contains only the mission and step. For example, `#fire/1` opens the wildfire poll and `#fire/4` opens the labeling map.
+4. In agriculture, flood or wildfire, choose **Train AI together**. Wait for **Live**. Paint at least two classes per student. Choose **+ Zoom in** and tap a location. The eastern quarter is reserved for comparing predictions. Wait for **Saving…** to finish before leaving the page.
+5. Compare a single student's labels with the pooled class. The baseline student is included in the pool. Use equal counts to control sample size. Training fit and prediction agreement cannot establish independent accuracy.
 
-Use a trusted network that permits devices to reach the presenter's computer. If school Wi-Fi blocks peer connections, use an approved local network that allows them. Test a phone first. The server listens on all interfaces. Anyone who can reach its root can join. Do not put it on the public internet. It collects no names. Each browser profile uses a random key and resumes its labels when it rejoins the same running room. A shared profile counts as one student. Data lives in memory until shutdown. Each mission has separate votes and maps. Students can change votes, see other labels and export the combined data.
+### Before the talk
 
-Serving classroom-preview.html on a static host without the server gives browser-only practice. GitHub Pages cannot run classroom.mjs. The original index.html is independent. Use two separate browser profiles on the live server to rehearse. Deep links use #fire/1 for a question and #fire/4 for a map. Keep the room query string.
+Rehearse with separate browser profiles. A shared profile and role count as one participant. A new device, a private window or clearing cookies can create another participant. One classroom shares the same eight missions. Votes and labels persist across restarts and rehearsals. Use a separate local test database if rehearsal answers should stay off the live projector. The host and student accounts have no access to the activity log. All signed-in participants receive the shared mission state including participant codes, votes and labels to update the maps and poll.
+
+### Organizer access
+
+Keep the `owner` account private. **Activity log** lists the latest 100 events and can refresh every ten seconds. **Download all · JSON** includes the last 30 days. The owner can also export the current shared labels. Timestamps in downloads use UTC. Steps follow the page numbering, and poll options A, B and C have stored values 0, 1 and 2.
+
+The server records sign-ins, sign-outs, mission joins, votes, accepted label changes and exports. The browser reports page visits, controls, map gestures, selected layers, training results, media controls and errors. It retries while the page is open. A closed tab or long outage can lose unsent events. Activity excludes passwords, typed answers, precise personal locations, pointer trails and actions inside external sites or video frames. Third-party services may receive search requests or map coordinates when used. Inform participants before class.
+
+The login session lasts 12 hours. The browser identifier lasts 30 days after login. Activity older than 30 days and mission records untouched for 30 days are excluded from new queries and removed on a subsequent successful login. Exports are independent copies. A hosted deployment can have a separate platform access gate. Verify that the intended audience can reach the classroom login before sharing.
+
+## Run and test locally
+
+With Node.js 22.13 or later, run these commands in this directory. No dependencies need to be installed.
+
+```sh
+node classroom.mjs init
+node classroom.mjs
+```
+
+The first command generates three random passwords once in `~/.satellite-classroom/accounts.json`. Keep that file and `lab.sqlite` outside the repository. To isolate a rehearsal, set `CLASSROOM_DATA` to a fresh private directory for both commands. Open the printed loopback URL on the same computer. Local QR codes point to that computer's loopback address and will not work on other devices. Use an HTTPS deployment for remote access. Run `node --test` for the isolated server checks.
+
+`classroom.mjs` uses SQLite and `backend.mjs`. The hosted worker calls the same request handler with a D1 database initialized from `schema.sql` and a secret `CLASSROOM_AUTH` JSON object mapping the three usernames to the lowercase SHA-256 digests of their randomly generated, high-entropy passwords. Never substitute short, memorable passwords or commit the secret. A change invalidates existing sessions and changes participant codes. The original `index.html`, historical branch previews and public source files remain independent of authenticated classroom access.
 
 ## Suggested sequence
 
@@ -22,7 +43,7 @@ Serving classroom-preview.html on a static host without the server gives browser
 
 ## Data notes
 
-Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory contains 512 × 512 Sentinel-2 L2A grids from Microsoft Planetary Computer. Each group of three bands is quantized to 8 bits after offset correction. Scene IDs and extents are in classroom-preview.html and lessons.js. The fire images use B12, B08 and B04 with the same stretch on both dates. Higher resolution zoom needs the network. In shared labeling, an enlarged base grid is shown if finer data are unavailable. All strokes map back to the base grid. Videos, opening photos, supplementary sensors and the NASA archive need internet.
+Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory contains 512 × 512 Sentinel-2 L2A grids from Microsoft Planetary Computer. Each group of three bands is quantized to 8 bits after offset correction. Scene IDs and extents are in classroom-preview.html and lessons.js. The fire images use B12, B08 and B04 with the same stretch on both dates. Higher resolution zoom needs the network. In shared labeling, an enlarged base grid is shown if finer data are unavailable. All strokes map back to the base grid. Videos, supplementary sensors and the NASA archive need internet.
 
 - [Tucker, 1979](https://ntrs.nasa.gov/citations/19790049033). The vegetation example illustrates a contribution to experimental validation of red and near-infrared combinations.
 - [Lake Erie](https://science.nasa.gov/earth/earth-observatory/lake-erie-blooms-153282/) and [PACE OCI](https://science.nasa.gov/svs/one-year-of-pace-oci-chlorophyll/). Mantis shrimp photo by Cédric Péneau, resized, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [original](https://commons.wikimedia.org/wiki/File:Odontodactylus_scyllarus_R%C3%A9union.jpg). Video by Deep Look.

@@ -1,73 +1,64 @@
-// Single-process, in-memory classroom for a trusted local network. No accounts.
-import http from 'node:http'
-import {readFile} from 'node:fs/promises'
-import {networkInterfaces} from 'node:os'
-import {randomBytes,createHash} from 'node:crypto'
+// Node 22.13+ adapter. The hosted Worker and this local server use the same request handler.
+import {createServer} from 'node:http'
+import {DatabaseSync} from 'node:sqlite'
+import {Readable} from 'node:stream'
+import {readFile,mkdir,writeFile} from 'node:fs/promises'
+import {createHash,randomBytes} from 'node:crypto'
+import {join} from 'node:path'
+import {homedir} from 'node:os'
+import {handle} from './backend.mjs'
+const dir=process.env.CLASSROOM_DATA||join(homedir(),'.satellite-classroom')
+await mkdir(dir,{recursive:true,mode:0o700})
+const accounts=join(dir,'accounts.json')
+if(process.argv[2]==='init'){
+ const keys=Object.fromEntries(['owner','host','student'].map(k=>[k,randomBytes(18).toString('base64url')]))
+ await writeFile(accounts,JSON.stringify(keys,null,2),{mode:0o600,flag:'wx'})
+ console.log('Private generated credentials saved to '+accounts)
+ process.exit(0)
+}
+let CLASSROOM_AUTH=process.env.CLASSROOM_AUTH
+if(!CLASSROOM_AUTH){
+ const source=JSON.parse(await readFile(accounts,'utf8').catch(()=>{throw Error('Run node classroom.mjs init before starting the server.')}))
+ const passwords=Object.values(source)
+ if(passwords.some(p=>p.length<20)||new Set(passwords).size!==3)throw Error('Three unique, randomly generated passwords are required.')
+ CLASSROOM_AUTH=JSON.stringify(Object.fromEntries(Object.entries(source).map(([k,v])=>[k,createHash('sha256').update(v).digest('hex')])))
+}
+const db=new DatabaseSync(join(dir,'lab.sqlite'))
+db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;')
+db.exec(await readFile(new URL('./schema.sql',import.meta.url),'utf8'))
+const DB={
+ prepare(query){
+   const s=db.prepare(query)
+   let args=[]
+   return {
+     bind(...params){args=params;return this},
+     run(){return {meta:s.run(...args)}},
+     all(){return {results:s.all(...args)}},
+     first(){return s.get(...args)}
+   }
+ },
+ batch(commands){
+   db.exec('BEGIN IMMEDIATE')
+   try{const results=commands.map(c=>c.run());db.exec('COMMIT');return results}
+   catch(e){db.exec('ROLLBACK');throw e}
+ }
+}
+async function asset(file){
+ try{return await readFile(new URL(file,import.meta.url),file.endsWith('html')?'utf8':undefined)}
+ catch{return null}
+}
 const port=Number(process.env.PORT||8080)
-const room=randomBytes(8).toString('hex')
-const classes={farms:4,fire:3,flood:2,bloom:3,rain:3,gravity:3,trees:3,et:3}
-const scenes=new Map()
-const types={html:'text/html',js:'text/javascript',jpg:'image/jpeg',png:'image/png',css:'text/css'}
-const event=data=>'data: '+JSON.stringify(data)+'\n\n'
-const server=http.createServer(async(req,res)=>{
- const end=(code,msg='')=>{res.writeHead(code);res.end(msg)}
+const host=process.env.HOST||'127.0.0.1'
+const server=createServer(async(req,res)=>{
  try{
- const url=new URL(req.url,'http://local'),path=url.pathname
- res.setHeader('X-Content-Type-Options','nosniff')
- res.setHeader('Referrer-Policy','no-referrer')
- res.setHeader('Cache-Control','no-store')
- if(path==='/'){
-   res.writeHead(302,{Location:'/classroom-preview.html?room='+room});return res.end()
- }
- if(path==='/class'){
-   const scene=url.searchParams.get('scene')
-   if(url.searchParams.get('room')!==room||!Object.hasOwn(classes,scene))return end(403)
-   if(!scenes.has(scene))scenes.set(scene,{people:new Map(),clients:new Set()})
-   const {people,clients}=scenes.get(scene)
-   if(req.method==='GET'){
-     if(clients.size>=150)return end(503)
-     res.writeHead(200,{'Content-Type':'text/event-stream','X-Accel-Buffering':'no'})
-     res.write(event({snapshot:[...people.values()]}))
-     clients.add(res)
-     const timer=setInterval(()=>res.write(': alive\n\n'),15000)
-     res.on('close',()=>{clearInterval(timer);clients.delete(res)})
-     return
-   }
-   if(req.method!=='POST'||req.headers['content-type']!=='application/json'||req.headers['sec-fetch-site']==='cross-site')return end(403)
-   let body=''
-   for await(const chunk of req){body+=chunk;if(body.length>3200000)return end(413)}
-   const {key,labels,vote}=JSON.parse(body)
-   if(!/^[a-f0-9]{32}$/.test(key)||typeof key!=='string')return end(400)
-   const id=createHash('sha256').update(room+scene+key).digest('hex').slice(0,16)
-   if(!people.has(id)&&people.size>=128)return end(429)
-   const person=people.get(id)||{id,name:'Student '+(people.size+1),labels:[]}
-   const patch={id,name:person.name}
-   if(labels!==undefined){
-     if(!Array.isArray(labels)||labels.length>196608||!labels.every(t=>Array.isArray(t)&&t.length===2&&t.every(Number.isInteger)&&t[0]>=0&&t[0]<262144&&t[0]%512<384&&t[1]>=0&&t[1]<classes[scene]))return end(400)
-     patch.labels=labels
-   }
-   if(vote!==undefined){
-     if(!Number.isInteger(vote)||vote<0||vote>2)return end(400)
-     patch.vote=vote
-   }
-   Object.assign(person,patch);people.set(id,person)
-   if(labels!==undefined||vote!==undefined){
-     const payload=event(patch)
-     for(const c of clients)if(c.writableLength>5000000)c.destroy();else c.write(payload)
-   }
-   return end(200,JSON.stringify(person))
- }
- if(!/^\/(classroom-preview\.html|advice\.html|(?:qr|lessons|live|observations|scales|nisar-data)\.js|lab\.css|(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png))$/.test(path))return end(404)
- const file=await readFile(new URL('.'+path,import.meta.url))
- res.setHeader('Content-Type',types[path.split('.').pop()]+'; charset=utf-8')
- if(/\.(png|jpg)$/.test(path))res.setHeader('Cache-Control','private, max-age=3600')
- res.end(file)
- }catch{end(400)}
+   const url=new URL(req.url,'http://localhost')
+   const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})})
+   const reply=await handle(request,{DB,CLASSROOM_AUTH},asset,req.socket.remoteAddress)
+   const headers=Object.fromEntries(reply.headers)
+   if(headers['set-cookie'])headers['set-cookie']=reply.headers.getSetCookie()
+   res.writeHead(reply.status,headers)
+   if(reply.body)Readable.fromWeb(reply.body).on('error',()=>res.destroy()).pipe(res)
+   else res.end()
+ }catch{res.writeHead(400);res.end()}
 })
-server.listen(port,'0.0.0.0',()=>{
- console.log('Open a Wi-Fi address below on the projector. Phones need the same reachable network.')
- console.log("Local test only http://localhost:"+port+"/")
- let interfaces={}
- try{interfaces=networkInterfaces()}catch{}
- for(const info of Object.values(interfaces).flat())if(info.family==='IPv4'&&!info.internal)console.log('http://'+info.address+':'+port+'/')
-})
+server.listen(port,host,()=>console.log('Satellite Lab listening on http://'+host+':'+server.address().port+'/'))

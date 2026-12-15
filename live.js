@@ -1,128 +1,166 @@
-const room=new URLSearchParams(location.search).get('room')
-const GC={source:'all',grid:true,maps:{},votes:{},busy:false}
-let GC_NAMES=[],stream,session=0,writing=Promise.resolve(),refreshTimer
-const keyBytes=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
-const liveKey='satellite:'+room
-let key=keyBytes()
-try{
- const storage=room?localStorage:sessionStorage
- key=storage.getItem(liveKey)||key
- storage.setItem(liveKey,key)
-}catch{}
+// Session identity is assigned by the server. QR codes contain only the mission and step.
+const GC={source:'all',grid:true,maps:{},votes:{},names:{},busy:false}
+let GC_NAMES=[],stream=null,session=0,writing=Promise.resolve(),refreshTimer
+const actionID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const waitFor=ms=>new Promise(r=>setTimeout(r,ms))
 function gcActive(){return !!missions[S.id]&&!missions[S.id].focus&&S.step===4}
 function gcKeys(source){return source==='mine'?[GC.who]:source==='single'?[$('#baseline').value]:GC_NAMES}
 function gcPaint(p,c){const m=GC.maps[GC.who];if(c<0)m.delete(p);else m.set(p,c)}
-function statusText(msg){
- for(const el of $$('.connection'))el.textContent=msg
+function statusText(msg){for(const el of $$('.connection'))el.textContent=msg}
+function gcPoll(){
+ window.renderClassPoll()
+ for(const button of $$('#gcPoll [data-vote]'))button.disabled=!!GC.savingVote||!GC.who
 }
-function receive(person,own=false){
+function encodeRuns(map){
+ const runs=[]
+ let last=null
+ for(const p of Array.from(map.keys()).sort((a,b)=>a-b)){
+   const c=map.get(p)
+   if(last&&last[2]===c&&p===last[0]+last[1])last[1]++
+   else runs.push(last=[p,1,c])
+ }
+ return runs
+}
+function decodeRuns(runs){
+ const m=new Map()
+ for(const [p,n,c] of runs)for(let i=0;i<n;i++)m.set(p+i,c)
+ return m
+}
+function receive(person,force=false){
  const id=person.id
  if(!GC.maps[id]){
-   GC_NAMES.push(id)
-   GC.maps[id]=new Map()
+   GC_NAMES.push(id);GC.maps[id]=new Map()
    GC.names[id]=person.name
    $('#baseline').add(new Option(person.name,id))
  }
- if(person.vote!=null)GC.votes[id]=person.vote
- if(person.labels&&(own||id!==GC.who))GC.maps[id]=new Map(person.labels)
+ if(person.vote!=null&&(!GC.savingVote||id!==GC.who||force))GC.votes[id]=person.vote
+ if(person.version<=(GC.versions[id]??-1)&&!force)return false
+ if(id===GC.who&&(GC.pending||GC.drawing)&&!force)return false
+ const changed=person.version>0||GC.maps[id].size>0
+ GC.maps[id]=decodeRuns(person.runs)
+ GC.versions[id]=person.version
+ return changed
 }
-function updateClass(){
- clearTimeout(refreshTimer)
+function updateClass(changed=true){
  gcPoll()
- if(!gcActive())return
- if(S.training||GC.drawing){refreshTimer=setTimeout(updateClass,180);return}
- gcSync(true)
+ if(changed)GC.stale=true
+ if(!gcActive()||!GC.stale)return
+ clearTimeout(refreshTimer)
+ if(S.training||GC.drawing){refreshTimer=setTimeout(()=>updateClass(false),180);return}
+ gcSync(true);syncModel()
 }
-function localRead(){
+let reloading=false
+async function classroomAPI(url,body){
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),10000)
  try{
- for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i)
-   if(!k.startsWith(GC.prefix))continue
-   const p=JSON.parse(localStorage.getItem(k))
-   if(/^[a-f0-9]{32}$/.test(p.id))receive({...p,name:'Student '+p.id.slice(0,4)},true)
- }
- }catch{statusText('Storage unavailable · this tab only')}
+   const result=await fetch(url,{signal:controller.signal,cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json','X-Classroom':'1'},body:JSON.stringify(body)}:{})})
+   if(result.status===401&&!reloading){reloading=true;location.reload()}
+   if(!result.ok)throw Object.assign(Error('Classroom unavailable'),{status:result.status})
+   return result.json()
+ }finally{clearTimeout(timeout)}
 }
-addEventListener('storage',e=>{if(GC.prefix&&e.key?.startsWith(GC.prefix)){localRead();updateClass()}})
-async function post(url,payload){
- const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,...payload})})
- if(!res.ok)throw Error('Classroom unavailable')
- return res.json()
-}
-function gcSave(voting=false){
- const id=GC.who,labels=[...GC.maps[id]],vote=GC.votes[id]
- if(!room){
-   try{localStorage.setItem(GC.prefix+id,JSON.stringify({id,labels,vote}))}catch{statusText('Unable to save. Export your labels.')}
-   return
+async function submit(url,data){
+ const body={id:actionID(),...data}
+ for(let i=0;;i++){
+   try{return await classroomAPI(url,body)}
+   catch(e){if(i>=2||e.status<500)throw e;await waitFor(400*2**i)}
  }
- const url=GC.url,serial=session
- writing=writing.then(()=>post(url,voting?{vote}:{labels})).catch(()=>{
-   if(serial===session)statusText('Update failed. Check Wi-Fi and submit your vote or stroke again.')
+}
+function reportConnection(){
+ if(GC.failure)statusText(GC.failure)
+ else if(GC.disconnected)statusText('Connection lost · retrying…')
+ else if(GC.who)statusText((GC.pending||GC.savingVote?'Saving…':'Live')+' · '+GC.names[GC.who])
+}
+async function gcVote(vote){
+ if(!GC.who||GC.savingVote||!missions[S.id])return
+ const serial=session
+ GC.savingVote=true;GC.failure='';gcPoll();reportConnection()
+ try{
+   const result=await submit(GC.url,{action:'vote',vote})
+   if(serial===session)GC.votes[GC.who]=result.vote
+ }catch{
+   if(serial===session)GC.failure='Vote unconfirmed. Check your connection and vote again.'
+ }finally{if(serial===session){GC.savingVote=false;gcPoll();reportConnection()}}
+}
+function gcSave(){
+ const id=GC.who
+ if(!id||!GC.maps[id]||!gcActive())return
+ const url=GC.url,serial=session,versions=GC.versions,runs=encodeRuns(GC.maps[id])
+ GC.pending++;GC.failure='';reportConnection()
+ writing=writing.then(async()=>{
+   try{
+     const result=await submit(url,{action:'labels',runs,version:versions[id]||0})
+     versions[id]=result.version
+   }catch(e){
+     if(serial===session){
+       GC.failure=e.status===409?'Another tab changed this map. Reload before painting again.':'Labels not confirmed. Make another stroke to retry.'
+       if(e.status===409){GC.who=null;gcPoll();syncModel()}
+     }
+   }finally{if(serial===session){GC.pending--;reportConnection()}}
  })
 }
 async function joinScene(id){
  const serial=++session
  stream?.close();clearTimeout(refreshTimer)
  GC_NAMES=[]
- Object.assign(GC,{maps:{},names:{},votes:{},who:null,prefix:null,drawing:false,source:'all'})
- $('#baseline').replaceChildren()
- $('#gcSource').value='all'
+ Object.assign(GC,{maps:{},names:{},versions:{},votes:{},who:null,drawing:false,source:'all',pending:0,savingVote:false,stale:true,failure:'',disconnected:false})
+ $('#baseline').replaceChildren();$('#gcSource').value='all'
  if(!missions[id])return
  showLesson(id)
- if(!room){
-   GC.who=key;GC.prefix='orbit-v3:'+id+':'
-   localRead()
-   receive({id:key,name:'Student '+key.slice(0,4)})
-   statusText('Practice mode · votes and labels stay in this browser. Start classroom.mjs and open its Wi-Fi address to display live QR codes.')
-   updateClass()
-   return
- }
  statusText('Connecting to class…')
- const url=GC.url='/class?'+new URLSearchParams({room,scene:id})
+ const url=GC.url='/class?scene='+encodeURIComponent(id)
+ let cursor=0,timer,joined=false,retries=0
+ stream={close(){clearTimeout(timer)}}
+ const join={id:actionID(),action:'join'}
+ async function poll(){
+   if(serial!==session)return
+   try{
+     if(!joined){
+       const me=await classroomAPI(url,join)
+       if(serial!==session)return
+       GC.who=me.id;receive(me,true);joined=true
+       updateClass()
+     }
+     const patch=await classroomAPI(url+'&since='+cursor)
+     if(serial!==session)return
+     let changed=false
+     for(const person of patch.people)changed=receive(person)||changed
+     cursor=patch.cursor
+     if(patch.people.length)updateClass(changed)
+     GC.disconnected=false;retries=0
+   }catch{
+     if(serial!==session)return
+     GC.disconnected=true;retries++
+   }
+   reportConnection()
+   timer=setTimeout(poll,retries?Math.min(10000,600*2**retries):document.hidden?5000:1100)
+ }
+ await writing
+ poll()
+}
+async function exportLabels(){
+ if(window.classRole!=='owner'||!gcActive())return
+ const sc=S.scene,scene=S.id
  try{
    await writing
-   const me=await post(url,{})
-   if(serial!==session)return
-   GC.who=me.id
-   receive(me,true)
-   stream=new EventSource(url)
-   stream.onerror=()=>{if(serial===session)statusText('Connection lost · reconnecting…')}
-   stream.onmessage=e=>{
-     if(serial!==session)return
-     const msg=JSON.parse(e.data)
-     if(msg.snapshot){
-       msg.snapshot.forEach(p=>receive(p))
-       statusText('Live · '+me.name+' · same room on all devices')
-     }else receive(msg)
-     if(msg.snapshot||msg.labels&&msg.id!==GC.who)updateClass()
-     else gcPoll()
-   }
- }catch{if(serial===session)statusText('Could not join. Open the address printed by classroom.mjs.')}
-}
-function gcPoll(){
- const lesson=missions[S.id]
- if(!lesson)return
- const votes=Object.values(GC.votes)
- $('#gcPoll').innerHTML=lesson.options.map((opt,i)=>{
-   const count=votes.filter(v=>v===i).length
-   return '<button class="btn sm" data-vote="'+i+'" aria-pressed="'+(GC.votes[GC.who]===i)+'"><span>'+opt+'</span><b>'+count+'</b></button><div class="gc-track"><i style="width:'+100*count/Math.max(1,votes.length)+'%"></i></div>'
- }).join('')
- $('#voteCount').textContent=votes.length+(votes.length===1?' response':' responses')+' · change your vote anytime'
+   const {people}=await classroomAPI('/api/labels?scene='+scene)
+   gcDownload('geoclub-'+scene+'.json',{scene,item:sc.after.item,bbox:bboxOf(sc),size:SIZE,classes:sc.classes,
+    maps:Object.fromEntries(people.map(p=>[p.name,[...decodeRuns(p.runs)]])),votes:Object.fromEntries(people.map(p=>[p.name,p.vote]))})
+ }catch{statusText('Export failed. Check your connection and try again.')}
 }
 function codeFor(el,id,step){
  el.replaceChildren()
- if(!room)return
- const target=new URL(location.href)
- target.search='?room='+encodeURIComponent(room)
+ if(!window.classHost)return
+ const target=new URL('/',location.origin)
  target.hash=id+'/'+step
  const qr=qrcode(0,'M');qr.addData(target.href);qr.make()
  const a=document.createElement('a')
  a.href=target.href;a.innerHTML=qr.createSvgTag(4,16)
  a.title='Join this activity'
  el.append(a,document.createTextNode(step===4?'Scan to label this map':'Scan to vote'))
- if(['localhost','127.0.0.1'].includes(location.hostname))el.append(' · Use the Wi-Fi address for phones')
+ if(['localhost','127.0.0.1'].includes(location.hostname))el.append(' · Local test link')
 }
-
 // Map each zoomed pixel to its fixed position on the original classroom grid.
 function sharedGrid(sc,v){
  if(v.grid)return v.grid

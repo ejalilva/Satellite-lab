@@ -1,0 +1,8 @@
+# Private local classroom state and configuration
+.satellite-classroom/
+accounts.json
+*.sqlite*
+.env
+.env.*
+.dev.vars*
+node_modules/

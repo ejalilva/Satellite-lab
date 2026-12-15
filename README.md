@@ -1,4 +1,6 @@
-> **GeoClub classroom version** — see [CLASSROOM.md](CLASSROOM.md) for live QR polls, shared training, and all eight missions. The instructions below cover the original index.html only.
+> **GeoClub classroom** · Read [CLASSROOM.md](CLASSROOM.md) for the password-protected server, live polls, activity log and shared maps. It requires Node.js 22.13 or later for local use. Open the server URL to use the classroom. Static GitHub Pages cannot provide authentication or shared data.
+>
+> The rest of this README describes the separate, original `index.html` demo.
 
 # Borrow a satellite
 
@@ -11,7 +13,7 @@ ends on careers.
 The files:
 
 - `index.html`: the lab.
-- `photos/` (optional): copies of the three opening photos, see "The opening photos" below.
+- `photos/` (included): copies of the three opening photos, see "The opening photos" below.
 - `advice.html`: four pieces of career advice for students to read later, each with a
   picture or a video. The last screen of the lab links to it. Edit the wording directly in
   the file. Two pictures load from ehsanjalilvand.com and two videos from YouTube.
@@ -90,7 +92,7 @@ the photos independent of other sites, save these three files into `photos/` wit
 
 | Save as | From | Credit |
 | --- | --- | --- |
-| `photos/flower-visible-uv.jpg` | https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg | Plantsurfer, CC BY-SA |
+| `photos/flower-visible-uv.jpg` | https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg | Plantsurfer, [CC BY-SA 2.0 UK](https://creativecommons.org/licenses/by-sa/2.0/uk/), original file |
 | `photos/hands-visible.jpg` | https://www.spitzer.caltech.edu/system/avm_images/binaries/2152/larger/sig08-004a.jpg | NASA/JPL-Caltech/R. Hurt (SSC) |
 | `photos/hands-infrared.jpg` | https://www.spitzer.caltech.edu/system/avm_images/binaries/2156/larger/sig08-004b.jpg | NASA/JPL-Caltech/R. Hurt (SSC) |
 

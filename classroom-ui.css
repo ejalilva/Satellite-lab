@@ -1,0 +1,62 @@
+.class-session,.class-log-top,.class-log-actions,.class-log-actions label {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+}
+.class-session {
+  padding-block:10px;
+  color:var(--ink2);
+  font-size:14px;
+  border-bottom:1px solid var(--line);
+}
+.class-role{color:var(--ink);font-size:15px}
+.class-status{margin-right:auto}
+.class-status:not(:empty)::before {
+  content:"";
+  display:inline-block;
+  margin-right:6px;
+  background:var(--water);
+  width:.6em;
+  height:.6em;
+  border-radius:50%;
+}
+.class-error{color:#a32126;font-weight:600}
+.class-error:empty{display:none}
+.class-status.class-error::before{background:currentColor}
+html[data-look="poster"] .class-error{color:#ffca89}
+.class-session button:disabled,.class-log button:disabled{cursor:progress;opacity:.7}
+.class-log {
+  width:min(1170px,96vw);
+  max-width:96vw;
+  max-height:92dvh;
+  padding:clamp(14px,3vw,28px);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  color:var(--ink);
+  overflow:auto;
+}
+.class-log[open]{display:flex;flex-direction:column;gap:12px}
+.class-log::backdrop{background:#020c18bb}
+.class-log-top{justify-content:space-between}
+.class-log-top h2{font-size:clamp(26px,3vw,42px)}
+.class-log-note,.class-log-status,.class-log-actions{font-size:15px}
+.class-log-note{color:var(--ink2)}
+.class-log-actions label{margin-right:auto;cursor:pointer;gap:7px}
+.class-log-actions input[type="checkbox"]{width:17px;height:17px;margin:0;accent-color:var(--water)}
+.class-log-scroll{overflow:auto;min-height:130px;border:1px solid var(--line);border-radius:var(--r)}
+.class-log table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;text-align:left;font-size:14px}
+.class-log th,.class-log td{padding:10px 12px;overflow-wrap:anywhere;border-bottom:1px solid var(--line);vertical-align:top}
+.class-log th{position:sticky;top:0;background:var(--soft);color:var(--ink)}
+.class-log td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.class-log td:last-child{width:33%;color:var(--ink2)}
+.class-log tr:nth-child(2n){background:var(--card)}
+@media(max-width:600px){
+ .class-session{gap:7px;font-size:13px}
+ .class-session .btn.sm{padding:6px 9px}
+ .class-role{margin-right:auto;font-size:14px}
+ .class-status,.class-session .class-error{order:2;width:100%}
+ .class-log-top h2{font-size:23px}
+ .class-log-actions label{font-size:14px}
+}

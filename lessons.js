@@ -27,7 +27,7 @@ mission('bloom','lake','Which part of Lake Erie has the strongest chlorophyll si
  `<h3>What can a mantis shrimp see?</h3>${photo('shrimp','Peacock mantis shrimp with stalked eyes')}
  <small>${link('https://commons.wikimedia.org/wiki/File:Odontodactylus_scyllarus_R%C3%A9union.jpg','Cédric Péneau')} · resized · ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</small>
  <p>We have three types of color cones. Some mantis shrimp have twelve kinds of color receptors. Does having more detectors always mean finer color discrimination?</p>
- <details><summary>Watch the mantis shrimp · Deep Look</summary><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/Lm1ChtK9QDU" title="Deep Look mantis shrimp" allowfullscreen></iframe>${link('https://www.youtube.com/watch?v=Lm1ChtK9QDU','Open video on YouTube')}</details>
+ <details><summary>Watch the mantis shrimp · Deep Look</summary><iframe loading="lazy" referrerpolicy="strict-origin" src="https://www.youtube-nocookie.com/embed/Lm1ChtK9QDU" title="Deep Look mantis shrimp" allowfullscreen></iframe>${link('https://www.youtube.com/watch?v=Lm1ChtK9QDU','Open video on YouTube')}</details>
  <h3>Zoom in with Landsat 9</h3>${photo('lake','Green bloom in western Lake Erie')}
  ${link(NA_CASES[4].source,'Landsat 9 · Lake Erie · August 13, 2024')}
  <p>Trace a swirl. Landsat resolves small features in broad bands. PACE’s Ocean Color Instrument splits light into hundreds of narrow channels, helping scientists distinguish pigment signatures across larger pixels.</p>

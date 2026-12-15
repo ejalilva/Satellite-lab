@@ -11,6 +11,8 @@ const stormTime=i=>new Date(Date.UTC(2024,8,26,i*2)).toISOString().slice(5,16).r
 function stopObservation(){
  if(observation){clearInterval(observation.timer);cancelAnimationFrame(observation.raf)}
  observation=null
+ // A superseded image request exits before it can release this shared panel.
+ $('#fieldStage').inert=false
 }
 function loadLayer(file){
  return new Promise((resolve,reject)=>{

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Borrow a satellite · Collaboration preview</title>
+<title>Satellite Lab · GeoClub</title>
+<script>/*SESSION_ROLE*/</script>
 <meta name="description" content="A hands-on lab: pick a real problem, look at it through a satellite, and teach a computer to map it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -349,7 +350,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="lab.css">
-</head>
+<link rel="stylesheet" href="polls.css"><link rel="stylesheet" href="classroom-ui.css"></head>
 <body>
 
 <header class="top">
@@ -413,7 +414,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
             <button data-show="a" data-nm="550" aria-pressed="true" data-cap="A monkeyflower, the way you see it.">You</button><button data-show="b" data-nm="350" aria-pressed="false" data-cap="The same flower in ultraviolet. The dark patch points bees to the nectar. Mantis shrimp see ultraviolet too. You can't.">A bee</button>
           </div><button class="ibtn" aria-expanded="false" aria-controls="infoBee" aria-label="More about how bees and other animals see color">i</button></div>
           <figcaption>A monkeyflower, the way you see it.</figcaption>
-          <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg" target="_blank" rel="noopener">Plantsurfer, Wikimedia Commons, CC BY-SA</a></small>
+          <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Mimulus_nectar_guide_UV_VIS.jpg" target="_blank" rel="noopener">Plantsurfer, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/uk/" target="_blank" rel="noopener">CC BY-SA 2.0 UK</a> · halves shown separately</small>
         </figure>
         <figure class="shot">
           <div class="pic" data-show="a">
@@ -602,7 +603,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <div class="row"><label>Show labels from <select id="gcSource"><option value="all">All students</option><option value="mine">Just me</option></select></label></div>
 <div class="row"><button class="btn sm" id="gcRgb">RGB</button><button class="btn sm" id="gcCir">Color infrared</button><button class="btn sm" id="gcSwir">SWIR</button><button class="btn sm" id="gcGrid">Toggle grid</button></div>
 <div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="connection small" role="status">Local data only.</p>
-<div class="row"><button class="btn sm" id="gcExport">Export class labels</button><button class="btn sm" id="gcReset">Clear my labels</button></div><p class="small">Overlapping labels use majority vote; ties are excluded. A labeled pixel is not necessarily an independent field sample.</p></div>
+<div class="row"><button class="btn sm" id="gcExport" hidden>Export class labels</button><button class="btn sm" id="gcReset">Clear my labels</button></div><p class="small">Overlapping labels use majority vote; ties are excluded. A labeled pixel is not necessarily an independent field sample.</p></div>
 
         <p>A cut-off picked by hand fits one image. Machine learning turns it around: you give examples, and the computer works out the rule.</p>
         <div class="box">
@@ -623,7 +624,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           </div>
         </div>
         <p class="ask" id="teachHint"></p>
-<div class="gc-panel" id="gcCompareBox" hidden><p class="gc-tag">Compare predictions</p><h3>One student vs. multiple students</h3><label>Single student <select id="baseline"></select></label><p class="small">Compare this student with the pooled class, including that student. Use the same algorithm and nine bands. Label at least two matching classes.</p>
+<div class="gc-panel" id="gcCompareBox" hidden><p class="gc-tag">Compare predictions</p><h3>One student vs. multiple students</h3><label>Single student <select id="baseline"></select></label><p class="small">Compare this student with the pooled class, including that student. Both models use the same algorithm and nine bands. The comparison uses only classes labeled by both groups and needs at least two.</p>
 <div class="row"><select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select><label><input type="checkbox" id="gcEqual"> Equal count per class</label><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status">No reference dataset is bundled. Model agreement and training fit are not independent accuracy.</p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
 <details><summary>Reference data</summary><p class="small">A future independent reference should match this scene's date, label definitions and 512 × 512 grid. Evaluate on the unpaintable east quarter, preferably by field or spatial block. No accuracy is reported until a reference is available.</p></details></div>
         <div class="box" id="learners" hidden>
@@ -1134,14 +1135,16 @@ function clampView(sc,lat,lon,km){
   const full=bboxOf(sc), dLat=km/2/110.574, dLon=km/2/(111.32*Math.cos(lat*Math.PI/180));
   return {lat:Math.min(full[3]-dLat,Math.max(full[1]+dLat,lat)), lon:Math.min(full[2]-dLon,Math.max(full[0]+dLon,lon)), km:+km.toFixed(2)};
 }
+let viewRequest=0;
 async function zoomTo(v){
-  const sc=S.scene, tok=S.token, w=curWhich();
+  const sc=S.scene, request=++viewRequest, w=curWhich();
   S.zoomPick=false; syncZoom(); hideFail();
   if(!hasImg(sc,v,w)){
     busy(v ? "Downloading a sharper image…" : "Downloading the image…");
-    try{ await getImg(sc,v,w); }catch(e){ busy(false); if(tok===S.token) fail(e.message, ()=>zoomTo(v)); return; }
-    busy(false); if(tok!==S.token) return;
+    try{ await getImg(sc,v,w); }catch(e){ if(request===viewRequest){ busy(false); fail(e.message, ()=>zoomTo(v)); } return; }
+    if(request!==viewRequest) return;
   }
+  busy(false);
   S.view=v; S.pins=[]; if(gcActive())gcSync(false); refresh();
 }
 function zoomAt(fx,fy){
@@ -1415,9 +1418,22 @@ function finishSample(sm){
 function gather(sc){
   const K=sc.classes.length, imgs=allImgs(sc), I=[], P=[], Y=[];
   imgs.forEach((img,ii)=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0 && c<K){ I.push(ii); P.push(p); Y.push(c); } } });
-  const step=Math.max(1,Math.ceil(P.length/4000)), n=Math.ceil(P.length/step);
+  const n=Math.min(4000,P.length);
   const si=new Int32Array(n), sp=new Int32Array(n), y=new Uint8Array(n);
-  for(let i=0;i<n;i++){ const j=i*step; si[i]=I[j]; sp[i]=P[j]; y[i]=Y[j]; }
+  // Keep even a one-pixel class. Fill the remaining seats by a reproducible random draw.
+  const indices=[];
+  if(P.length>n){
+    const seen=new Set(), pool=[], rnd=rng(19);
+    for(let i=0;i<P.length;i++){
+      if(seen.has(Y[i]))pool.push(i);
+      else {seen.add(Y[i]);indices.push(i);}
+    }
+    while(indices.length<n){
+      const j=Math.floor(rnd()*pool.length);
+      indices.push(pool[j]);pool[j]=pool[pool.length-1];pool.pop();
+    }
+  }
+  for(let i=0;i<n;i++){ const j=indices[i]??i; si[i]=I[j]; sp[i]=P[j]; y[i]=Y[j]; }
   return finishSample({K, imgs, base:sc._after, total:P.length, n, si, sp, y});
 }
 // Two ways to make the job harder, as real projects do.
@@ -1555,7 +1571,7 @@ async function runTraining(){
     $("#mlRead").innerHTML=`Round ${r+1} of ${L.rounds}<small>${esc(L.note(r))} It matches ${S.model.fit}% of your examples.</small>`;
     render();
     if(!calm && r<L.rounds-1) await sleep(300);
-    if(tok!==S.token){ S.training=false; return; }
+    if(tok!==S.token)return;
   }
   S.models[kind]=S.model; S.training=false; syncModel();
 }
@@ -1567,7 +1583,7 @@ async function compareAll(){
   S.training=true; syncModel();
   for(const k of Object.keys(KINDS)){ if(S.models[k]) continue;
     $("#cmpSay").textContent=`Training the ${KINDS[k].name.toLowerCase()}…`; await sleep(40);
-    if(tok!==S.token){ S.training=false; return false; }
+    if(tok!==S.token)return false;
     S.models[k]=trainQuietly(k,sm); }
   S.training=false; S.cmp=true; useModel(); syncModel();
   return true;
@@ -1580,7 +1596,7 @@ async function runStress(type){
   S.training=true; syncModel(); const models={};
   for(const k of Object.keys(KINDS)){
     $("#stSay").textContent=`Training the ${KINDS[k].name.toLowerCase()} again…`; await sleep(40);
-    if(tok!==S.token){ S.training=false; return; }
+    if(tok!==S.token)return;
     models[k]=trainQuietly(k,sm); }
   S.training=false; S.stress={type,models,n:sm.n}; S.showPred=true; useModel(); syncModel();
 }
@@ -1674,7 +1690,18 @@ function syncCompare(){
 }
 // The checklist, the Train button and the readout. Training itself only happens in runTraining.
 function syncModel(){
-  const sc=S.scene; if(!sc || !sc._after) return;
+  const sc=S.scene;
+  const ready=!!sc?._after&&(!gcActive()||!!GC.maps[GC.who]);
+  for(const id of ["clearLab","gcReset","gcSource","gcCompare","baseline","gcAlg","gcEqual"]){
+    $("#"+id).disabled=!ready||S.training;
+  }
+  if(!ready){
+    $("#trainBtn").disabled=$("#vMap").disabled=true;
+    $("#learners").hidden=$("#mlHow").hidden=true;
+    $("#mlRead").textContent=sc?._after?"Waiting to join the class…":"Waiting for the image…";
+    for(const id of ["td1","td2","td3"])$("#"+id).classList.remove("done");
+    return;
+  }
   const count=labelCount(sc), have=count.filter(n=>n>0).length, need=sc.classes.filter((c,k)=>!count[k]);
   $("#td1").classList.toggle("done",have>=1); $("#td2").classList.toggle("done",have>=2); $("#td3").classList.toggle("done",!!S.model && !S.dirty && !S.training);
   const btn=$("#trainBtn"); btn.disabled = have<2 || S.training; btn.textContent = S.training ? "Training…" : S.model ? "Train again" : "Train the computer";
@@ -1978,6 +2005,19 @@ function fillScene(){
   $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===S.which)));
 }
 function setStep(n, quiet){
+  ++viewRequest
+  if(n===0||S.scene?._after)busy(false)
+  if(S.training&&n!==4){
+    ++S.token
+    S.training=GC.busy=false
+    dropModels()
+  }
+  if(n===0){
+    ++S.token
+    S.id=S.scene=S.view=null
+    dropModels()
+    stream?.close();stream=null;session++
+  }
   if(n>0&&n<6&&!S.scene)n=0
   const short=!!missions[S.id]?.focus
   if(short&&n>1&&n<6)n=1
@@ -1992,7 +2032,6 @@ function setStep(n, quiet){
   $("#missionActions").hidden=short
   $(".steps [data-go='1'] span").textContent=short&&n?S.scene.instrument:"Look"
 
-  if(n===0){stream?.close();stream=null;session++}else if(S.step===0&&room&&GC.who&&!stream&&missions[S.id])joinScene(S.id)
   if(n===1&&short&&!observation)openObservation(S.id)
   if(n!==1){$('#evidence').querySelectorAll('video').forEach(v=>v.pause());const frame=$('#evidence iframe');if(frame&&frame.parentNode.open){frame.parentNode.open=false;frame.src=frame.src}}
   $('#opening').hidden=!missions[S.id]
@@ -2000,7 +2039,14 @@ function setStep(n, quiet){
   $('#fieldStage').hidden=!focusedStage
   $('.stage .frame').hidden=focusedStage
   $('.stage .under').hidden=focusedStage
-  S.step=n; S.zoomPick=false; if(gcActive()) S.which="after";
+  S.step=n; S.zoomPick=false;
+  if(gcActive()){
+    if(S.which!=="after")S.pins=[];
+    S.which="after";
+    // A Before-only zoom has no matching After grid. Never paint a full image with zoom coordinates.
+    if(S.view&&!hasImg(S.scene,S.view,"after"))S.view=null;
+    $$("#when button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===S.which)));
+  }
   $("#pick").hidden=n!==0; $("#lab").hidden=!(n>=1&&n<=5); $("#you").hidden=n!==6;
   $$(".steps button").forEach(b=>{ const g=+b.dataset.go; b.toggleAttribute("aria-current",false); if(g===n) b.setAttribute("aria-current","step");
     b.classList.toggle("done",g<n); b.parentElement.hidden=g>1&&g<6&&short&&n!==0; b.disabled = g>0 && g<6 && !S.scene; });
@@ -2012,7 +2058,7 @@ function setStep(n, quiet){
     hideFail();
     if(n===2) syncLens();
     if(n===3){ if(!S.ix) setIndex(S.scene.index); else syncIndex(false); }
-    if(n===4){ if(gcActive()) gcSync(false); syncModel(); syncGroups(); }
+    if(n===4){ if(gcActive()) gcSync(!!GC.stale); syncModel(); syncGroups(); }
     $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive(); if(gcActive())$("#when").hidden=true;
     if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
     if(!short){setChip(); syncZoom(); render();}
@@ -2044,6 +2090,9 @@ async function ensureAfter(sc){
 async function start(id, step){
   const sc=SCENES[id]; if(!sc) return setStep(0);
   const tok=++S.token;
+  busy(false)
+  GC.busy=false
+  GC.lastShown=null
   $("#gcMaps").hidden=true
   $("#gcProgress").replaceChildren()
   for(const el of ["#gcTotal","#gcContributors","#gcConflicts"])$(el).textContent="0"
@@ -2068,14 +2117,16 @@ async function start(id, step){
   fillScene(); setStep(S.step, true);
 }
 async function setWhich(w){
-  const sc=S.scene; if(!sc.before) return;
+  const sc=S.scene; if(!sc?.before||gcActive()) return;
+  const request=++viewRequest;
   const v=viewOn() ? S.view : null;
   if(!hasImg(sc,v,w)){
-    const tok=S.token; busy(w==="before" ? "Downloading the earlier image…" : "Downloading the later image…");
+    busy(w==="before" ? "Downloading the earlier image…" : "Downloading the later image…");
     try{ await getImg(sc,v,w); }
-    catch(e){ busy(false); if(tok===S.token) fail(e.message, ()=>setWhich(w)); return; }
-    busy(false); if(tok!==S.token) return;
+    catch(e){ if(request===viewRequest){busy(false);fail(e.message, ()=>setWhich(w));} return; }
+    if(request!==viewRequest||gcActive())return;
   }
+  busy(false);
   S.which=w; S.pins=[];
   $$("#when button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.w===w)));
   refresh();
@@ -2097,7 +2148,7 @@ function buildPick(){
     <form class="placeform" id="placeForm"><input id="placeIn" aria-label="Town name, or latitude and longitude" placeholder="Greenbelt, Maryland" autocomplete="off"><button class="btn go">Find it</button><button class="btn" type="button" id="geo">Use my location</button></form>
     <div class="hits" id="hits" aria-live="polite"></div></div>`;
 }
-function goPlace(lat,lon,name){
+function goPlace(lat,lon,name,step=1){
   SCENES.myplace={ q:"What does my town look like from orbit?", where:"", tag:"Your place", color:"#0F1E36", place:name, lat, lon, km:12, after:null,
     look:`${name}, on the clearest day Sentinel-2 has seen in the last four months. Press + to zoom until each dot is one 10 meter pixel. You can find parks, big buildings and highways, but not your front door.`,
     ask:"Find a place you know. What gives it away: its color, its shape, or what is next to it?",
@@ -2108,7 +2159,7 @@ function goPlace(lat,lon,name){
     heat:"Pavement and roofs get much hotter than parks and water. City planners use maps like this to decide where to plant trees.",
     why:"Cities use images like these to track trees, pavement and heat, block by block." };
   try{ sessionStorage.setItem("sat-place", JSON.stringify({lat,lon,name})); }catch(e){}
-  start("myplace",1);
+  start("myplace",step);
 }
 async function findPlace(q){
   const hits=$("#hits"); q=q.trim(); if(!q) return;
@@ -2140,8 +2191,32 @@ async function preflight(){
 }
 
 function gcMerged(source){const counts=new Map(),out=new Map();let ties=0;for(const k of gcKeys(source))for(const [p,c] of GC.maps[k]){if(!counts.has(p))counts.set(p,[0,0,0,0]);counts.get(p)[c]++;}for(const [p,v] of counts){const hi=Math.max(...v);if(v.filter(x=>x===hi).length>1)ties++;else out.set(p,v.indexOf(hi));}return {out,ties};}
-function gcSync(changed){if(!GC.maps[GC.who]||!gcActive()||!S.scene._after)return;const img=S.scene._after,m=gcMerged(GC.source),a=gcMerged("all");img.lab=new Int8Array(N).fill(-1);for(const [p,c] of m.out)if(img.valid[p])img.lab[p]=c;img.fresh=null; if(S.view){ const z=curImg(); if(z&&z!==img){z.lab=new Int8Array(N).fill(-1);for(let p=0;p<N;p++)if(z.valid[p])z.lab[p]=img.lab[gcCanonical(p)];z.fresh=null;} } $("#gcTiles").hidden=!GC.grid||!!S.view;
-if(changed){dropModels();S.showPred=false;$("#gcMaps").hidden=true;$("#gcCompareStatus").textContent="Labels or settings changed. Train both models again.";}
+function gcSync(changed){
+  if(!GC.maps[GC.who]||!gcActive()||!S.scene._after)return;
+  const img=S.scene._after,a=gcMerged("all"),m=GC.source==="all"?a:gcMerged(GC.source);
+  GC.stale=false;
+  img.lab=new Int8Array(N).fill(-1);
+  let different=GC.lastShown?.size!==m.out.size;
+  for(const [p,c] of m.out){
+    if(img.valid[p])img.lab[p]=c;
+    if(!different&&GC.lastShown.get(p)!==c)different=true;
+  }
+  GC.lastShown=m.out;
+  img.fresh=null;
+  if(S.view){
+    const z=curImg();
+    if(z&&z!==img){
+      z.lab=new Int8Array(N).fill(-1);
+      for(let p=0;p<N;p++)if(z.valid[p])z.lab[p]=img.lab[gcCanonical(p)];
+      z.fresh=null;
+    }
+  }
+  $("#gcTiles").hidden=!GC.grid||!!S.view;
+  if(changed){
+    if(different){dropModels();S.showPred=false;}
+    if(!$("#gcMaps").hidden)$("#gcCompareStatus").textContent="Class labels changed. Train both models again.";
+    $("#gcMaps").hidden=true;
+  }
 const baseline=$("#baseline")
 if(!GC.maps[baseline.value]?.size)baseline.value=GC_NAMES.find(k=>GC.maps[k].size)||GC.who
 $("#gcTotal").textContent=a.out.size.toLocaleString();$("#gcConflicts").textContent=a.ties;$("#gcContributors").textContent=GC_NAMES.filter(k=>GC.maps[k].size>0).length;
@@ -2151,14 +2226,55 @@ if(changed)syncModel();gcPoll();render();}
 function gcDownload(name,data){const b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function gcSample(map,quotas,seed){const img=S.scene._after,by=S.scene.classes.map(()=>[]),r=rng(seed);for(const [p,c] of map)if(img.valid[p]&&p%SIZE<384)by[c].push(p);const P=[],Y=[];by.forEach((a,k)=>{a.sort((x,y)=>x-y);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const n=Math.min(a.length,quotas[k]);for(let i=0;i<n;i++){P.push(a[i]);Y.push(k);}});return finishSample({K:by.length,imgs:[img],base:img,total:map.size,n:P.length,si:new Int32Array(P.length),sp:Int32Array.from(P),y:Uint8Array.from(Y)});}
 async function gcCompare(){
- if(!gcActive()||!S.scene._after||S.training||GC.busy)return;if(GC_NAMES.filter(k=>GC.maps[k].size).length<2){$("#gcCompareStatus").textContent="Two students need to paint first.";return}const a=gcMerged("single").out,b=gcMerged("all").out,img=S.scene._after;
- const count=m=>{const v=S.scene.classes.map(()=>0);for(const [p,c] of m)if(img.valid[p]&&p%SIZE<384)v[c]++;return v;};const ca=count(a),cb=count(b),status=$("#gcCompareStatus"),kind=$("#gcAlg").value;
- if(ca.filter(n=>n>0).length<2||ca.some((n,k)=>(n>0)!==(cb[k]>0))){status.textContent="Both label sources need at least two of the same classes. Label those classes before comparing.";return;}
- const equal=$("#gcEqual").checked,qa=ca.map((n,k)=>Math.min(n,equal?cb[k]:n,1000)),qb=cb.map((n,k)=>Math.min(n,equal?ca[k]:n,1000));
- GC.busy=true;S.training=true;$("#gcCompare").disabled=true;$("#gcMaps").hidden=true;status.textContent="Training the two real models in this browser…";const token=S.token;
- try{await sleep(45);const sa=gcSample(a,qa,41),sb=gcSample(b,qb,42);if(!sa||!sb)throw Error("Insufficient samples");const ma=trainQuietly(kind,sa),mb=trainQuietly(kind,sb),pa=predict(img,ma).out,pb=predict(img,mb).out;if(token!==S.token||!gcActive())return;
- drawThumb($("#gcMapA"),pa);drawThumb($("#gcMapB"),pb);$("#gcCapA").textContent=GC.names[$("#baseline").value]+" · "+sa.n+" sampled pixels · "+ma.fit+"% training fit";$("#gcCapB").textContent="All students · "+sb.n+" sampled pixels · "+mb.fit+"% training fit";let same=0,total=0;for(let p=0;p<N;p++)if(img.valid[p]&&p%SIZE>=384){total++;if(pa[p]===pb[p])same++;}$("#gcMaps").hidden=false;status.textContent=KINDS[kind].name+" · "+(equal?"Equal sample counts per class. ":"Up to 1,000 samples per class. ")+(total?Math.round(100*same/total)+"% prediction agreement on the held-out east quarter. ":"No valid holdout pixels. ")+"Agreement and training fit are not independent accuracy; reference labels are needed.";
- }catch(e){status.textContent="Comparison failed: "+e.message;}finally{GC.busy=false;S.training=false;$("#gcCompare").disabled=false;if(gcActive())syncModel();}
+  if(!gcActive()||!S.scene._after||!GC.maps[GC.who]||S.training||GC.busy)return;
+  const status=$("#gcCompareStatus"),kind=$("#gcAlg").value,student=$("#baseline").value;
+  if(GC_NAMES.filter(k=>GC.maps[k].size).length<2||!GC.maps[student]?.size){
+    status.textContent="Choose a student who has painted. The class needs at least two contributors.";
+    return;
+  }
+  const a=gcMerged("single").out,b=gcMerged("all").out,img=S.scene._after;
+  const count=m=>{
+    const v=S.scene.classes.map(()=>0);
+    for(const [p,c] of m)if(img.valid[p]&&p%SIZE<384)v[c]++;
+    return v;
+  };
+  const ca=count(a),cb=count(b),shared=ca.map((n,k)=>n>0&&cb[k]>0);
+  if(shared.filter(Boolean).length<2){
+    status.textContent="The student and pooled class need at least two labels in common.";
+    return;
+  }
+  const skipped=S.scene.classes.filter((_,k)=>!shared[k]&&(ca[k]||cb[k]));
+  const equal=$("#gcEqual").checked;
+  const quotas=(left,right)=>left.map((n,k)=>shared[k]?Math.min(n,equal?right[k]:n,1000):0);
+  const qa=quotas(ca,cb),qb=quotas(cb,ca);
+  GC.busy=true;S.training=true;syncModel();$("#gcMaps").hidden=true;
+  status.textContent="Training both models in this browser…";
+  const token=S.token;
+  try{
+    await sleep(45);
+    if(token!==S.token||!gcActive())return;
+    const sa=gcSample(a,qa,41),sb=gcSample(b,qb,42);
+    if(!sa||!sb)throw Error("Insufficient samples");
+    const ma=trainQuietly(kind,sa),mb=trainQuietly(kind,sb),pa=predict(img,ma).out,pb=predict(img,mb).out;
+    drawThumb($("#gcMapA"),pa);drawThumb($("#gcMapB"),pb);
+    $("#gcCapA").textContent=GC.names[student]+" · "+sa.n+" sampled pixels · "+ma.fit+"% training fit";
+    $("#gcCapB").textContent="All students · "+sb.n+" sampled pixels · "+mb.fit+"% training fit";
+    let same=0,total=0;
+    for(let p=0;p<N;p++)if(img.valid[p]&&p%SIZE>=384){total++;if(pa[p]===pb[p])same++;}
+    $("#gcMaps").hidden=false;
+    status.textContent=KINDS[kind].name+" · "+(equal?"Equal sample counts per class. ":"Up to 1,000 samples per class. ")
+      +(skipped.length?"Excluded labels seen in only one sample set — "+skipped.join(", ")+". ":"")
+      +(total?Math.round(100*same/total)+"% prediction agreement on the held-out east quarter. ":"No valid holdout pixels. ")
+      +"Independent accuracy requires reference labels.";
+    window.logActivity?.('class_result',{algorithm:kind,equal,single:sa.n,pooled:sb.n,singleFit:ma.fit,pooledFit:mb.fit,agreement:total?Math.round(100*same/total):null});
+  }catch(e){
+    status.textContent="Comparison failed. "+e.message;
+  }finally{
+    if(token===S.token){
+      GC.busy=false;S.training=false;
+      if(gcActive())syncModel();
+    }
+  }
 }
 function gcInit(){
  $('#together').onclick=()=>setStep(4)
@@ -2173,9 +2289,9 @@ function gcInit(){
 $("#gcSource").onchange=e=>{GC.source=e.target.value;gcSync(true);};
  for(const [id,k] of [["gcRgb","nat"],["gcCir","cir"],["gcSwir","swir"]])$("#"+id).onclick=()=>setLens(k);
  $("#gcGrid").onclick=()=>{GC.grid=!GC.grid;$("#gcTiles").hidden=!GC.grid||!!S.view;};
- $("#gcPoll").onclick=e=>{const b=e.target.closest("[data-vote]");if(b&&GC.maps[GC.who]){GC.votes[GC.who]=+b.dataset.vote;gcSave(true);gcPoll();}};
+ $("#gcPoll").onclick=e=>{const b=e.target.closest("[data-vote]");if(b&&GC.maps[GC.who]){gcVote(+b.dataset.vote);}};
  $("#gcReset").onclick=()=>{if(!S.training&&GC.maps[GC.who]&&confirm("Clear your labels for this scene?")){GC.maps[GC.who].clear();gcSave();gcSync(true)}};
- $("#gcExport").onclick=()=>gcDownload("geoclub-contributions.json",{scene:S.id,item:S.scene.after.item,bbox:bboxOf(S.scene),size:SIZE,classes:S.scene.classes,maps:Object.fromEntries(GC_NAMES.map(k=>[k,[...GC.maps[k]]])),votes:GC.votes});
+ $("#gcExport").hidden=window.classRole!=="owner"; $("#gcExport").onclick=exportLabels;
  $("#gcCompare").onclick=gcCompare;for(const id of ["baseline","gcAlg","gcEqual"])$("#"+id).onchange=()=>{$("#gcMaps").hidden=true;$("#gcCompareStatus").textContent="Settings changed. Train both models again.";};gcPoll();
 }
 
@@ -2300,7 +2416,7 @@ function init(){
   $("#thumbs").addEventListener("click",e=>{ const b=e.target.closest(".thumb"); if(b) pickKind(b.dataset.kind); });
   $("#cmpBtn").onclick=compareAll;
   $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
-  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ GC.maps[GC.who]?.clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
   $("#trainBtn").onclick=runTraining;
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };
   $("#zOut").onclick=zoomOut;
@@ -2329,17 +2445,27 @@ function init(){
   let rz=0; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.step===2) drawSpectrum(); if(S.step===0) buildWave(); },150); });
   initLight();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) $$(".see svg").forEach(v=>{ if(v.pauseAnimations) v.pauseAnimations(); });
-  // open straight into a scene when the address ends in, for example, #flood/3
-  const h=/^#(\w+)\/(\d)$/.exec(location.hash);
-  if(h){
-    if(h[1]==="end"&&+h[2]>=6){setStep(Math.min(7,+h[2]));return}
-    if(h[1]==="myplace"){ try{ const s=JSON.parse(sessionStorage.getItem("sat-place")); if(s){ goPlace(s.lat,s.lon,s.name); setStep(Math.min(7,+h[2]),true); return; } }catch(e){} }
-    else if(SCENES[h[1]]){ start(h[1],Math.min(7,+h[2])); return; }
+  // Deep links work both on first load and when following another invitation in the same tab.
+  function openRoute(){
+    const h=/^#(\w+)\/([1-7])$/.exec(location.hash);
+    if(!h)return setStep(0,true);
+    const id=h[1],step=+h[2];
+    if(id==="end"&&step>=6){setStep(step);return;}
+    if(id===S.id&&S.scene){setStep(step);return;}
+    if(id==="myplace"){
+      try{
+        const saved=JSON.parse(sessionStorage.getItem("sat-place"));
+        if(saved){goPlace(saved.lat,saved.lon,saved.name,step);return;}
+      }catch{}
+    }else if(Object.hasOwn(SCENES,id)){start(id,step);return;}
+    setStep(0,true);
   }
-  setStep(0,true);
+  window.addEventListener("hashchange",openRoute);
+  openRoute();
 }
-</script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="live.js"></script><script>
-init();
-</script>
+</script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="polls.js"></script><script src="live.js"></script><script>
+if(window.classRole)init()
+else document.body.textContent="This classroom requires a sign-in. Use the classroom link provided by the presenter."
+</script><script src="classroom-ui.js"></script><script src="activity.js"></script>
 </body>
 </html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Sign in · Satellite Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#081725;--ink:#f1f8fb;--mint:#66e4d1;--soft:#b5cad7;--line:#365269}
+body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 15%,#153d53 0%,var(--paper) 67%);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,440px);min-width:0;background:#102738;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 55px #02101c66;overflow:hidden}
+.sky{height:122px;background:#092030;position:relative;overflow:hidden}
+.sky svg{height:100%;width:100%;display:block}
+.brand{position:absolute;top:23px;left:7%;color:var(--mint);font-weight:750;font-size:14px;letter-spacing:.13em;text-transform:uppercase}
+section{padding:24px 7% 26px}
+h1{font-size:clamp(27px,5vw,34px);letter-spacing:-.035em;line-height:1.12;margin:0 0 9px}
+p{margin:0;color:var(--soft)}
+label{display:block;font-weight:650;font-size:15px;margin:17px 0 6px}
+input,button{font:inherit;width:100%;padding:11px 14px;border-radius:9px;border:1px solid #577990;background:var(--paper);color:var(--ink)}
+button{cursor:pointer;font-weight:700}
+button[type="submit"]{color:var(--paper);background:var(--mint);border:0;padding:13px;margin-top:18px}
+button[type="submit"]:hover{background:#94f3e5}
+button:disabled{opacity:.65;cursor:progress}
+:focus-visible{outline:3px solid #fdd07a;outline-offset:3px}
+.password{display:flex;gap:8px}
+.password input{min-width:0}
+.password button{width:72px;flex-shrink:0;padding:0 8px;background:transparent;font-size:14px}
+.notice{font-size:13px;margin-top:20px;border-top:1px solid var(--line);padding-top:15px;line-height:1.5}
+#error:not(:empty),noscript{display:block;color:#ffcbab;margin-top:12px;font-size:15px}
+@media(max-height:710px){.sky{height:82px}body{padding-block:12px}section{padding-block:18px}.brand{top:13px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="sky">
+    <svg viewBox="0 0 440 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ocean" x2="0.2" y2="1"><stop stop-color="#3bafc0"/><stop offset="0.18" stop-color="#1a637d"/><stop offset="0.6" stop-color="#102738"/></linearGradient>
+        <clipPath id="globe"><ellipse cx="166" cy="273" rx="292" ry="196"/></clipPath>
+      </defs>
+      <g fill="#91b2c6"><circle cx="29" cy="82" r="1"/><circle cx="218" cy="24" r="1"/><circle cx="263" cy="52" r="1.5"/><circle cx="403" cy="23" r="1"/><circle cx="194" cy="51" r="1"/><circle cx="380" cy="99" r="1.5"/></g>
+      <g transform="rotate(-6 166 273)" clip-path="url(#globe)">
+        <ellipse cx="166" cy="273" rx="292" ry="196" fill="url(#ocean)" stroke="#99fff1" stroke-width="4"/>
+        <g fill="none" stroke="#a5efe9" opacity=".45">
+          <ellipse cx="166" cy="265" rx="298" ry="176"/><ellipse cx="166" cy="256" rx="294" ry="148"/>
+          <ellipse cx="166" cy="272" rx="77" ry="196"/><ellipse cx="166" cy="272" rx="185" ry="196"/>
+          <path d="M166 77V155"/>
+        </g>
+      </g>
+      <path d="M137 133C242 101 349 62 449 1" fill="none" stroke="#66e4d1" stroke-dasharray="3 5" opacity=".7"/>
+      <g transform="translate(336 61) rotate(-27)" stroke="#a9eae8" stroke-width="1.5">
+        <path fill="#123953" d="M-13 0H-25M13 0H25M-58-10H-25V10H-58ZM25-10H58V10H25ZM-47-10V10M-36-10V10M36-10V10M47-10V10M-58 0H-25M25 0H58"/>
+        <rect x="-13" y="-14" width="26" height="28" rx="3" fill="#66e4d1"/>
+        <path d="M-6 14L-10 24H10L6 14" fill="#f6be67" stroke="#ffd188"/>
+      </g>
+    </svg>
+    <div class="brand">Satellite Lab</div>
+  </div>
+  <section>
+    <h1>Join the classroom</h1>
+    <p>Use the username and password your host shared with you.</p>
+    <form method="post" action="/api/login">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button id="revealPassword" type="button" aria-controls="password" aria-label="Show password">Show</button>
+      </div>
+      <p id="error" role="alert"></p>
+      <button id="signIn" type="submit" disabled>Sign in</button>
+      <noscript>Enable JavaScript to use Satellite Lab.</noscript>
+    </form>
+    <p class="notice">To help the organizer review participation, the lab keeps an activity log for 30 days. It uses a browser code to record controls used, model activity, votes and label counts. Signed-in classmates can see poll results and shared labels. The log excludes free text and precise locations.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const form = document.querySelector('form')
+  const submit = document.getElementById('signIn')
+  const password = document.getElementById('password')
+  const toggle = document.getElementById('revealPassword')
+  const error = document.getElementById('error')
+  toggle.onclick = () => {
+    password.type = password.type === 'password' ? 'text' : 'password'
+    toggle.textContent = password.type === 'password' ? 'Show' : 'Hide'
+    toggle.setAttribute('aria-label', toggle.textContent + ' password')
+  }
+  form.onsubmit = async e => {
+    e.preventDefault()
+    if (submit.disabled) return
+    error.textContent = ''
+    submit.disabled = true
+    submit.textContent = 'Signing in…'
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 15000)
+    try {
+      const result = await fetch('/api/login', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        headers: {'Content-Type': 'application/json', 'X-Classroom': '1'},
+        body: JSON.stringify({username: form.elements.username.value.trim(), password: password.value}),
+        signal: controller.signal
+      })
+      if (result.ok) {
+        password.value = ''
+        location.reload()
+        return
+      }
+      if (result.status === 429) {
+        error.textContent = 'Too many sign-in attempts. Wait a few minutes and try again.'
+      } else if (result.status >= 500) {
+        error.textContent = 'The classroom is temporarily unavailable. Try again shortly.'
+      } else {
+        error.textContent = 'Sign-in failed. Check your username and password and try again.'
+        password.focus()
+        password.select()
+      }
+    } catch {
+      error.textContent = 'Could not reach the classroom. Check your connection and try again.'
+    } finally {
+      clearTimeout(timeout)
+      submit.disabled = false
+      submit.textContent = 'Sign in'
+    }
+  }
+  submit.disabled = false
+})()
+</script>
+</body>
+</html>

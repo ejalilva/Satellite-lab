@@ -1,0 +1,254 @@
+// Web-standard request handler shared by the local classroom and the hosted Worker.
+const classes={farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0}
+const roles=['student','host','owner']
+const lifetime=12*3600, month=30*86400000
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)))
+const digest=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))
+const validID=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)
+const policy={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'"}
+const response=(body,status=200,mime='application/json',extra={})=>new Response(body,{status,headers:{...policy,'Content-Type':mime,...extra}})
+const json=(obj,status=200)=>response(JSON.stringify(obj),status)
+const error=status=>json({error:status},status)
+const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
+const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
+const media=/^\/(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)$/
+const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data)\.js$/
+const styles=/^\/(?:lab|polls|classroom-ui)\.css$/
+const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+const nowISO=ms=>new Date(ms).toISOString()
+const eventView=row=>({sequence:row.seq,ts:nowISO(row.created),person:nameFor(row.actor),type:row.type,scene:row.scene,step:row.step,detail:JSON.parse(row.detail),deviceAt:row.device_at})
+const fail=code=>{throw Object.assign(new Error('Invalid classroom request'),{code})}
+async function readJSON(req,limit){
+ if(!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))fail(415)
+ if(Number(req.headers.get('content-length'))>limit)fail(413)
+ const reader=req.body?.getReader()
+ if(!reader)fail(400)
+ const dec=new TextDecoder()
+ let text='',bytes=0
+ for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   if((bytes+=value.byteLength)>limit)fail(413)
+   text+=dec.decode(value,{stream:true})
+ }
+ try{const data=JSON.parse(text+dec.decode());if(plainObject(data))return data}catch{}
+ fail(400)
+}
+// Labels are sent as non-overlapping horizontal runs [start, length, class].
+// The server enforces the holdout boundary and never accepts a participant ID from the client.
+function checkRuns(runs,scene){
+ if(!classes[scene]||!Array.isArray(runs)||runs.length>70000)fail(400)
+ let prev=-1,count=0
+ for(const v of runs){
+   if(!Array.isArray(v)||v.length!==3||!v.every(Number.isSafeInteger))fail(400)
+   const [p,len,c]=v
+   if(p<=prev||p>=262144||len<1||p%512+len>384||c<0||c>=classes[scene])fail(400)
+   count+=len;prev=p+len-1
+ }
+ return count
+}
+function expiredCleanup(sql,now){
+ return [sql('DELETE FROM access_sessions WHERE expires<=?',now),sql('DELETE FROM login_limits WHERE until_time<=?',now),
+ sql('DELETE FROM activity WHERE created<?',now-month),sql('DELETE FROM classroom_state WHERE touched<?',now-month)]
+}
+function secureCompare(a,b){
+ let d=a.length^b.length
+ for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i)
+ return d===0
+}
+const insert='INSERT INTO activity(request_id,created,actor,type,scene,step,detail,device_at) VALUES(?,?,?,?,?,?,?,?)'
+function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,version:r.version,runs:r.labels?JSON.parse(r.labels):[]}}
+  const scenes = new Set(['farms','flood','fire','bloom','et','gravity','trees','rain','myplace'])
+  const allowedActivity = new Set([
+    'page_open','page_hide','page_resume','step_view','tab_visibility',
+    'navigation','control','choice','range','panel','link','form','image_mode',
+    'timeline','map_inspect','map_zoom','globe_rotate','et_compare','stroke',
+    'model_train','model_result','class_result','model_compare','model_stress',
+    'video','client_error','load_error','events_dropped'
+  ])
+  const controlIDs = new Set([
+    'gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
+    'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
+    'vScore','vMine','thr','dBelow','dAbove','gcSource','gcRgb','gcCir','gcSwir',
+    'gcGrid','gcReset','vLabels','vMap','clearLab','baseline','gcAlg','gcEqual',
+    'stFew','stBad','stOff','kmBtn','checkBtn','home','next','again','back',
+    'presentPollResults','closePollResults','classSignOut','openActivityLog','closeActivityLog',
+    'refreshActivityLog','autoRefreshLog','exportActivityLog','amount','frameIndex','delay','etDepth','etArea','splitET','infoBee','infoViper'
+  ])
+  const options = new Set([
+    ...controlIDs, ...scenes,
+    'lin','rf','nn','few','bad','all','mine','wave','device','place','goal',
+    'rgb','cir','swir','nat','edge','ndvi','water','burn','algae',
+    'sun','radar','heat','soil','pace','before','after','play','pause','ended',
+    'seeked','volumechange','ratechange','error','keyboard','drag','tap',
+    'archive','optical','observation','explanation','poll','training','labels',
+    'date','band','lens','index','instrument','model','layer','animal',
+    'image','video','script','rejection','uncaught','map','form','panel',
+    'show','hide','in','out','target','cancel','source','catalog','step','advice'
+  ])
+  const allowedFields = new Set([
+    'control','option','target','action','algorithm','mode','source','class',
+    'value','enabled','open','index','frame','visible','seconds','sampled','fit',
+    'equal','single','pooled','singleFit','pooledFit','agreement','count','stress'
+  ])
+  function filterActivity(detail) {
+    const result = {}
+    for (const [k, v] of Object.entries(detail || {})) {
+      if (!allowedFields.has(k)) continue
+      if (options.has(v) || typeof v === 'boolean' || v === null) result[k] = v
+      if (Number.isFinite(v) && Math.abs(v) <= 1000000) result[k] = Math.round(v * 100) / 100
+    }
+    return result
+  }
+
+function activityCheck(evt){
+ if(!plainObject(evt)||!validID(evt.id)||!allowedActivity.has(evt.type)||!['start','end','myplace',...Object.keys(classes)].includes(evt.scene)||
+   !Number.isInteger(evt.step)||evt.step<0||evt.step>7||!plainObject(evt.detail)||typeof evt.at!=='string'||!Number.isFinite(Date.parse(evt.at)))fail(400)
+ return JSON.stringify(filterActivity(evt.detail))
+}
+export async function handle(request,env,asset,address='local'){
+ try{
+ const u=new URL(request.url),path=u.pathname,method=request.method,now=Date.now()
+ const DB=env.DB,sql=(q,...params)=>params.length?DB.prepare(q).bind(...params):DB.prepare(q)
+ const auth=env.CLASSROOM_AUTH?JSON.parse(env.CLASSROOM_AUTH):null
+ if(!DB||!auth||!roles.every(role=>/^[a-f0-9]{64}$/.test(auth[role])))return error(503)
+ const post=method==='POST',get=method==='GET'
+ if(!get&&!post)return error(405)
+ if(post&&(request.headers.get('X-Classroom')!=='1'||request.headers.get('sec-fetch-site')==='cross-site'))return error(403)
+ const secure=u.protocol==='https:',prefix=secure?'__Host-':''
+ const cookie=(key,value,age)=>[prefix+key+'='+value,'Max-Age='+age,'Path=/','HttpOnly','SameSite=Lax',...(secure?['Secure']:[])].join('; ')
+ const token=parseCookie(request,prefix+'orbit')
+ const tokenHash=token?await digest(token):''
+ const authMarker=await digest(roles.map(k=>auth[k]).join(':'))
+ const log=(actor,type,scene=null,step=null,detail={},id=null)=>sql(insert,id,now,actor,type,scene,step,JSON.stringify(detail),null)
+ if(path==='/api/login'&&post){
+   const {username,password}=await readJSON(request,1024)
+   const bucket=await digest(authMarker+':'+address+':'+Math.floor(now/600000))
+   const locked=await sql('SELECT failures FROM login_limits WHERE bucket=?',bucket).first()
+   if(locked?.failures>=25)return error(429)
+   const role=typeof username==='string'?username.trim().toLowerCase():''
+   const candidate=await digest(typeof password==='string'?password:'')
+   if(!secureCompare(candidate,roles.includes(role)?auth[role]:auth.student)||!roles.includes(role)){
+     await DB.batch([sql('INSERT INTO login_limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET failures=failures+1',bucket,now+600000),log('-','login_failed')])
+     return error(401)
+   }
+   const device=parseCookie(request,prefix+'desk')
+   const desk=/^[a-f0-9]{64}$/.test(device)?device:random()
+   const actor=role[0]+(await digest(authMarker+':'+role+':'+desk)).slice(0,20)
+   const sid=random()
+   await DB.batch([...expiredCleanup(sql,now),sql('DELETE FROM access_sessions WHERE token=?',tokenHash),
+     sql('INSERT INTO access_sessions VALUES(?,?,?,?)',await digest(sid),actor,role+':'+authMarker,now+lifetime*1000),log(actor,'login')])
+   const res=json({ok:true})
+   res.headers.append('Set-Cookie',cookie('orbit',sid,lifetime))
+   res.headers.append('Set-Cookie',cookie('desk',desk,30*86400))
+   return res
+ }
+ const current=/^[a-f0-9]{64}$/.test(token)?await sql('SELECT actor,role FROM access_sessions WHERE token=? AND expires>?',tokenHash,now).first():null
+ const home=['/','/index.html','/classroom-preview.html'].includes(path)
+ if(!current||current.role.split(':')[1]!==authMarker){
+   if(get&&home)return response(await asset('login.html'),200,'text/html; charset=utf-8')
+   return error(401)
+ }
+ const actor=current.actor,role=current.role.split(':')[0]
+ if(path==='/api/logout'&&post){
+   await DB.batch([sql('DELETE FROM access_sessions WHERE token=?',tokenHash),log(actor,'logout')])
+   const res=json({ok:true})
+   res.headers.append('Set-Cookie',cookie('orbit','',0))
+   return res
+ }
+ if(get&&home){
+   const html=await asset('classroom-preview.html')
+   return response(html.replace('/*SESSION_ROLE*/','window.classRole="'+role+'";window.classHost=window.classRole!=="student";'),200,'text/html; charset=utf-8')
+ }
+ if(get&&(scripts.test(path)||styles.test(path)||media.test(path))){
+   const mime={png:'image/png',jpg:'image/jpeg',css:'text/css',js:'text/javascript'}[path.split('.').pop()]
+   const data=await asset(path.slice(1))
+   return data?response(data,200,mime):error(404)
+ }
+ if(get&&path==='/api/me')return json({role,id:actor,name:nameFor(actor)})
+ if(path==='/api/events'&&post){
+   const body=await readJSON(request,56000)
+   if(!Array.isArray(body.events)||!body.events.length||body.events.length>24)fail(400)
+   const commands=body.events.map(e=>{
+     const detail=activityCheck(e)
+     return sql(insert+' ON CONFLICT(request_id) DO NOTHING',actor+':event:'+e.id,now,actor,e.type,e.scene,e.step,detail,nowISO(Date.parse(e.at)))
+   })
+   await DB.batch(commands)
+   return json({ok:true})
+ }
+ if(get&&['/api/log','/api/export'].includes(path)){
+   if(role!=='owner')return error(403)
+   if(path==='/api/log'){
+     const limit=Math.min(200,Math.max(1,parseInt(u.searchParams.get('limit'))||100))
+     const records=await sql('SELECT * FROM activity WHERE created>=? ORDER BY seq DESC LIMIT ?',now-month,limit).all()
+     return json({events:records.results.map(eventView)})
+   }
+   await log(actor,'log_export').run()
+   const last=(await sql('SELECT MAX(seq) AS n FROM activity').first()).n
+   const encoder=new TextEncoder()
+   let from=0
+   const stream=new ReadableStream({async pull(controller){
+     const page=(await sql('SELECT * FROM activity WHERE created>=? AND seq>? AND seq<=? ORDER BY seq LIMIT 500',now-month,from,last).all()).results
+     controller.enqueue(encoder.encode((from?(page.length?',':''):'[')+page.map(r=>JSON.stringify(eventView(r))).join(',')))
+     if(!page.length||page.at(-1).seq>=last){controller.enqueue(encoder.encode(']'));controller.close()}
+     else from=page.at(-1).seq
+   }})
+   return response(stream,200,'application/json',{'Content-Disposition':'attachment; filename="satellite-activity.json"'})
+ }
+ if(path!=='/class'&&path!=='/api/labels')return error(404)
+ const scene=u.searchParams.get('scene')
+ if(!Object.hasOwn(classes,scene))return error(400)
+ if(path==='/api/labels'){
+   if(!get||role!=='owner')return error(403)
+   await log(actor,'label_export',scene,4).run()
+   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND touched>=?',scene,now-month).all()).results
+   return json({scene,people:rows.map(viewState)})
+ }
+ if(get){
+   const since=Number(u.searchParams.get('since')||0)
+   if(!Number.isSafeInteger(since)||since<0)fail(400)
+   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND changed>? AND touched>=? ORDER BY changed ASC LIMIT 128',scene,since,now-month).all()).results
+   return json({people:rows.map(viewState),cursor:rows.at(-1)?.changed||since})
+ }
+ const b=await readJSON(request,1200000)
+ if(!validID(b.id))fail(400)
+ const reqID=actor+':class:'+b.id
+ // The activity and materialized state are written in one transaction. A retry
+ // can only apply its own original sequence and can never roll back a later edit.
+ let type,step,detail,update
+ const revision='(SELECT seq FROM activity WHERE request_id=?)'
+ if(b.action==='join'){
+   type='join';step=null;detail={}
+ }else if(b.action==='vote'){
+   if(!Number.isInteger(b.vote)||b.vote<0||b.vote>2)fail(400)
+   type='vote';step=1;detail={option:b.vote}
+   update=sql(`INSERT INTO classroom_state(scene,actor,vote,changed,touched)
+     SELECT ?,?,?,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
+     ON CONFLICT(scene,actor) DO UPDATE SET vote=excluded.vote,
+       changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scene,actor,b.vote,reqID,now,reqID,scene,type)
+ }else if(b.action==='labels'){
+   const count=checkRuns(b.runs,scene)
+   if(!Number.isSafeInteger(b.version)||b.version<0)fail(400)
+   type=count?'labels':'clear_labels';step=4;detail={count,version:b.version+1}
+   update=sql(`INSERT INTO classroom_state(scene,actor,labels,version,changed,touched)
+     SELECT ?,?,?,1,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
+     ON CONFLICT(scene,actor) DO UPDATE SET labels=excluded.labels,
+       version=version+1,changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scene,actor,JSON.stringify(b.runs),reqID,now,reqID,scene,type)
+ }else fail(400)
+ const guard=b.action==='labels'
+   ? 'COALESCE((SELECT version FROM classroom_state WHERE scene=? AND actor=?),0)=?'
+   : '1'
+ const audit=sql(`INSERT INTO activity(request_id,created,actor,type,scene,step,detail)
+   SELECT ?,?,?,?,?,?,? WHERE ${guard} ON CONFLICT(request_id) DO NOTHING`,
+   reqID,now,actor,type,scene,step,JSON.stringify(detail),...(b.action==='labels'?[scene,actor,b.version]:[]))
+ const [written]=await DB.batch(update?[audit,update]:[audit])
+ if(!written.meta.changes&&!(await sql('SELECT seq FROM activity WHERE request_id=?',reqID).first()))return error(409)
+ const row=await sql('SELECT * FROM classroom_state WHERE scene=? AND actor=?',scene,actor).first()
+ return json(row?viewState(row):{id:actor,name:nameFor(actor),vote:null,version:0,runs:[]})
+ }catch(e){
+   if([400,413,415].includes(e.code))return error(e.code)
+   console.error('Classroom request failed',e.name)
+   return error(500)
+ }
+}

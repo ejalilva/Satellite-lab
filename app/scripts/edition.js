@@ -103,16 +103,19 @@
     id('catalog').scrollIntoView()
   }
   id('jumpJobs').onclick=()=>id('jobPicker').scrollIntoView()
+  // Keep archived lessons available by direct URL and in related lessons.
+  const archived = new Set(['lhasa'])
   id('missionFilter').onclick=e=>{
     const filter=e.target.dataset.filter
     if(!filter)return
     for(const b of document.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter))
+    id('cards').dataset.filter=filter
     for(const el of document.querySelectorAll('#cards [data-scene]')){
-      const kind=missions[el.dataset.scene].focus?'observe':'train'
-      el.hidden=filter!=='all'&&filter!==kind
+      const observe=!!missions[el.dataset.scene].focus
+      el.hidden=archived.has(el.dataset.scene)||(filter!=='all'&&observe!==(filter==='observe'))
     }
     id('cards').querySelector('.place').hidden=filter!=='all'
-    window.logActivity?.('choice',{control:'missionFilter',index:['all','observe','train'].indexOf(filter)})
+    window.logActivity?.('choice',{control:'missionFilter',index:['all','observe','train','indices'].indexOf(filter)})
   }
   // Keep the question the student typed on this page only.
   id('chaseForm').addEventListener('submit',()=>{
@@ -125,8 +128,11 @@
     const label=document.createElement('span')
     label.className='missionID'
     label.textContent=missionNames[name]
-    card.prepend(label)
-    card.querySelector('u').textContent=missions[name].focus?'Explore data ↗':'Map & train ↗'
+    ;(card.querySelector('.sceneIntro')||card).prepend(label)
+    card.hidden=archived.has(name)
+    for(const button of card.querySelectorAll('[data-lesson]')){
+      button.setAttribute('aria-label',button.textContent+' · '+missionNames[name])
+    }
   }
   if(S.step===0)show('farms')
   else id('swipeStatus').textContent=''

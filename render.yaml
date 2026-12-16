@@ -5,7 +5,6 @@ services:
     runtime: node
     region: virginia
     plan: starter
-    numInstances: 1
     autoDeployTrigger: "off"
     buildCommand: node --check classroom.mjs && node --check server/backend.mjs && node --check app/scripts/passes.js
     startCommand: node classroom.mjs

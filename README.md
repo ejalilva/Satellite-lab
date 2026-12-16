@@ -1,3 +1,11 @@
+# Satellite Lab
+
+[Open the interactive demo](https://ejalilva.github.io/Satellite-lab/). Ask the organizer for a shared password or use **Request a demo password**. No GitHub account is required. Each visitor works independently. Reloading resets the session.
+
+GitHub Pages serves the encrypted individual tour in `index.html`. The browser checks the code locally. This gate is for demo access only. Source code and sample data are public. Keep sensitive data and live student records off Pages.
+
+To rotate the shared code or refresh the tour after editing lessons, install Python's `cryptography` package and run `python tools/build_pages.py` locally from a full checkout. Save the printed code privately and commit the regenerated `index.html`. Older downloaded copies and Git history remain usable with their original codes. For expiring passes, live voting and shared maps, use the separate [classroom server](CLASSROOM.md).
+
 > **Satellite Lab sign-in** · [Preview the ISS film](media/orbit.mp4) · [Set up a password and the optional website button](CLASSROOM.md#link-from-a-personal-site) · [See sources and animation details](EDITION.md#opening-film)
 >
 > **Test with a phone** · On trusted private Wi-Fi, run `node rehearse.mjs` with Node.js 22.13 or later. [Try the three-vote experiment](CLASSROOM.md#test-with-a-phone-and-computer).
@@ -6,7 +14,7 @@
 >
 > **GeoClub classroom** · Read [CLASSROOM.md](CLASSROOM.md) for the password-protected server, live polls, activity log and shared maps. It requires Node.js 22.13 or later for local use. Run `node start.mjs` for a private rehearsal. Choose **Staff sign-in** and use the owner credentials printed in Terminal to create one-use or shared temporary passwords. Static GitHub Pages cannot provide authentication or shared data.
 >
-> The rest of this README describes the separate, original `index.html` demo.
+> The remaining notes below describe the [earlier standalone demo](https://github.com/ejalilva/Satellite-lab/tree/geoclub-spectral-iss). For the current Pages release, use the instructions above.
 
 # Borrow a satellite
 

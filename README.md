@@ -1,8 +1,10 @@
+> **Satellite Lab sign-in** · [Preview the ISS film](media/orbit.mp4) · [Set up a password and the optional website button](CLASSROOM.md#link-from-a-personal-site) · [See sources and animation details](EDITION.md#opening-film)
+>
 > **Test with a phone** · On trusted private Wi-Fi, run `node rehearse.mjs` with Node.js 22.13 or later. [Try the three-vote experiment](CLASSROOM.md#test-with-a-phone-and-computer).
 >
 > **Inside the new classroom** · [See the ten missions, the opening film and what changed in each section](EDITION.md).
 >
-> **GeoClub classroom** · Read [CLASSROOM.md](CLASSROOM.md) for the password-protected server, live polls, activity log and shared maps. It requires Node.js 22.13 or later for local use. Run `node start.mjs` for a private rehearsal. Choose **Sign in with a username instead** and use the owner credentials printed in Terminal to create one-use or shared temporary passwords. Static GitHub Pages cannot provide authentication or shared data.
+> **GeoClub classroom** · Read [CLASSROOM.md](CLASSROOM.md) for the password-protected server, live polls, activity log and shared maps. It requires Node.js 22.13 or later for local use. Run `node start.mjs` for a private rehearsal. Choose **Staff sign-in** and use the owner credentials printed in Terminal to create one-use or shared temporary passwords. Static GitHub Pages cannot provide authentication or shared data.
 >
 > The rest of this README describes the separate, original `index.html` demo.
 

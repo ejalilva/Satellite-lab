@@ -22,13 +22,15 @@ def build():
     secret=hashlib.pbkdf2_hmac('sha256',key.encode(),salt,600000,dklen=32)
     payload=base64.b64encode(salt+iv+AESGCM(secret).encrypt(iv,scene.encode(),None)).decode()
     page=read('login.html').replace('method="post"','novalidate').replace(' name="password"','').replace(' name="username"','')
-    page=page.replace('>Sign in · Satellite Lab<','>Host preview · Satellite Lab<')
+    page=page.replace('>Satellite Lab · Sign in<','>Host preview · Satellite Lab<')
     page=re.sub('<p class="notice">.*?</p>','<p class="notice">Individual preview · Images load from GitHub.</p>',page)
-    page=re.sub(r'<div id="privacyNote">.*?</div>','<div id="privacyNote"><p>This copy checks the review password locally. It has no access to students, live votes, labels or classroom activity. Imagery loads from the public GitHub repository. Keep the password separate from this file.</p></div>',page,flags=re.S)
+    page=re.sub(r'<div id="privacyNote" hidden>.*?</div>','<div id="privacyNote" hidden><p>This copy checks the review password locally. It has no access to students, live votes, labels or classroom activity. Imagery loads from the public GitHub repository. Keep the password separate from this file.</p></div>',page,flags=re.S)
     page=page.replace('</head>','<style>#back{display:none!important}</style></head>')
     page=page[:page.index('  form.onsubmit = async event')] + '''
-  submit.disabled = password.disabled = false
   switchMode(true,false)
+  submit.disabled = password.disabled = false
+  password.autocomplete = "off"
+  document.querySelector(".invite").hidden = true
   password.placeholder='Review password'
   $('#passwordLabel').textContent='Review password'
   $('#intro').textContent='Host preview · Enter your review password.'

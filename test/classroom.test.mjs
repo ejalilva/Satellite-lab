@@ -66,6 +66,22 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     }
     return data
   }
+  await t.test('anonymous links show only the sign-in screen and the public gallery', async () => {
+    for (const path of ['/', '/index.html', '/classroom-preview.html']) {
+      const res = await fetch(new URL(path, base))
+      const html = await res.text()
+      assert.equal(res.status, 200)
+      assert.match(html, /data-mode="classroom"/)
+      assert.match(html, /id="userField" hidden/)
+      assert.match(html, /id="password" name="password" type="password"/)
+      assert.match(html, /Request a temporary password/)
+      assert.equal(html.match(/class="shot"/g)?.length, 4)
+      assert.doesNotMatch(html, /Continue as guest|sunrise|id="swath"|window\.classRole|lessons\.js/i)
+    }
+    for (const path of ['/lessons.js','/api/me','/api/export','/lab.html','/lab.css','/media/careers.webp','/schema.sql','/classroom.mjs']) {
+      assert.equal((await fetch(new URL(path, base))).status, 401, path)
+    }
+  })
   const login = username => request('', '/api/login', { username, password: accounts[username] })
   await request('', farms, undefined, 401)
   await request('', '/api/login', { username: 'host', password: accounts.student }, 401)
@@ -194,6 +210,8 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     const { pass, password } = await issue(false)
     const a = await redeem(password.toLowerCase().replaceAll('-', ' '))
     const b = await redeem(password)
+    const home = async cookie => (await fetch(new URL('/', base), {headers:{cookie}})).text()
+    assert.match(await home(b), /window\.classRole="student"/)
     const who = await request(a, '/api/me')
     assert.notEqual(who.id, (await request(b, '/api/me')).id)
     const again = await redeem(password, a)
@@ -206,7 +224,10 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     assert.equal((await lookup(pass.id)).uses, 3)
     await request(owner, revoke, { id: pass.id })
     assert.equal((await lookup(pass.id)).revoked, true)
-    for (const cookie of [b, again]) await request(cookie, farms, undefined, 401)
+    for (const cookie of [b, again]) {
+      await request(cookie, farms, undefined, 401)
+      assert.match(await home(cookie), /data-mode="classroom"/)
+    }
     await redeem(password, '', 401)
     await request(host, farms)
     const records = await request(owner, '/api/export')
@@ -262,17 +283,17 @@ test('public login media support full and partial requests, other images require
   const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
   const get = (file, range) => handle(new Request('https://localhost/media/' + file,
     { headers: range ? { Range: range } : {} }), env, () => data)
-  for (const file of ['orbit.jpg', 'sunrise.jpg']) {
+  for (const file of ['orbit.jpg', 'b1.jpg', 'wadi.jpg', 'fireafter.jpg', 'floodafter.jpg']) {
     assert.equal((await get(file)).headers.get('Content-Type'), 'image/jpeg')
   }
-  for (const name of ['careers.webp', 'other.mp4']) assert.equal((await get(name)).status, 401)
+  for (const name of ['careers.webp', 'other.mp4', 'sunrise.mp4', 'sunrise.jpg']) assert.equal((await get(name)).status, 401)
   for (const [range, status, contentRange, bytes] of [
     [null, 200, null, data], ['bytes=0-1', 206, 'bytes 0-1/6', data.slice(0, 2)],
     ['bytes=2-', 206, 'bytes 2-5/6', data.slice(2)], ['bytes=-2', 206, 'bytes 4-5/6', data.slice(4)],
     ['bytes=6-', 416, 'bytes */6', new Uint8Array()]
   ]) {
-    for (const file of ['orbit.mp4', 'sunrise.mp4']) {
-      const response = await get(file, range)
+    {
+      const response = await get('orbit.mp4', range)
       assert.equal(response.status, status)
       assert.equal(response.headers.get('Content-Type'), 'video/mp4')
       assert.equal(response.headers.get('Accept-Ranges'), 'bytes')

@@ -2,13 +2,13 @@
 
 **Try this opening with the room.** Let the Earth move for a few seconds with the login controls hidden. Ask “If I gave you this view for one orbit, what would you look for?” Follow the ray through the eye, the camera and the satellite. Then show the circles in Nebraska. Let someone pick a field before sliding the infrared image across it. Save the view. Come back to that prediction at the end.
 
-This guide follows the protected classroom on the `geoclub-classroom-v2` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The original public demo in `index.html` is unchanged.
+This guide follows the protected classroom on the `geoclub-spectral-iss` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The original public demo in `index.html` is unchanged.
 
 ## From the first orbit to a question
 
 | Section | What changed | Try it with students |
 | --- | --- | --- |
-| Sign-in | The ISS film fills the window behind the form. Added a night pass, retained Sunrise and the four-image gallery, and added a way to hide the controls. The poster works with reduced motion. | Hide the form for the opening question. Press Escape to bring it back. |
+| Sign-in | The double L opens into two tilted solar arrays over a continuous ISS pass. Open Gallery to explore four images, their countries and NASA stories. Visitors enter one temporary password. |
 | First look | Three comparisons with full-image pointer capture and touch dragging use the same imagery as the missions. Keyboard arrows also work on the sliders. | Compare Nebraska fields in two kinds of light. Switch to Sindh or Lake Almanor to compare two dates. |
 | Animal vision and waves | Kept the animal photos and wavelength control. The wave stays still as its length changes. Moved the eye, camera and satellite diagrams ahead of the first comparison. The wavelength drawing also responds to a direct drag. | Ask what a human eye would miss in the flower or hand photo. |
 | Mission chooser | Separated three mapping missions from seven short observation missions. The NASA archive and local search remain optional. Phone users can jump to a step. | Pick one mission from each group for a short visit. |
@@ -46,12 +46,23 @@ The seven short investigations go from a prediction to the relevant observation.
 
 ## Opening film
 
-The first frame comes from about **13.7 seconds** into NASA’s [Balearic Sea to Lake Turkana](https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#BalearicSea-LakeTurkana_2018-03) sequence. The curve of Earth runs above the headline and the coast lights sit clear of the form on wide screens. The film uses portions around 9.91–15.78 and 20.82–26.83 seconds, slowed, cropped, color adjusted and blended into a silent loop. The **Sunrise** switch plays the earlier night-to-day film.
+The background uses a single continuous portion of [Balearic Sea to Lake Turkana](https://eol.jsc.nasa.gov/videos/crewearthobservationsvideos/WesternEurope.htm#:~:text=Balearic%20Sea%20to%20Lake%20Turkana) from ISS Expedition 53, December 6, 2017. It is cropped, color adjusted, temporally filtered and motion-interpolated to 60 frames per second at 1600 × 900. It runs at a constant 0.19 times the source time-lapse speed for 30 seconds. The horizontal pan is also linear.
 
-Credit goes to the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. See [NASA media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/). The lab links directly to [Sen Live](https://www.sen.com/live). No Sen frames are included. [Sen’s standard terms](https://www.sen.com/terms-of-use) limit viewing and sharing. Obtain permission covering edited website use before substituting footage from that feed.
+The S separates into three bands. The double L deploys into angled solar arrays before the instrument draws a line across the ground. The colored swath follows the terrain using an estimated motion field. The palette encodes image brightness, with no measured spectral values or claim of an actual instrument footprint. The white wordmark holds for five seconds. After three passes it stays white until replay. Reduced motion starts with a still frame.
+
+### Gallery credits
+
+- [Bahama Banks, The Bahamas](https://science.nasa.gov/earth/earth-observatory/still-sandy-after-all-these-years-146697/) · NASA Blue Marble · via NASA GIBS
+- [Wadi ad-Dawasir, Saudi Arabia](https://science.nasa.gov/earth/earth-observatory/desert-crops-thrive-as-the-aquifer-shrinks-145975/) · Terra / ASTER · June 30, 2000. Image by Joshua Stevens, NASA Earth Observatory. Data from NASA, METI, AIST, Japan Space Systems and the U.S./Japan ASTER Science Team.
+- [Lake Almanor, United States](https://www.jpl.nasa.gov/images/pia23696-ecostress-views-2021-northern-california-dixie-fire/) · Sentinel-2A · September 1, 2022. Contains modified Copernicus Sentinel data (2022), via Microsoft Planetary Computer.
+- [Sindh, Pakistan](https://science.nasa.gov/earth/earth-observatory/flood-woes-continue-in-pakistan-150470/) · Sentinel-2B · September 28, 2022. Contains modified Copernicus Sentinel data (2022), via Microsoft Planetary Computer.
+
+NASA links for the Bahamas, Lake Almanor and Sindh give geographic or event context. The two Sentinel-2 scenes come from [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a). The Wadi ad-Dawasir page is the image source. Coastlines on the globe come from Natural Earth. The wordmark uses [Poppins](Poppins-OFL.txt) outlines and the form uses [DM Sans](DM-Sans-OFL.txt).
+
+The ISS film is courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. See [NASA media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
 ## Rehearsal checks
 
-The automated server suite exercises 50 simultaneous votes, changes and retries, individual and shared passes, expiry, revocation, restarts, activity privacy and access to both films. A separate Chromium rehearsal used two guests and a presenter for voting and shared maps. The downloadable rehearsal copy is for one browser and accepts no classroom credentials. Its optional sample participants demonstrate a tie and a resolution on the local computer. It includes the ten core missions and both films. External videos, town search and additional online imagery depend on network access.
+The automated server suite exercises 50 simultaneous votes, changes and retries, individual and shared passes, expiry, revocation, restarts, activity privacy and byte-range access to the ISS film. A separate Chromium rehearsal used two guests and a presenter for voting and shared maps. The downloadable rehearsal copy is for one browser and accepts no classroom credentials. Its optional sample participants demonstrate a tie and a resolution on the local computer. It includes the ten core missions and the sign-in artwork. External videos, town search and additional online imagery depend on network access.
 
 For a real class, use the protected server and test the public HTTPS address from the school network. A GitHub Pages branch switch alone cannot run the classroom server.

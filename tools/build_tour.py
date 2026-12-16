@@ -171,7 +171,7 @@ def classroom():
     for folder in ('media','photos','scenes'):
         for f in sorted((LAB/folder).iterdir()):
             if not f.is_file():continue
-            if folder=='media' and f.name in {'orbit.mp4','sunrise.mp4','sunrise.jpg','orbit.jpg','wadi.jpg','power.json'}:continue
+            if folder=='media' and f.name in {'orbit.mp4','orbit.jpg','wadi.jpg','power.json'}:continue
             if folder=='scenes' and not f.name.startswith(('fire','farms','flood')):continue
             key=folder+'/'+f.name
             dynamic[key]=add(key)
@@ -183,7 +183,7 @@ def build():
     s=read('login.html')
     s=s.replace('method="post"','novalidate').replace(' name="username"','').replace(' name="password"','').replace(' required disabled',' disabled readonly')
     s=re.sub('<p class="notice">.*?</p>','<p class="notice">This preview keeps your responses in this tab.</p>',s)
-    s=re.sub(r'<div id="privacyNote">.*?</div>','<div id="privacyNote"><p><strong>Local preview</strong> · This copy accepts no credentials and does not send classroom activity. Votes, saved views and labels reset when you reload. External video links, town search and archive data require an internet connection.</p></div>',s,flags=re.S)
+    s=re.sub(r'<div id="privacyNote" hidden>.*?</div>','<div id="privacyNote" hidden><p><strong>Local preview</strong> · This copy accepts no credentials and does not send classroom activity. Votes, saved views and labels reset when you reload. External video links, town search and archive data require an internet connection.</p></div>',s,flags=re.S)
     s=s[:s.index('  form.onsubmit = async event')] + '''
   form.onsubmit = event => {
     event.preventDefault()
@@ -207,6 +207,7 @@ def build():
     window.scrollTo(0,0)
   }
   submit.disabled = username.disabled = password.disabled = false
+  $('#back').hidden=document.querySelector('.invite').hidden=true
   const stylePreview=()=>{
     $('#intro').textContent='Explore the missions. No sign-in required for this preview.'
     submit.querySelector('span').textContent='Explore the lab'
@@ -216,7 +217,7 @@ def build():
   }
   switchMode(true,false)
   stylePreview()
-  for(const id of ['#back','#guest'])$(id)?.addEventListener('click',stylePreview)
+
 ''' + s[s.index("  for (const surface of document.querySelectorAll('dialog'))"):]
     s=re.sub(r'''(?<=["'(])media/[\w.-]+\.(?:png|jpe?g|webp|mp4|woff2?)(?=["')])''',lambda m:encode(m[0]),s)
     scene=classroom()

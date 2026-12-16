@@ -2,7 +2,7 @@
 Requires cryptography. The password is generated for this copy only and printed once.
 The reviewed commit supplies public media on demand. No classroom server is involved.
 """
-import base64, hashlib, re, secrets, subprocess
+import base64, hashlib, re, secrets, subprocess, zipfile
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from build_tour import LAB, read, encode, classroom, assets
 
@@ -62,6 +62,7 @@ def build():
     page=page.replace('media/orbit.jpg',encode('media/orbit.jpg')).replace('media/',base+'media/')
     page=page.replace('</body>', '<script id="reviewPayload" type="application/octet-stream">'+payload+'</script></body>')
     assert key not in page and '/api/login' not in page
-    (LAB/'Satellite-Lab-Review.html').write_text(page,encoding='utf-8')
+    with zipfile.ZipFile(LAB/'Satellite-Lab-Review.zip','w',zipfile.ZIP_DEFLATED) as bundle:
+        bundle.writestr('Satellite-Lab-Review.html',page.encode())
     print(key)
 if __name__=='__main__':build()

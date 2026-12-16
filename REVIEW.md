@@ -2,7 +2,7 @@
 
 Imagine giving everyone in the room a satellite for one orbit. What would they look for?
 
-[Download the individual preview](https://github.com/ejalilva/Satellite-lab/raw/refs/heads/geoclub-classroom-v2/Satellite-Lab-Review.html) and open the HTML file in Chrome or Edge on a computer. Enter the review password Ehsan sends separately. Stay connected to the internet for the images and videos. If GitHub displays a file page, choose **Download raw file**.
+[Download the individual preview](https://github.com/ejalilva/Satellite-lab/raw/refs/heads/geoclub-classroom-v2/Satellite-Lab-Review.zip), unzip it and open **Satellite-Lab-Review.html** in Chrome or Edge on a computer. Enter the review password Ehsan sends separately. Stay connected to the internet for the images and videos. If GitHub displays a file page, choose **Download raw file**.
 
 This copy is for trying the activities on one device. Responses stay in the tab. During the live session students scan a QR code to make a prediction, see their answers as dots on the projector and build a shared map.
 

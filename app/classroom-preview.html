@@ -342,6 +342,10 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="contributors.css"><link rel="stylesheet" href="forest.css"><link rel="stylesheet" href="prism.css"><link rel="stylesheet" href="drought.css"><link rel="stylesheet" href="hazards.css"><style>@media(max-width:900px){
  body[data-step="4"] #lab .stage{position:static}
 }
+#cards .sceneIntro{display:flex;flex-direction:column;gap:9px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;width:100%}
+#cards .sceneLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+#cards .sceneLinks button{flex:1 0 auto}
+#cards[data-filter="indices"] [data-lesson="4"],#cards[data-filter="train"] [data-lesson="3"]{display:none}
 #kmBtn{scroll-margin-top:100px}
 .optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
 <body>
@@ -367,7 +371,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <li><button data-go="0"><i></i><span>Start</span><em>3 min</em></button></li>
         <li><button data-go="1"><i></i><span>Look</span><em>2 min</em></button></li>
         <li><button data-go="2"><i></i><span>Lenses</span><em>3 min</em></button></li>
-        <li><button data-go="3"><i></i><span>Measure</span><em>3 min</em></button></li>
+        <li><button data-go="3"><i></i><span>Indices</span><em>3 min</em></button></li>
         <li><button data-go="4"><i></i><span>Train AI</span><em>5 min</em></button></li>
         <li><button data-go="5"><i></i><span>Sensors</span><em>2 min</em></button></li>
         <li><button data-go="6"><i></i><span>Careers</span><em>10 min</em></button></li>
@@ -523,7 +527,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <h2 id="catalog">Choose a mission.</h2>
     <p class="lead">Make a prediction, check the data and see what your classmates think.</p>
     <div class="catalogBar">
-      <div id="missionFilter" role="group" aria-label="Filter missions"><button data-filter="all" aria-pressed="true">All ten</button><button data-filter="observe" aria-pressed="false">Explore data</button><button data-filter="train" aria-pressed="false">Map &amp; train</button></div>
+      <div id="missionFilter" role="group" aria-label="Filter missions"><button data-filter="all" aria-pressed="true">All missions</button><button data-filter="observe" aria-pressed="false">Explore data</button><button data-filter="indices" aria-pressed="false">Indices</button><button data-filter="train" aria-pressed="false">Train AI</button></div>
 
     </div>
     <div class="cards" id="cards"></div></section>
@@ -571,7 +575,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <div id="opening"><div id="gcPollBox" class="gc-panel"><p class="gc-tag">Make a prediction</p><h2 id="challenge"></h2><div class="join" id="joinPoll"></div>
 <div class="gc-poll" id="gcPoll"></div><p id="voteCount" class="small"></p><p class="connection small"></p>
 <button class="btn go" id="toEvidence" onclick="setStep(1)">Explore the data →</button><details id="reveal"><summary>Reveal the science</summary><p id="answer"></p></details></div>
-<div id="missionActions" class="row"><button class="btn go" id="together">Train AI together</button><button class="btn" onclick="setStep(3)">Explore indices</button></div><div id="evidence"></div></div>
+<div id="missionActions" class="row"><button class="btn" onclick="setStep(3)">Explore indices</button><button class="btn" id="together">Train AI together</button></div><div id="evidence"></div></div>
 <div id="opticalNotes"><h3>Read the Sentinel-2 image</h3>
         <p id="lookText"></p>
         <p class="ask" id="lookAsk"></p>
@@ -607,7 +611,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       </article>
 
       <article data-step="3" hidden>
-        <p class="kick">From picture to measurement</p>
+        <p class="kick">Satellite indices</p>
         <h2 id="measureTitle">Turn light into a number</h2>
         <details id="measureDemo" class="gc-panel">
           <summary>Compton Tucker’s question · Can light tell us how much grass grew?</summary>
@@ -651,7 +655,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 
       <article data-step="4" hidden>
         <p class="kick">Machine learning</p>
-        <h2>Teach a computer</h2>
+        <h2>Train AI</h2>
 <div class="box" id="trainingTools">
           <h3>Teach with examples</h3>
           <ol class="todo">
@@ -1006,7 +1010,7 @@ const RAMPS = {
 };
 const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F","#A8F04A","#FF8A1F"];
 const PIN_COLORS = ["#FF6887","#52C8FF","#FFCA52"];
-const STEP_NEXT = ["","Next · change the lens","Next · measure it","Next · teach a computer","Next · more eyes in orbit","Next · careers"];
+const STEP_NEXT = ["","Next · change the lens","Next · Indices","Next · Train AI","Next · more eyes in orbit","Next · careers"];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -2253,7 +2257,17 @@ function fillYou(){
 /* ---------- start-up and events ---------- */
 function buildPick(){
   const cards=Object.keys(missions).map(k=>{ const s=SCENES[k];
-    return `<button class="card" data-scene="${k}" style="--k:${s.color}"><img src="media/${missions[k].photo}.${k==='lhasa'?'png':'jpg'}" alt=""><b>${esc(s.q)}</b><span>${esc(s.where)}</span><u>${esc(s.tag)}</u></button>`; }).join("");
+    const attrs=`class="card" data-scene="${k}" style="--k:${s.color}"`
+    const intro=`<img src="media/${missions[k].photo}.${k==='lhasa'?'png':'jpg'}" alt=""><b>${esc(s.q)}</b><span>${esc(s.where)}</span>`
+    if(missions[k].focus)return `<button ${attrs}>${intro}<u>Explore data ↗</u></button>`
+    return `<div ${attrs} role="group" aria-label="${esc(s.q)}">
+      <button class="sceneIntro">${intro}<u>Explore scene ↗</u></button>
+      <div class="sceneLinks">
+        <button class="btn sm" data-lesson="3">Indices</button>
+        <button class="btn sm" data-lesson="4">Train AI</button>
+      </div>
+    </div>`
+  }).join("");
   $("#cards").innerHTML=cards+`<div class="card place"><div class="t"><b>Can you spot your town?</b><br><span>Enter a town or coordinates to search recent Sentinel-2 views. Requires internet.</span></div>
     <form class="placeform" id="placeForm"><input id="placeIn" aria-label="Town name, or latitude and longitude" placeholder="Greenbelt, Maryland" autocomplete="off"><button class="btn go">Find it</button><button class="btn" type="button" id="geo">Use my location</button></form>
     <div class="hits" id="hits" aria-live="polite"></div></div>`;
@@ -2425,7 +2439,7 @@ function init(){
   $("#lensBtns").innerHTML=Object.keys(LENSES).map(k=>`<button class="btn sm" data-lens="${k}" aria-pressed="false">${LENSES[k].label}</button>`).join("");
   $("#idxBtns").innerHTML=Object.keys(INDICES).map(k=>`<button class="btn sm" data-ix="${k}" aria-pressed="false">${INDICES[k].label}</button>`).join("");
 
-  $("#cards").addEventListener("click",e=>{ const c=e.target.closest("[data-scene]"); if(c) start(c.dataset.scene,1); });
+  $("#cards").addEventListener("click",e=>{ const c=e.target.closest("[data-scene]"); const button=e.target.closest("button"); if(c&&button) start(c.dataset.scene,Number(button.dataset.lesson||1)); });
   document.addEventListener("submit",e=>{ e.preventDefault();
     if(e.target.id==="placeForm") findPlace($("#placeIn").value);
     if(e.target.id==="chaseForm"){ const v=$("#chaseIn").value.trim(); $("#chaseOut").textContent=v; $("#chaseNote").hidden=!v; } });

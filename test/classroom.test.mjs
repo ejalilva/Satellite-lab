@@ -285,8 +285,39 @@ test('public login media support full and partial requests, other images require
 test('classroom scripts and styles stay behind sign-in', async () => {
   const auth = Object.fromEntries(['host', 'owner', 'student'].map(key => [key, id() + id()]))
   const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
-  for (const path of ['edition.css', 'edition.js', 'lessons.js', 'observations.js']) {
+  for (const path of ['edition.css', 'edition.js', 'lessons.js', 'observations.js', 'hazards.js', 'drought.js', 'prism.js', 'contributors.js', 'presenter.js', 'forest.css']) {
     const response = await handle(new Request('https://localhost/' + path), env, () => 'protected content')
     assert.equal(response.status, 401, path)
+  }
+})
+
+test('phone rehearsal shares new polls and keeps presenter credentials off the guest service', {timeout:15000},async t=>{
+  const child=spawn(process.execPath,[fileURLToPath(new URL('../rehearse.mjs',import.meta.url)),'--local'],{stdio:['ignore','pipe','inherit']})
+  t.after(()=>child.kill())
+  const lines=[]
+  for await(const line of createInterface({input:child.stdout})){
+    lines.push(line.trim().split(/\s+/).at(-1))
+    if(lines.length===6)break
+  }
+  const [,desk,username,password,phone,pass]=lines
+  assert.ok(desk&&phone&&desk!==phone)
+  const post=(url,body,cookie='')=>fetch(url,{method:'POST',headers:{'X-Classroom':'1','Content-Type':'application/json',cookie},body:JSON.stringify(body)})
+  const login=async(base,data)=>{
+    const res=await post(base+'api/login',data)
+    assert.equal(res.status,200)
+    return res.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ')
+  }
+  assert.equal((await post(phone+'api/login',{username,password})).status,403)
+  const host=await login(desk,{username,password}),student=await login(phone,{password:pass})
+  assert.equal((await fetch(phone+'api/me',{headers:{cookie:host}})).status,403)
+  const html=await (await fetch(desk,{headers:{cookie:host}})).text()
+  assert.ok(html.includes('window.rehearsalOrigin='+JSON.stringify(phone)))
+  assert.ok(!html.includes(pass)&&!html.includes(password))
+  for(const [name,vote] of [['lhasa',0],['drought',2]]){
+    const path='class?scene='+name
+    assert.equal((await post(phone+path,{id:id(),action:'vote',vote},student)).status,200)
+    const state=await (await fetch(desk+path+'&since=0',{headers:{cookie:host}})).json()
+    assert.deepEqual(state.people.map(p=>p.vote),[vote])
+    assert.equal((await post(phone+path,{id:id(),action:'labels',version:0,runs:[[0,1,0]]},student)).status,400)
   }
 })

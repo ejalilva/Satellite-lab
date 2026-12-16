@@ -1,0 +1,24 @@
+/* The addressable color key is specific to agreement on this second, read-only map. */
+#gcOverlap{display:none;width:100%;margin-top:6px;border:1px solid var(--line);color:var(--link);border-radius:10px;background:var(--field);font:700 13px/1.3 var(--body);padding:8px 3px;cursor:pointer}
+body[data-step="4"] #lab:has(#gcRoom:not([hidden])) #gcOverlap:not([hidden]){display:block}
+#gcOverlap:hover{border-color:currentColor}
+#gcReview{margin:18px 0 0;scroll-margin-top:100px;border-radius:10px}
+#gcReview h4{font-size:17px;line-height:1.18;letter-spacing:-.025em;margin:18px 0 0}
+#gcReview p{font-size:14px;color:var(--ink2);line-height:1.45;margin:7px 0 12px}
+.gc-grid-review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,167px),1fr));align-items:center;gap:14px}
+#gcFootprint{width:100%;max-width:330px;display:block;margin:auto;aspect-ratio:1;border-radius:10px;cursor:crosshair;image-rendering:pixelated}
+#gcLegend{font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;display:grid;gap:8px}
+#gcLegend div{display:flex;align-items:center;gap:7px}
+#gcLegend i{width:11px;height:11px;flex:none;border-radius:3px;box-shadow:0 0 0 1px #08102d42}
+#gcLegend b{margin-left:auto}
+#gcDecision{margin-top:12px;background:var(--field);color:var(--ink2);padding:12px 14px;border-radius:10px;font-size:13px;font-variant-numeric:tabular-nums}
+#gcDecision strong{color:var(--ink);display:block;font-size:15px;margin-bottom:2px}
+.gc-seek{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.gc-seek .btn.sm{padding:7px 9px;font-size:13px}
+#gcProgress .gc-progress-line{grid-template-columns:minmax(0,1.65fr) 1fr auto;font-variant-numeric:tabular-nums}
+#gcRoom .gc-metrics b{color:var(--link)}
+@media(max-width:800px){
+ #gcReview{scroll-margin-top:calc(44vh + 155px)}
+ #gcOverlap{font-size:12px}
+ #gcFootprint{max-width:240px}
+}

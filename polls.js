@@ -98,6 +98,12 @@ window.renderClassPoll = (() => {
     const body = node('div', 'poll-layout')
     const chart = node('div', 'poll-chart')
     const totals = node('p', 'poll-total')
+    const art = node('div','poll-poster')
+    const photo = node('img','poll-photo')
+    photo.alt = ''
+    photo.src = document.querySelector('#cards [data-scene="'+S.id+'"] img').src
+    art.append(photo)
+    body.append(art)
     const code = document.querySelector('#joinPoll svg, #joinPoll img, #joinPoll canvas')
     if (code) {
       const qr = node('div', 'poll-qr')
@@ -105,10 +111,27 @@ window.renderClassPoll = (() => {
       if (code.tagName === 'CANVAS') copy.getContext('2d').drawImage(code, 0, 0)
       copy.setAttribute('aria-hidden', 'true')
       qr.append(copy, node('strong', '', 'Scan to vote'))
-      body.append(qr)
+      qr.append(node('small','',joiningHint()))
+      art.append(qr)
+    } else art.append(node('strong','poll-local','Individual preview · Live QR codes are in the classroom'))
+    const content=node('div','poll-stage')
+    const row=node('div','poll-bottom')
+    const show=node('button','btn sm','Reveal answer')
+    show.type='button'
+    const answer=node('p','poll-explanation',lesson.answer)
+    answer.hidden=true
+    show.setAttribute('aria-expanded','false')
+    show.onclick=()=>{
+      answer.hidden=!answer.hidden
+      show.textContent=answer.hidden?'Reveal answer':'Hide answer'
+      show.setAttribute('aria-expanded',String(!answer.hidden))
+      if(!answer.hidden)answer.scrollIntoView({block:'nearest'})
+      window.logActivity?.('panel',{target:'explanation',open:!answer.hidden})
     }
-    body.append(chart)
-    dialog.append(bar, question, body, totals)
+    row.append(totals,show)
+    content.append(bar,question,chart,row,answer)
+    body.append(content)
+    dialog.append(body)
     document.body.append(dialog)
     close.onclick = () => dialog.close()
     dialog.onclose = () => {

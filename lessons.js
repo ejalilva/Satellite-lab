@@ -94,6 +94,23 @@ mission('rain','storm','The average rain rate is 20 mm per hour for 30 minutes. 
  <p>IMERG combines satellite observations every 30 minutes. A blank patch can mean light rain below the display threshold or a missing estimate.</p>
  ${link('https://gpm.nasa.gov/data/imerg','NASA GPM · how IMERG works')}`,
  {instrument:'IMERG',q:'Where did Helene’s rain go next?',where:'Hurricane Helene · September 2024',tag:'Rainfall · IMERG',color:'#48aaff'})
+mission('lhasa','lhasa','Two hillsides get 100 mm of rain in a day. Which clue tells us where that amount is more unusual?',
+ ['Which hill is taller','How often each location gets that much rain','How close each hill is to the sea'],
+ 'B · Compare each place with its own rainfall history. A storm can be exceptional in one city and more familiar in another. To assess landslide hazard, scientists also need to know about the slope and how wet the ground already is.',
+ `<h3>From a satellite pass to an early warning</h3>
+ <p>During Hurricane Melissa, which part of Jamaica would you check first? Follow the changes on the LHASA map. The model combines satellite rain estimates with information about the landscape and its recent conditions.</p>
+ <p>Near real time means the estimates arrive soon after the satellite measurements. A nowcast helps responders decide where to look. A forecast uses predicted rainfall to look ahead. Neither tells us exactly which hillside will move.</p>
+ <p>What local evidence would you want before issuing a public warning? Consider rain gauges, reports of blocked roads and observations from people on the ground.</p>
+ ${link('https://gpm.nasa.gov/applications/weather/news/imerg-observes-precipitation-hurricane-melissa-jamaica','NASA GPM · Melissa over Jamaica')}`,
+ {instrument:'LHASA',q:'Where could rain trigger a landslide?',where:'Jamaica · Hurricane Melissa · 2025',tag:'Landslides · NASA LHASA',color:'#f9ae60'})
+mission('drought','drought','Maryland just had a week of near-normal rain. How much of the state was still in drought on November 19, 2024?',
+ ['Less than a quarter','About half','All of it'],
+ 'C · All of Maryland was in moderate drought or worse. Look back four weeks. One wet week can leave a large rainfall deficit and dry soil behind.',
+ `<h3>Would you redraw the map?</h3>
+ <p>Start with just seven days of rain. Now switch to 28 days and check the topsoil. Would you still draw the same boundary?</p>
+ <p>Every week a U.S. Drought Monitor author weighs precipitation, soil moisture, streamflow and reports of impacts. A statewide average can hide very different conditions from one county to the next.</p>
+ ${link('https://droughtmonitor.unl.edu/About/WhatistheUSDM.aspx','How authors draw the map')}<br>${link('https://droughtmonitor.unl.edu/','This week’s U.S. Drought Monitor')}`,
+ {instrument:'Drought',q:'Can a rainy week end a drought?',where:'Maryland · Fall 2024',tag:'Rain, soil moisture and drought',color:'#ffcb6a'})
 mission('gravity','planet','How can two spacecraft sense water hidden underground?',
  ['See through the soil','Track the distance between them','Measure the color of rivers'],
  'B · Track the distance. A region that gains water gains mass. Its gravity tugs first on the leading satellite, then on the one behind it. Scientists use the tiny changes in spacing to estimate how much water a region gained or lost.',
@@ -129,6 +146,14 @@ function showLesson(id){
  $('#reveal').open=false
  $('#fieldStage').replaceChildren()
  $('#evidence').innerHTML=m.content
+ const water=['rain','lhasa','drought']
+ if(water.includes(id)){
+   const next=document.createElement('div')
+   next.className='weatherLinks'
+   next.innerHTML='<span class="gc-tag">Follow the rain</span>'+water.filter(k=>k!==id).map(k=>'<button class="btn sm" data-visit="'+k+'">'+({rain:'Track a storm',lhasa:'Check landslide hazard',drought:'Investigate a drought'})[k]+' →</button>').join('')
+   next.onclick=e=>{const k=e.target.closest('[data-visit]')?.dataset.visit;if(k)start(k,1)}
+   $('#evidence').prepend(next)
+ }
  if(lessonPairs[id])$('#comparePixels').onclick=compareLessonPixels
  codeFor($('#joinPoll'),id,1);if(!m.focus)codeFor($('#joinLabels'),id,4)
  gcPoll()

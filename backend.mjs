@@ -1,5 +1,5 @@
 // Web-standard request handler shared by the local classroom and the hosted Worker.
-const classes={farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0}
+const classes={farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
 const roles=['student','host','owner']
 const lifetime=12*3600, month=30*86400000
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
@@ -13,8 +13,8 @@ const error=status=>json({error:status},status)
 const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
 const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
 const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.webp)$/
-const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes)\.js$/
-const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes)\.css$/
+const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes|prism|drought|hazards|contributors|presenter)\.js$/
+const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes|prism|drought|hazards|contributors|forest)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
 const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit|sunrise)\.jpg|(?:orbit|sunrise)\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){
@@ -83,7 +83,7 @@ function secureCompare(a,b){
 }
 const insert='INSERT INTO activity(request_id,created,actor,type,scene,step,detail,device_at) VALUES(?,?,?,?,?,?,?,?)'
 function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,version:r.version,runs:r.labels?JSON.parse(r.labels):[]}}
-  const scenes = new Set(['farms','flood','fire','bloom','et','gravity','trees','rain','myplace'])
+  const scenes = new Set(['farms','flood','fire','bloom','et','gravity','trees','rain','lhasa','drought','myplace'])
   const allowedActivity = new Set([
     'page_open','page_hide','page_resume','step_view','tab_visibility',
     'navigation','control','choice','range','panel','link','form','image_mode',
@@ -92,6 +92,7 @@ function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,versi
     'video','client_error','load_error','events_dropped'
   ])
   const controlIDs = new Set([
+    'gcOverlap','gcTie','gcNext','gcUnpin','forestExample','forestTracks','lhasaRain','qrDeck','closeCodes','printCodes','copyLesson','openVote',
     'collect','printViews','seeViews','tipLinks','stageJump','removeView',
     'swipeScenes','swipeRange','studyView','missionNav','missionFilter','comparePixels','nirDemo','dimLight','resetLight','jumpJobs','careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
     'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
@@ -158,6 +159,7 @@ export async function handle(request,env,asset,address='local'){
    }
    if(typeof password!=='string')return await rejectLogin()
    const guest=username===undefined
+   if(env.guestOnly&&!guest)return error(403)
    const role=guest?'student':typeof username==='string'?username.trim().toLowerCase():''
    if(!guest&&(!secureCompare(await digest(password),roles.includes(role)?auth[role]:auth.student)||!roles.includes(role)))return await rejectLogin()
    const device=parseCookie(request,prefix+'desk')
@@ -213,6 +215,7 @@ export async function handle(request,env,asset,address='local'){
    return error(401)
  }
  const actor=current.actor,role=current.role.split(':')[0]
+ if(env.guestOnly&&role!=='student')return error(403)
  if(path==='/api/logout'&&post){
    await DB.batch([sql('DELETE FROM access_sessions WHERE token=?',tokenHash),sql('DELETE FROM pass_sessions WHERE token=?',tokenHash),log(actor,'logout')])
    const res=json({ok:true})

@@ -3,7 +3,7 @@ let observation=null
 const datasets={
  gravity:{k:'g',title:'Does the Amazon fill and drain each year?',w:720,h:360,cols:4,unit:'cm',legend:['−30','−15','0','+15','+30'],note:'Each bar shows how far water storage sits above or below the 2004–09 average, as a depth of water. Blue means less, red means more. Snow and ice count too. The scale stops at ±30 cm. Two years can show seasons, but a trend takes longer.',hint:'Tap land to chart two years. Drag or use the arrow keys to rotate. Does the Amazon’s seasonal pattern repeat in California?',length:24,start:5},
  rain:{k:'r',title:'When did Helene bring the most rain?',w:440,h:440,cols:5,unit:'mm/h',legend:['0.1','0.5','2','10','53+'],note:'Each bar shows a half-hour rate, sampled every two hours. A dash means no mapped rate at or above 0.1 mm/h. Values above 53 mm/h share one color. The missing intervals rule out a storm total.',hint:'Follow Helene north. Select a place or tap the map, then choose a bar to see that moment in the storm.',length:19,start:10},
- trees:{k:'t',title:'Which forests clear the cutoff?',w:480,h:480,cols:3,unit:'m',legend:['0','10','20','30','45+'],note:'GEDI sampled tree heights from April 2019 to March 2023. Each 1 km cell reports the mean height of the top of the canopy (RH100). Dim pixels are below the cutoff. Empty gaps have no measurement.',hint:'Try 20 m, then 30 m. Does the same region lead both times? Tap a cell to check its height range.'},
+ trees:{k:'t',title:'Which forests clear the cutoff?',w:480,h:480,cols:3,unit:'m',legend:['0','10','20','30','35','45+'],note:'Each 1 km cell averages canopy-top heights (RH100) sampled from April 2019 to March 2023. A cell can include many trees. Pale yellow marks the tallest canopies.',hint:'Where does the forest average at least 35 m? Pick a region, then slide the cutoff or tap the map.'},
  bloom:{k:'p',title:'Follow the Lake Erie bloom',w:768,h:384,cols:1,unit:'mg/m³',legend:['0.01','0.1','1','5','20+'],note:'PACE OCI · chlorophyll a, logarithmic scale. Deep red groups values at or above 20 mg/m³. A dash means no usable estimate, often because of clouds. Chlorophyll alone cannot tell us whether a bloom is toxic.',hint:'Try the west and east on August 13. Switch to true color. Can your eyes spot the same difference?',length:3,start:1}
 }
 const monthName=(i)=>new Date(Date.UTC(2020,i,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})
@@ -75,6 +75,46 @@ function openET(){
  box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))drag(e)}
  update(0)
 }
+// The pictures show representative landscapes, not individual laser shots.
+// Pixel coordinates are on the bundled 480 × 480 GIBS views.
+const forestStops=[
+ {src:'media/forest-chesapeake.jpg',name:'Shenandoah, Virginia',title:'Blue Ridge hardwoods',
+  alt:'Autumn colors on wooded hills along Skyline Drive in Virginia',
+  text:'Follow the ridges in the west. How many bright patches remain when you raise the cutoff from 20 to 35 m?',
+  point:[85,274],cut:20,action:'Find a ridge'},
+ {src:'media/forest-pacific.jpg',name:'Northern California',title:'Coast redwoods',
+  alt:'Towering trunks of coast redwoods in the Jedediah Smith forest',
+  text:'A coast redwood (Sequoia sempervirens) can top 100 m. Find a cell averaging over 45 m. Canopy height alone cannot identify a species.',
+  point:[116,201],cut:35,action:'Find tall trees · 35 m'},
+ {src:'media/forest-amazon.jpg',name:'Amazonas, Brazil',title:'Tropical rainforest',
+  alt:'A river winds through dense rainforest near Manaus, Brazil',
+  text:'Notice the diagonal gaps. As the space station passes north and south, its laser tracks cross. Near the equator the tracks spread out. Clouds can block the light.',
+  action:'Why the stripes?'}
+]
+// One color per source class. Keep the source bytes intact for the sampling tool.
+function canopyPalette(palette,heightOf){
+ const stops=[[0,90,76,154],[10,45,126,197],[20,14,174,171],[30,148,223,102],[35,255,222,68],[45,255,255,231]]
+ return palette.map(([,label])=>{
+   const h=heightOf(label)
+   const i=stops.findIndex(s=>s[0]>h)
+   if(i<0)return stops.at(-1).slice(1)
+   const [a,...before]=stops[i-1],[b,...after]=stops[i]
+   return before.map((v,j)=>Math.round(v+(after[j]-v)*(h-a)/(b-a)))
+ })
+}
+function forestCredits(){
+ return `<details class="forestCredits"><summary>What do the gaps tell us?</summary>
+ <p>GEDI sends pulses along eight tracks. Each footprint is about 25 m across. The next pulse lands about 60 m farther along the track, and neighboring tracks are about 600 m apart.</p>
+ <p>The tilted orbit of the space station spreads its paths farther apart near the equator. They bunch up near the northern and southern edges of its orbit. That gives the Amazon fewer chances for a clear view. Clouds, water and rejected measurements can also leave gaps.</p>
+ <p>This map shows where usable heights were recorded. To count visits, we would need the individual passes.</p>
+ <p><a href="https://gedi.umd.edu/instrument/specifications/" target="_blank" rel="noopener">GEDI measurements</a> · <a href="https://ntrs.nasa.gov/api/citations/20200002117/downloads/20200002117.pdf#page=4" target="_blank" rel="noopener">Orbit diagram, Fig. 2</a> · <a href="https://www.nps.gov/articles/000/coast-redwood.htm" target="_blank" rel="noopener">Coast redwoods</a></p>
+ <p>Regional photos illustrate the landscape. They show different sites from the selected cells.</p>
+ <ul>
+ <li><a href="https://commons.wikimedia.org/wiki/File:Shenandoah_Trees.jpg" target="_blank" rel="noopener">Shenandoah Trees</a> · Patrickneil · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, resized</li>
+ <li><a href="https://commons.wikimedia.org/wiki/File:Redwood_slope.jpg" target="_blank" rel="noopener">Redwood slope</a> · National Park Service, public domain</li>
+ <li><a href="https://commons.wikimedia.org/wiki/File:Amazon12.jpg" target="_blank" rel="noopener">Amazon12</a> · Neil Palmer / CIAT · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>, resized</li>
+ </ul></details>`
+}
 async function openObservation(id){
  const state=observation={timer:0,raf:0}
  if(id==='et')return openET()
@@ -90,15 +130,23 @@ async function openObservation(id){
  panel.innerHTML=`<h2>${d.title}</h2>
  <p class="obsInfo">${d.hint}</p>
  ${tabs.length?observationTabs(tabs):''}
+ ${trees?'<div class="forestPair">':''}
  <div class="obsMap ${globe?'planet':''}"><canvas tabindex="0" id="obsCanvas" aria-label="${d.title} ${globe?'Rotate with arrow keys and press Enter to sample the center.':'Move the selection with arrow keys.'}" width="${globe?560:w}" height="${globe?560:h}"></canvas>
  <span id="obsStamp"></span><span id="obsLoad">Loading NASA observations…</span></div>
+ ${trees?`<aside id="forestSpot"><img id="forestPhoto" alt=""><div>
+ <span id="forestName"></span><strong id="forestTitle"></strong>
+ <p id="forestText"></p><button type="button" class="btn sm" id="forestExample"></button>
+ </div></aside></div>`:''}
  <div class="obsKey"><div id="obsColors"></div><div class="obsTicks">${d.legend.map(s=>'<span>'+s+'</span>').join('')}<strong>${unit}</strong></div></div>
+ ${trees?`<div class="forestKey"><span><i></i>Below cutoff</span><span><i></i>No data</span>
+ <button type="button" class="btn sm" id="forestTracks" aria-pressed="false">Show coverage</button></div>`:''}
  ${pace?observationTabs(places.map(p=>p[0]),'obsLocations'):''}
  <output id="sample" aria-live="off">Select a location on the map</output>
  ${trees?'':'<div id="obsTrace"></div>'}
  ${d.length?`<div class="obsControl"><button id="runFrames" class="btn sm">Play</button><input id="frameIndex" type="range" min="0" max="${d.length-1}" value="${index}" aria-label="Observation date"><output id="frameDate"></output></div>`:''}
  ${trees||globe?`<label class="obsControl">${trees?'Minimum height':'Overlay'}<input id="amount" type="range" min="0" max="${trees?45:100}" value="${trees?cutoff:opacity}"><output id="amountLabel"></output></label>`:''}
  ${trees?'<div id="obsShares"></div>':''}
+ ${trees?forestCredits():''}
  <p class="obsInfo">${d.note}</p><small>Source · NASA GIBS ${globe?' / JPL Tellus GRACE-FO':trees?' / GEDI':pace?' / PACE':' / GPM IMERG'}</small>`
  const canvas=$('#obsCanvas'),ctx=canvas.getContext('2d')
  const palette=colorScales[k].slice(rain?2:1,rain?112:undefined)
@@ -133,7 +181,7 @@ async function openObservation(id){
  const rad=Math.PI/180,size=canvas.width,center=size/2,R=center-5
  const lookup=(bytes,i)=>bytes[i+3]?values.get(code(bytes,i)):null
  const pixelLabel=i=>lookup(data,i)
- const heightOf=label=>parseFloat(label.replace('>',''))
+ const heightOf=label=>parseFloat(label.replace(/[>≥]/g,''))
  // A location has one unblended measurement per frame. Cache a tiny trace,
  // reading source pixels directly rather than the rescaled globe or base image.
  const source=document.createElement('canvas')
@@ -212,33 +260,55 @@ async function openObservation(id){
    })
  }
  // Count map pixels, not stems, acres or independent laser footprints.
+ let coverage=false
+ const forestColors=trees?canopyPalette(palette,heightOf):[]
+ const classes=trees?new Map(palette.map(([rgb],i)=>[code(rgb),i])):null
+ if(trees){
+   $('#obsColors').style.background='linear-gradient(to right,'+forestColors.map(rgb=>'rgb('+rgb+')').join(',')+')'
+ }
+ // Decode all three regions once. Slider drags then do only a byte lookup per pixel.
  const heights=trees?tabs.map((_,n)=>{
    const pixels=src.getImageData(n*w,0,w,h).data,counts=new Uint32Array(46)
+   const bins=new Uint8Array(w*h)
    for(let i=0;i<pixels.length;i+=4){
-     const label=lookup(pixels,i)
-     if(label)counts[Math.floor(heightOf(label))]++
+     const bin=pixels[i+3]?classes.get(code(pixels,i)):undefined
+     if(bin===undefined)continue
+     bins[i>>2]=bin+1
+     counts[Math.floor(heightOf(palette[bin][1]))]++
    }
    for(let i=44;i>=0;i--)counts[i]+=counts[i+1]
-   return counts
+   return {counts,bins}
  }):null
  function showShares(){
-   shares.innerHTML='<b>Canopy height of at least '+cutoff+' m tall</b>'+heights.map((hist,i)=>{
-     const pct=100*hist[cutoff]/hist[0]
-     return '<div class="'+(i===index?'chosen':'')+'"><span>'+tabs[i]+'</span><i><b style="width:'+pct+'%"></b></i><span>'+pct.toFixed(1)+'%</span></div>'
-   }).join('')+'<small>Share of mapped pixels in each view. Gaps are excluded.</small>'
+   shares.innerHTML='<b>'+(coverage?'Pixels with a canopy measurement':'Mean canopy height of at least '+cutoff+' m')+'</b>'+heights.map(({counts},i)=>{
+     const pct=coverage?100*counts[0]/(w*h):100*counts[cutoff]/counts[0]
+     const shown=pct>0&&pct<.1?'&lt;0.1':pct.toFixed(1)
+     return '<div class="'+(i===index?'chosen':'')+'"><span>'+tabs[i]+'</span><i><b style="width:'+pct+'%"></b></i><span>'+shown+'%</span></div>'
+   }).join('')+'<small>'+(coverage?'Share of the full map, including areas of water. A pixel can have more than one visit.':'Share of mapped pixels. Gaps are excluded.')+'</small>'
+ }
+ function showForest(){
+   const f=forestStops[index]
+   $('#forestPhoto').src=f.src
+   $('#forestPhoto').alt=f.alt
+   $('#forestName').textContent=f.name
+   $('#forestTitle').textContent=f.title
+   $('#forestText').textContent=f.text
+   $('#forestExample').textContent=f.action
  }
  function prepare(){
    if(index===selected)return
    selected=index
    const frame=src.getImageData(index%cols*w,Math.floor(index/cols)*h,w,h)
    data=frame.data
-   if(trees)showShares()
-   if(trees&&cutoff){
-     const filtered=paint.createImageData(w,h)
-     filtered.data.set(data)
-     for(let i=0;i<data.length;i+=4){
-       const label=pixelLabel(i)
-       if(label&&heightOf(label)<cutoff)filtered.data[i+3]=40
+   if(trees){
+     showShares()
+     const filtered=paint.createImageData(w,h),out=filtered.data
+     const colors=[[6,17,30],...forestColors.map((rgb,i)=>coverage?[111,237,208]:
+       heightOf(palette[i][1])<cutoff?[50,72,96]:rgb)]
+     const bins=heights[index].bins
+     for(let i=0,j=0;i<bins.length;i++,j+=4){
+       const rgb=colors[bins[i]]
+       out[j]=rgb[0];out[j+1]=rgb[1];out[j+2]=rgb[2];out[j+3]=255
      }
      paint.putImageData(filtered,0,0)
    }else paint.putImageData(frame,0,0)
@@ -277,7 +347,7 @@ async function openObservation(id){
    ctx.lineWidth=5;ctx.strokeStyle='#031526';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke()
    const coord=(v,pos,neg)=>Math.abs(v).toFixed(1)+'°'+(v>=0?pos:neg)
    const site=pin.name||coord(pin.lat,'N','S')+' '+coord(pin.lon,'E','W')
-   $('#sample').textContent=site+' · '+(reading?reading+' '+unit:unavailable)+(trees&&reading&&heightOf(reading)<cutoff?' · dimmed':'')
+   $('#sample').textContent=site+' · '+(reading?reading+' '+unit:unavailable)+(trees&&!coverage&&reading&&heightOf(reading)<cutoff?' · below cutoff':'')
    if(globe&&px===-50)$('#sample').textContent+=' · pin on far side'
  }
  function draw(){
@@ -290,7 +360,7 @@ async function openObservation(id){
      if(!pace||mode!==1)ctx.drawImage(layer,0,0)
      ctx.globalAlpha=1
    }
-   $('#obsStamp').textContent=(globe?'GRACE-FO':pace?'PACE · '+tabs[mode]:trees?'GEDI':'IMERG')+'  /  '+date()
+   $('#obsStamp').textContent=(globe?'GRACE-FO':pace?'PACE · '+tabs[mode]:trees?(coverage?'GEDI coverage':'GEDI'):'IMERG')+'  /  '+date()
    progress();readPin();showTrace()
  }
  function redraw(){cancelAnimationFrame(state.raf);state.raf=requestAnimationFrame(()=>{if(state===observation)draw()})}
@@ -319,7 +389,7 @@ async function openObservation(id){
  }
  const mark=chooseTab('layerTabs',initial,i=>{
    if(globe||rain)return choosePlace(i)
-   if(trees){index=i;resetPin()}
+   if(trees){index=i;resetPin();showForest()}
    if(pace)mode=i
    draw()
  })
@@ -375,7 +445,43 @@ async function openObservation(id){
      if(!e.repeat)window.logActivity?.('map_inspect',{target:'observation',action:'keyboard'})
    }
  }
- if(trees)draw()
+ if(trees){
+   function toggleCoverage(on){
+     coverage=on
+     selected=-1
+     $('#forestTracks').setAttribute('aria-pressed',on)
+     $('#forestTracks').textContent=on?'Show heights':'Show coverage'
+     $('.forestKey span').innerHTML='<i></i>'+(on?'Mapped':'Below cutoff')
+     $('.forestKey').classList.toggle('isCoverage',on)
+     $('#amount').closest('label').hidden=on
+     $('#fieldStage .obsKey').hidden=on
+   }
+   $('#forestTracks').onclick=()=>{
+     toggleCoverage(!coverage)
+     resetPin()
+     if(coverage)$('#sample').textContent='Mint · a usable measurement. Dark gaps can still contain forest.'
+     draw()
+   }
+   $('#forestExample').onclick=()=>{
+     if(index===2){
+       toggleCoverage(true)
+       resetPin()
+       $('#sample').textContent='Mint · mapped canopy. The gaps show where we lack usable measurements.'
+       $('.forestCredits').open=true
+       draw()
+       return
+     }
+     const {point:[x,y],cut}=forestStops[index]
+     toggleCoverage(false)
+     cutoff=cut
+     $('#amount').value=cutoff
+     labelAmount()
+     const [west,south,east,north]=region()
+     pin={x,y,lat:north-(y+.5)/h*(north-south),lon:west+(x+.5)/w*(east-west)}
+     draw()
+   }
+   showForest();draw()
+ }
  else choosePlace(initial)
  }catch(e){
    if(state===observation){

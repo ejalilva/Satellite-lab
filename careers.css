@@ -43,3 +43,6 @@
  #jobPicker{margin-top:20px}
  #advice .perugia{grid-template-columns:1fr;gap:12px}
 }
+#jobStages{gap:8px;margin:14px 0 0}
+#jobStages .btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.cyclePoint[aria-current] span{text-decoration:underline;text-underline-offset:4px}

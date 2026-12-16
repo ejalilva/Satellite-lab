@@ -1,0 +1,44 @@
+.prism{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);container-type:inline-size}
+.prism h3,#evidence .prism h3{font:700 clamp(22px,5cqw,31px)/1.15 var(--display);letter-spacing:-.042em;margin:4px 0 8px}
+.prism p,#evidence .prism p{margin:7px 0;font-size:15px;line-height:1.45}
+.prism .prScenes{display:grid;grid-template-columns:1fr 1fr .76fr 1.4fr;gap:6px;margin:14px 0 10px}
+.prism .prScenes .btn.sm{font-size:14px;padding:7px 3px;line-height:1.2;min-height:40px}
+.prMix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prMix button{padding:0;border:1px solid var(--prColor);background:#06111e;border-radius:10px;overflow:hidden;text-align:left;color:white}
+.prMix button:nth-child(1),.prLines path:nth-child(1){--prColor:#ff878b}
+.prMix button:nth-child(2),.prLines path:nth-child(2){--prColor:#80f7b6}
+.prMix button:nth-child(3),.prLines path:nth-child(3){--prColor:#8cb4ff}
+.prMix canvas,.prPhoto canvas{width:100%;height:auto;display:block}
+.prMix span{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:5px;padding:6px 10px;color:var(--prColor);line-height:1.28}
+.prMix em{font-style:normal;font-size:12px;color:white}
+.prMix button[aria-pressed=false]{border-color:var(--line)}
+.prMix button[aria-pressed=false] canvas{opacity:.24;filter:grayscale(1)}
+.prMix button[aria-pressed=false] span{color:#b6c2ce}
+.prMix button:hover{box-shadow:0 0 0 1px var(--prColor)}
+.prLines{width:100%;height:20px;display:block}
+.prLines path{fill:none;stroke:var(--prColor);stroke-width:2}
+.prPhoto{position:relative;background:#05101e;color:white;border-radius:12px;overflow:hidden}
+.prPhoto canvas{cursor:crosshair}
+.prPhoto canvas:focus-visible{outline-offset:-4px}
+.prPhoto i{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px #06121fbd,inset 0 0 0 1px #06121f9e}
+.prPhoto span,.prPhoto b{font-size:13px;line-height:1.35;position:absolute;left:9px;top:9px;pointer-events:none;padding:4px 9px;background:#05101edb;border-radius:6px}
+.prPhoto b{top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:95%;text-align:center}
+.prRead,.prRead>div{display:flex;align-items:center;gap:10px}
+.prRead{justify-content:space-between;margin:8px 0 0}
+.prRead i{display:block;width:24px;height:24px;border:1px solid var(--ink2);border-radius:6px}
+.prRead output{font:700 15px/1.2 var(--body);font-variant-numeric:tabular-nums;white-space:pre}
+.prRead button:disabled{opacity:.65;cursor:default}
+.prism .prTip,#evidence .prism .prTip,.prism details p{font-size:14px;color:var(--ink2)}
+.prism .prCue,#evidence .prism .prCue{padding:10px 14px;border-radius:0 10px 10px 0;background:var(--card);border-left:3px solid var(--accent)}
+.prism details{margin:12px 0 6px;font-size:14px}
+.prism summary{cursor:pointer;font-weight:700}
+.prism small{font-size:13px;line-height:1.4;color:var(--ink2)}
+@container (max-width:500px){
+  .prism .prScenes{grid-template-columns:1fr 1fr}
+  .prMix span{font-size:13px;justify-content:center;flex-wrap:wrap;gap:4px;padding:4px}
+  .prRead output{font-size:13px}
+  .prRead,.prRead>div{gap:5px}
+  .prRead i{width:18px;height:18px}
+  .prPhoto span{font-size:12px}
+}
+@container (max-width:375px){.prMix span{flex-direction:column;gap:1px}}

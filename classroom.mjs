@@ -5,12 +5,14 @@ import {Readable} from 'node:stream'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {createHash,randomBytes} from 'node:crypto'
 import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+const main=process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url
 import {homedir} from 'node:os'
 import {handle} from './backend.mjs'
 const dir=process.env.CLASSROOM_DATA||join(homedir(),'.satellite-classroom')
-await mkdir(dir,{recursive:true,mode:0o700})
+if(main)await mkdir(dir,{recursive:true,mode:0o700})
 const accounts=join(dir,'accounts.json')
-if(process.argv[2]==='init'){
+if(main&&process.argv[2]==='init'){
  const keys=Object.fromEntries(['owner','host','student'].map(k=>[k,randomBytes(18).toString('base64url')]))
  await writeFile(accounts,JSON.stringify(keys,null,2),{mode:0o600,flag:'wx'})
  console.log('Private generated credentials saved to '+accounts)
@@ -23,7 +25,7 @@ if(!CLASSROOM_AUTH){
  if(passwords.some(p=>p.length<20)||new Set(passwords).size!==3)throw Error('Three unique, randomly generated passwords are required.')
  CLASSROOM_AUTH=JSON.stringify(Object.fromEntries(Object.entries(source).map(([k,v])=>[k,createHash('sha256').update(v).digest('hex')])))
 }
-const db=new DatabaseSync(join(dir,'lab.sqlite'))
+const db=new DatabaseSync(main?join(dir,'lab.sqlite'):':memory:')
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;')
 db.exec(await readFile(new URL('./schema.sql',import.meta.url),'utf8'))
 const DB={
@@ -49,11 +51,21 @@ async function asset(file){
 }
 const port=Number(process.env.PORT||8080)
 const host=process.env.HOST||'127.0.0.1'
-const server=createServer(async(req,res)=>{
+export function classServer({guestOnly=false,phone=null}={}){
+ return createServer(async(req,res)=>{
+ if(!main&&req.headers.host!==req.socket.localAddress+':'+req.socket.localPort){
+   res.writeHead(400);res.end();return
+ }
  try{
    const url=new URL(req.url,process.env.CLASSROOM_HTTPS==='1'?'https://localhost':'http://localhost')
    const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})})
-   const reply=await handle(request,{DB,CLASSROOM_AUTH},asset,req.socket.remoteAddress)
+   const page=async file=>{
+     const data=await asset(file)
+     if(file==='classroom-preview.html'&&phone)return data.replace('/*SESSION_ROLE*/','/*SESSION_ROLE*/window.rehearsalOrigin='+JSON.stringify(phone)+';')
+     if(file==='login.html'&&guestOnly)return data.replace('</head>','<style>#back{display:none!important}</style></head>')
+     return data
+   }
+   const reply=await handle(request,{DB,CLASSROOM_AUTH,guestOnly},page,req.socket.remoteAddress)
    const headers=Object.fromEntries(reply.headers)
    if(headers['set-cookie'])headers['set-cookie']=reply.headers.getSetCookie()
    res.writeHead(reply.status,headers)
@@ -61,4 +73,8 @@ const server=createServer(async(req,res)=>{
    else res.end()
  }catch{res.writeHead(400);res.end()}
 })
-server.listen(port,host,()=>console.log('Satellite Lab listening on http://'+host+':'+server.address().port+'/'))
+}
+if(main){
+ const server=classServer()
+ server.listen(port,host,()=>console.log('Satellite Lab listening on http://'+host+':'+server.address().port+'/'))
+}

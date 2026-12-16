@@ -101,6 +101,7 @@ function gcSave(){
  })
 }
 async function joinScene(id){
+ contributionReview.reset()
  const serial=++session
  stream?.close();clearTimeout(refreshTimer)
  GC_NAMES=[]
@@ -152,14 +153,17 @@ async function exportLabels(){
 function codeFor(el,id,step){
  el.replaceChildren()
  if(!window.classHost)return
- const target=new URL('/',location.origin)
- target.hash=id+'/'+step
- const qr=qrcode(0,'M');qr.addData(target.href);qr.make()
- const a=document.createElement('a')
- a.href=target.href;a.innerHTML=qr.createSvgTag(4,16)
- a.title='Join this activity'
- el.append(a,document.createTextNode(step===4?'Scan to label this map':'Scan to vote'))
- if(['localhost','127.0.0.1'].includes(location.hostname))el.append(' · Local test link')
+ const a=activityCode(id,step)
+ const copy=document.createElement('div')
+ const action=document.createElement('button')
+ action.className='textLink'
+ action.type='button'
+ action.textContent=step===4?'Show map QR ↗':'Show poll QR ↗'
+ action.onclick=()=>openCodes(id,step)
+ const info=document.createElement('div')
+ info.textContent=joiningHint()
+ copy.append(action,info)
+ el.append(a,copy)
 }
 // Map each zoomed pixel to its fixed position on the original classroom grid.
 function sharedGrid(sc,v){

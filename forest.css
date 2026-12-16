@@ -1,0 +1,32 @@
+/* The forest selector and photo stay beside the map on a projector. */
+#fieldStage:has(.forestPair){container-type:inline-size}
+.forestPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(174px,33%);gap:10px}
+.forestPair .obsMap{display:grid;align-items:center;background:#06111e}
+#fieldStage .forestPair #obsCanvas{width:100%;max-width:520px;image-rendering:pixelated}
+#forestSpot{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border-radius:13px;border:1px solid var(--line)}
+#fieldStage #forestPhoto{height:110px;flex:1 0 110px;min-height:0;object-fit:cover;border-radius:0}
+#forestSpot>div{padding:11px}
+#forestName{display:block;font-size:12px;color:var(--ink2)}
+#forestTitle{display:block;margin:3px 0 6px;font-size:17px;line-height:1.1;letter-spacing:-.03em}
+#forestText{font-size:13px;line-height:1.38;color:var(--ink2);margin:0 0 8px}
+#forestExample,#forestTracks{font-size:13px;line-height:1.25;padding:8px;color:var(--accent)}
+.forestKey{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;color:var(--ink2);font-size:13px;margin:6px 0 10px}
+.forestKey span{display:flex;align-items:center;gap:5px}
+.forestKey i{display:block;width:14px;height:14px;background:#324860;border:1px solid #65758a;border-radius:3px}
+.forestKey.isCoverage span:first-child i{background:#6fedd0}
+.forestKey span:nth-child(2) i{background:#06111e}
+#forestTracks{margin-left:auto}
+#forestTracks[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.forestCredits{font-size:14px;color:var(--ink2);line-height:1.45;margin:14px 0}
+.forestCredits summary{font-weight:700;color:var(--accent);cursor:pointer}
+.forestCredits p{margin:8px 0}
+.forestCredits ul{margin:7px 0;padding-left:18px;font-size:13px}
+@container (max-width:510px){
+ .forestPair{grid-template-columns:minmax(0,1fr)}
+ #forestSpot{display:grid;grid-template-columns:31% 1fr;grid-row:1}
+ #fieldStage #forestPhoto{height:100%;object-position:center;max-height:220px}
+ #forestTitle{font-size:16px}
+ #forestSpot>div{padding:9px 11px}
+ #forestExample,#forestTracks{padding:7px}
+ .forestKey{font-size:12px;gap:6px}
+}

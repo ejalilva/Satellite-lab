@@ -3,7 +3,7 @@
   const id=name=>document.getElementById(name)
   if(!id('swipeMap'))return
   const pairs={
-    farms:['Natural color','Color infrared','Nebraska · 3 Jul 2026','Each circle is a field. Drag the line across one. Why do green leaves suddenly look red?'],
+    farms:['Natural color','Color infrared','Nebraska · 3 Jul 2026','Drag across a circle. The two images show the same field on the same day. The right side displays near infrared as red.'],
     flood:['10 Jun 2022','28 Sep 2022','Sindh · Pakistan','Trace the river before the monsoon. Drag across the floodplain. Which farms disappeared under water?'],
     fire:['28 Jun 2021','1 Sep 2022','Dixie Fire · California','Follow the western shore of Lake Almanor. Which patches were dark before the fire? Which changed color?']
   }
@@ -12,9 +12,51 @@
   function split(){
     swipe.style.setProperty('--split',slider.value+'%')
     const [a,b]=pairs[selected]
-    slider.setAttribute('aria-valuetext',a+' '+slider.value+'%, '+b+' '+(100-slider.value)+'%')
+    slider.setAttribute('aria-valuetext',a+' '+slider.value+'%, '+b+' '+(Math.round((100-slider.value)*10)/10)+'%')
   }
   slider.oninput=split
+  // A range thumb can be a few pixels wide, even when the visible handle is large.
+  // Capture the pointer on the whole image. Only clipping changes as it moves.
+  function draggable(surface,input,read){
+    let pointer=null,frame=0,x=0,box,initial
+    function paint(){
+      frame=0
+      const pos=Math.min(1,Math.max(0,(x-box.left)/box.width))
+      const v=read(pos)
+      if(+input.value===v)return
+      input.value=v
+      input.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    function move(e){
+      if(e.pointerId!==pointer)return
+      x=e.clientX
+      if(!frame)frame=requestAnimationFrame(paint)
+    }
+    surface.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary||pointer!==null)return
+      e.preventDefault()
+      initial=input.value
+      pointer=e.pointerId
+      box=surface.getBoundingClientRect()
+      surface.setPointerCapture(pointer)
+      input.focus({preventScroll:true})
+      x=e.clientX
+      paint()
+    })
+    function end(e){
+      if(e.pointerId!==pointer)return
+      if(frame)cancelAnimationFrame(frame)
+      if(e.type==='pointerup')x=e.clientX
+      paint()
+      pointer=null
+      if(input.value!==initial)input.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    surface.addEventListener('pointermove',move)
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(name,end)
+  }
+  draggable(swipe,slider,t=>Math.round(t*1000)/10)
+  draggable(id('waveSvg'),id('waveIn'),t=>Math.round((t*WAVE.W-WAVE.x0)*1000/(WAVE.x1-WAVE.x0)))
+
   async function show(name){
     const token=++version
     selected=name
@@ -28,6 +70,9 @@
     id('rightLabel').textContent=right
     id('placeStamp').textContent='Sentinel-2 · '+location
     id('swipeQuestion').textContent=prompt
+    id('compareTitle').textContent=({farms:'Why do green fields turn red?',flood:'How far did the river spread?',fire:'Which dark patch is new?'})[name]
+    const channel=name==='farms'?['Near infrared','Red','Green']:['Shortwave IR','Near infrared','Red']
+    id('colorRecipe').innerHTML='<small>'+(name==='farms'?'False color on the right':'Both dates in false color')+'</small>'+channel.map((c,i)=>'<span><b>'+'RGB'[i]+'</b>'+c+'</span>').join('')
     slider.value=48
     split()
     try{
@@ -74,7 +119,7 @@
     id('myQuestion').textContent=id('chaseIn').value.trim()
     id('myQuestion').hidden=!id('myQuestion').textContent
   })
-  const missionNames={farms:'Agriculture',flood:'Floods',fire:'Wildfire',bloom:'PACE',et:'OpenET',rain:'IMERG',gravity:'GRACE-FO',trees:'GEDI'}
+  const missionNames={farms:'Agriculture',flood:'Floods',fire:'Wildfire',bloom:'PACE',et:'OpenET',rain:'IMERG',lhasa:'LHASA',drought:'Drought Monitor',gravity:'GRACE-FO',trees:'GEDI'}
   for(const card of document.querySelectorAll('#cards [data-scene]')){
     const name=card.dataset.scene
     const label=document.createElement('span')
@@ -90,7 +135,7 @@
   }).observe(id('pick'),{attributes:true,attributeFilter:['hidden']})
 })()
 
-// Each of the eight lessons can contribute one view to the closing discussion.
+// Each lesson can contribute one view to the closing discussion.
 // Snapshots stay in DOM canvases. Only the control names go into the activity log.
 ;(() => {
   const byId=name=>document.getElementById(name)
@@ -149,13 +194,28 @@
         stamp=drawET(canvas,c)
         detail='A and B are sample patches. Blue on the ET map means more water returned to the air.'
         source='NASA / Ross Walter · OpenET and USGS Landsat'
+      }else if(key==='drought'){
+        const map=byId('droughtMap')
+        if(!map?.naturalWidth||!map.complete)throw Error()
+        canvas.width=map.naturalWidth; canvas.height=map.naturalHeight
+        c.drawImage(map,0,0)
+        stamp=byId('droughtStamp').textContent
+        detail=byId('droughtDetail').textContent
+        source=window.droughtCredit
+      }else if(key==='lhasa'){
+        const map=byId('lhasaMap')
+        stamp=byId('lhasaStamp').textContent
+        if(!map||!stamp||/loading/i.test(stamp))throw Error()
+        copyCanvas(canvas,c,map)
+        detail=byId('lhasaSummary').textContent
+        source='NASA LHASA · Jamaica, October 2025 · Historical model estimates'
       }else if(mission.focus){
         if(!byId('obsLoad')?.hidden)throw Error()
         copyCanvas(canvas,c,byId('obsCanvas'))
         stamp=byId('obsStamp').textContent
         const sample=byId('sample').textContent
         if(sample.includes(' · '))detail=sample
-        if(key==='trees')stamp+=' · '+byId('amount').value+' m cutoff · 2019–2023'
+        if(key==='trees')stamp+=(byId('forestTracks')?.getAttribute('aria-pressed')==='true'?' · mapped pixels':' · '+byId('amount').value+' m cutoff')+' · 2019–2023'
         if(key==='gravity')stamp+=' · total storage anomaly'
         if(key==='rain')stamp+=' · 30-minute rate'
         if(key==='bloom')stamp+=' · Lake Erie, 2024'

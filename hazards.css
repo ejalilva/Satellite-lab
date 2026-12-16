@@ -1,0 +1,38 @@
+.lhLab{font-size:15px;line-height:1.45}
+.lhLab>p,.lhTest p,.lhLearn p{margin:7px 0}
+.lhTimes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:14px 0 10px}
+.lhTimes button{min-width:0;display:grid;gap:1px;padding:7px 0;font-size:12px;color:var(--ink2);border-radius:9px;background:var(--card);border:1px solid var(--line);line-height:1.3}
+.lhTimes b{font-size:14px}
+.lhTimes button:hover{border-color:var(--accent)}
+.lhTimes button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.lhMapBox{position:relative;overflow:hidden;border-radius:14px;background:#102f48}
+#lhasaMap{display:block;width:100%;height:auto}
+.lhLegend{display:flex;overflow:hidden;gap:2px;border-radius:3px;margin:11px 0 2px}
+.lhLegend i{height:10px;flex:1}
+.lhTicks{display:grid;grid-template-columns:repeat(5,1fr) auto;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.lhTicks span{white-space:nowrap;width:0;overflow:visible;justify-self:start;display:flex;justify-content:center}
+.lhTicks span:first-child{justify-content:start}
+.lhTicks span:last-child{justify-content:end}
+.lhRange,.lhTest label,.lhSite>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.lhRange,.lhLab .lhAside,.lhSources,.lhSite>div:last-child{font-size:13px;color:var(--ink2)}
+.lhRead{margin:12px 0;border-left:3px solid var(--accent);padding-left:12px}
+.lhRead b,.lhSite b,.lhTest output{color:var(--accent);font-variant-numeric:tabular-nums}
+.lhTest{padding:14px clamp(10px,2vw,22px);background:var(--card);border:1px solid var(--line);border-radius:14px;margin:17px 0}
+.lhLab .lhTest h3{margin:2px 0;font:700 clamp(18px,2vw,22px)/1.16 var(--body);letter-spacing:-.025em}
+.lhTest label{margin-top:13px;font-weight:700}
+#lhasaRain{display:block;width:100%;accent-color:var(--accent);margin:2px 0;min-height:32px;cursor:ew-resize;touch-action:pan-y}
+.lhSite{margin:8px 0 12px}
+.lhTrack{margin:6px 0;position:relative;height:10px;border-radius:4px;background:var(--soft)}
+.lhTrack i{display:block;height:100%;background:#3ba8d2;border-radius:4px}
+.lhTrack span{position:absolute;background:var(--ink);width:3px;top:-4px;bottom:-4px;border-radius:1px}
+.lhResult{font-weight:700}
+.lhLearn{border-top:1px solid var(--line);padding:12px 0 6px}
+.lhLearn summary{cursor:pointer}
+.lhSources{margin:5px 0}
+.lhSources a{white-space:nowrap}
+@media(max-width:440px){
+ .lhTimes{gap:3px}
+ .lhTimes b{font-size:12px}
+ .lhTimes button{font-size:11px}
+ .lhLab{font-size:14px}
+}

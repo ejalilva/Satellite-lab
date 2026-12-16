@@ -178,3 +178,44 @@ body[data-step="7"]>footer{display:none}
   .printingViews #keptViews canvas{max-height:230px}
   .printingViews #myQuestion{background:none}
 }
+
+/* A view starts with an eye. The comparison remains reachable in one swipe on a phone. */
+.sight{padding-top:clamp(26px,4vh,56px)}
+.sightIntro{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sight .sightIntro h1{font:700 clamp(37px,4.55vw,68px)/1.04 var(--display);letter-spacing:-.059em;max-width:none;margin:12px 0 0}
+.sight h1 em{font-style:normal;color:var(--accent)}
+.sight #gcLearn{flex:none}
+.sight .optics{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);margin-top:25px}
+.sight figure svg,.fleet svg{border-radius:14px}
+.sight .optics figcaption{font-size:clamp(15px,1.3vw,17px);line-height:1.42;color:var(--ink2)}
+.sight figcaption b{color:var(--ink)}
+.fleet{display:block;max-width:600px}
+.sight+.openingScene{border-top:1px solid var(--line);margin-top:clamp(24px,4vh,45px);padding-block:clamp(26px,4vh,52px)}
+#compareTitle{font-size:clamp(34px,3.9vw,58px);letter-spacing:-.05em;margin:14px 0;line-height:1.04;max-width:15ch}
+.recipe{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:20px 0}
+.recipe small{flex-basis:100%;color:var(--ink2)}
+.recipe span{font-size:14px}
+.recipe b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#ff9082;margin-right:6px;color:#051c2d;font:700 13px/1 var(--body)}
+.recipe span:nth-of-type(2) b{background:#8dedba}
+.recipe span:nth-of-type(3) b{background:#8abdff}
+#swipeMap,#waveSvg{touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+#swipeRange,#swipeMap canvas,#swipeMap span,#waveSvg>*{pointer-events:none}
+#swipeMap .cutLine,#coverShot{transition:none}
+#coverShot{will-change:clip-path}
+#swipeMap .cutLine{filter:none;box-shadow:1px 0 3px #0006}
+#swipeMap .cutLine svg{box-shadow:0 1px 8px #001b3466}
+#swipeMap:active .cutLine svg{background:var(--accent)}
+.weatherLinks{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 24px;align-items:center}
+.weatherLinks span{width:100%}
+@media(max-width:720px){
+ .sightIntro{display:block}.sight #gcLearn{display:none}
+ .sight .optics{grid-template-columns:1fr}
+ .sight .optics figure{display:grid;gap:12px;grid-template-columns:43% 1fr;align-items:center}
+ .sight .optics svg{border-radius:8px}
+ .sight .optics figcaption{margin:0;font-size:14px}
+ .sight+.openingScene{gap:6px}
+ #compareTitle{max-width:24ch;font-size:32px}
+ .recipe{margin:8px 0 10px}
+ .sight+.openingScene .openingCopy .row{margin:4px 0}
+ .sight+.openingScene .lead{min-height:0}
+}

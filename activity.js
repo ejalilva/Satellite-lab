@@ -3,7 +3,7 @@
 // text, input strings, coordinates, link targets or error messages into events.
 (() => {
   'use strict'
-  const scenes = new Set(['farms','flood','fire','bloom','et','gravity','trees','rain','myplace'])
+  const scenes = new Set(['farms','flood','fire','bloom','et','gravity','trees','rain','lhasa','drought','myplace'])
   const types = new Set([
     'page_open','page_hide','page_resume','step_view','tab_visibility',
     'navigation','control','choice','range','panel','link','form','image_mode',
@@ -12,6 +12,7 @@
     'video','client_error','load_error','events_dropped'
   ])
   const controlIDs = new Set([
+    'gcOverlap','gcTie','gcNext','gcUnpin','forestExample','forestTracks','lhasaRain','qrDeck','closeCodes','printCodes','copyLesson','openVote',
     'collect','printViews','seeViews','tipLinks','stageJump','removeView',
     'swipeScenes','swipeRange','studyView','missionNav','missionFilter','comparePixels','nirDemo','dimLight','resetLight','jumpJobs','careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
     'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',

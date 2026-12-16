@@ -4,6 +4,19 @@
 
 From this folder with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Sign in with a username instead**, enter `owner` and the owner's password, then open **Guest passwords**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
 
+## Test with a phone and computer
+
+Use a **trusted private Wi-Fi network** that allows your devices to talk to each other. This disposable HTTP rehearsal is for your own devices. Use the HTTPS classroom for a real class, remote participants, school networks or sensitive data.
+
+1. Download the [classroom branch ZIP](https://github.com/ejalilva/Satellite-lab/archive/refs/heads/geoclub-classroom-v2.zip), extract it and open a terminal in the extracted folder. Run `node rehearse.mjs`. If the computer lists multiple adapters, choose the command for its private Wi-Fi address. To use only separate browser profiles on one computer run `node rehearse.mjs --local`.
+2. Open **Presenter** on the computer. Select **Sign in with a username instead** and use the host login printed in the terminal. Guest access is separate. Keep the terminal off the projector. Each run uses fresh credentials and an in-memory database, expires in one hour and discards the session on Control+C. Regular classroom data stays separate.
+3. Choose **QR codes**. Pick a poll, then **Present poll**. Scan the code with a phone and use the **Guest pass** printed in the terminal. A second browser profile can join at the **Guests** address. Votes add dots. Changing a vote moves its dot. Scan each new code to open that question. Changing the projector does not navigate the phones automatically.
+4. Choose **Label · Which fields might be irrigated?** in the code picker. Open the activity on the PC. Use **Show map QR** to invite the phone to the same map. The computer and phone can both paint. Use the same zoom and a landmark west of the reserved strip. A voter who has not painted does not count as a contributor.
+5. With **All students** selected, paint part of a field as crops on the PC. Label the same spot water on the phone. **Inspect overlaps → Find a tie** shows what both people painted. A third profile can break the tie by matching either label. The readout gives each label one vote per participant per pixel. A new stroke by the same participant replaces their previous label on that pixel. Agreement contributes a single training pixel. A tied top count contributes none. With three or more classes, the unique highest count wins even without an absolute majority.
+6. **Contributors** counts participant identities with at least one saved mark in this mission, including marks that conflict. An unfinished local stroke can appear on its own device before it reaches the server. Wait for **Live**. Closing the browser keeps existing contributions. Erasing a participant's last mark removes them from the count. The map refreshes about once per second in active tabs. A background tab polls less often.
+
+If the phone cannot join, check that both devices are on the same network and the QR address is the private Wi-Fi address. School Wi-Fi can isolate clients. Never forward a rehearsal port to the internet. For a second-device fallback, open the guest address in a separate profile on the same computer.
+
 ## Share temporary access
 
 - Only the owner can create or revoke guest passwords. Choose **One guest** for a single sign-in or **Class** to let multiple people join with the same password. Pick 15 minutes, 1 hour, 2 hours, 1 day or 7 days. The clock starts when the password is created.
@@ -15,13 +28,13 @@ From this folder with Node.js 22.13 or newer, run `node start.mjs`. Keep Termina
 
 1. Use the HTTPS classroom link supplied by the organizer. Choose **Sign in with a username instead** and use the `host` account on the projector. Have participants join with the temporary class password. Sign out after the session.
 2. Choose a mission. Select **Present results** to display the question, QR code and poll. Each submitted answer adds one dot to its option. Changing the answer moves that dot. Counts and percentages update as submissions arrive. Anyone signed in can vote, including the presenter.
-3. Scan the QR code on a second device. It opens the same question after sign-in. The link contains only the mission and step. For example, `#fire/1` opens the wildfire poll and `#fire/4` opens the labeling map.
+3. Scan the QR code on a second device. It opens the same question after sign-in. The link contains the mission and step, plus a vote shortcut for polls. No password is encoded. For example, `#fire/1/vote` opens the wildfire poll and `#fire/4` opens the labeling map.
 4. In agriculture, flood or wildfire, choose **Train AI together**. Wait for **Live**. Paint at least two classes per student. Choose **+ Zoom in** and tap a location. The eastern quarter is reserved for comparing predictions. Wait for **Saving…** to finish before leaving the page.
 5. Compare a single student's labels with the pooled class. The baseline student is included in the pool. Use equal counts to control sample size. Training fit and prediction agreement cannot establish independent accuracy.
 
 ### Before the talk
 
-Rehearse with separate browser profiles. A shared profile and role count as one participant. A new device, a private window or clearing cookies can create another participant. One classroom shares the same eight missions. Votes and labels persist across restarts and rehearsals. Use a separate local test database if rehearsal answers should stay off the live projector. The host and student accounts have no access to the activity log. All signed-in participants receive the shared mission state including participant codes, votes and labels to update the maps and poll.
+Rehearse with separate browser profiles. A shared profile and role count as one participant. A new device, a private window or clearing cookies can create another participant. One classroom shares the same ten missions. Votes and labels persist across restarts and rehearsals. Use a separate local test database if rehearsal answers should stay off the live projector. The host and student accounts have no access to the activity log. All signed-in participants receive the shared mission state including participant codes, votes and labels to update the maps and poll.
 
 ### Organizer access
 
@@ -58,8 +71,8 @@ Before distributing access, test from a second device on the public HTTPS URL. C
 - Choose agriculture and open Measure. Vary red reflectance while holding near infrared fixed. Predict the new NDVI before pressing **Halve the light**. Ask what would happen if a satellite received no light in either band.
 - Compare floodwater and the Dixie Fire. Inspect Before and After. For the scar, trace the western shore of Lake Almanor. Consider what else might lower NBR.
 - Compare Landsat and PACE with the mantis shrimp. Ask what changes when a satellite measures more wavelengths.
-- Choose the OpenET reveal, animate Hurricane Helene rainfall with IMERG, follow water storage on the GRACE-FO globe, or explore GEDI canopy heights. These four missions and PACE have polls and a single observation page. They skip optical processing and model training.
-- Use **Keep this view** to bring a map to the discussion. Each of the eight missions has one slot. A new snapshot replaces the old one for that mission. The student's question and snapshots stay in the open page and disappear on reload. Use **Advice → Your views** to print or save a PDF first.
+- Choose the OpenET reveal, animate Hurricane Helene rainfall with IMERG, follow water storage on the GRACE-FO globe, or explore GEDI canopy heights. Jump from IMERG to a Jamaica landslide nowcast or a Maryland drought timeline. These six missions and PACE have polls and a single observation page. They skip optical processing and model training.
+- Use **Keep this view** to bring a map to the discussion. Each of the ten missions has one slot. A new snapshot replaces the old one for that mission. The student's question and snapshots stay in the open page and disappear on reload. Use **Advice → Your views** to print or save a PDF first.
 - In Careers, follow a farmer’s question through the five stages. Select a job to highlight where that person contributes. Ask the next question to complete the loop. End with Advice. The final page can also be opened directly with #end/7.
 
 ## Data notes
@@ -77,3 +90,11 @@ Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory co
 - IMERG_Precipitation_Rate_30min covers Hurricane Helene (−95,18,−73,40) on September 26–27, 2024, with 19 half-hour rate maps sampled two hours apart from 00:00 UTC to 12:00 UTC the next day. Do not sum the sampled frames for accumulation.
 - OCI_PACE_Chlorophyll_a and OCI_PACE_True_Color cover Lake Erie (−84,40.5,−78,43.5) on August 9, 13 and 26, 2024. The separate Landsat 9 image shows the western basin on August 13. Chlorophyll alone cannot establish toxin levels.
 - QR Code Generator for JavaScript by Kazuhiko Arase, MIT license, version 1.4.4. See qr.js and QR-LICENSE.txt.
+
+### Additional sources and interpretation
+
+- [NASA LHASA archive](https://portal.nccs.nasa.gov/datashare/landslides/nrt/hazard/tif/) and [model](https://github.com/nasa/LHASA). Jamaica frames use 26, 27, 28 and 29 October 2025 at 06 UTC plus 28 October at 18 UTC. The orange and red cutoff is a classroom display choice. The rain slider is hypothetical and does not rerun the model or issue a warning.
+- Maryland weekly maps are the unmodified [U.S. Drought Monitor](https://droughtmonitor.unl.edu/) originals for October 8 and November 5, 19 and 26, 2024. Weather and soil conditions come from [USDA NASS Maryland](https://www.nass.usda.gov/Statistics_by_State/Maryland/Publications/Crop_Progress_&_Condition/). The soil values describe reported agricultural conditions. They are separate from satellite retrievals.
+- The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the U.S. Department of Agriculture, the National Oceanic and Atmospheric Administration and NASA. Maps courtesy of NDMC, via https://droughtmonitor.unl.edu.
+- [PACE First Light Gallery](https://svs.gsfc.nasa.gov/31282/) · NASA, J. Knuble and A. Sayer. The color mixer samples display levels in the published pictures. It never presents them as raw radiances.
+- GEDI regional photos and licenses are under **What do the gaps tell us?** The gridded data describe sampled canopy heights. A coast redwood photograph illustrates the region. The map does not identify tree species.

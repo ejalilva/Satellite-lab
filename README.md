@@ -1,4 +1,6 @@
-> **Inside the new classroom** · [See the eight missions, the opening film and what changed in each section](EDITION.md).
+> **Test with a phone** · On trusted private Wi-Fi, run `node rehearse.mjs` with Node.js 22.13 or later. [Try the three-vote experiment](CLASSROOM.md#test-with-a-phone-and-computer).
+>
+> **Inside the new classroom** · [See the ten missions, the opening film and what changed in each section](EDITION.md).
 >
 > **GeoClub classroom** · Read [CLASSROOM.md](CLASSROOM.md) for the password-protected server, live polls, activity log and shared maps. It requires Node.js 22.13 or later for local use. Run `node start.mjs` for a private rehearsal. Choose **Sign in with a username instead** and use the owner credentials printed in Terminal to create one-use or shared temporary passwords. Static GitHub Pages cannot provide authentication or shared data.
 >

@@ -339,20 +339,33 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="polls.css"><link rel="stylesheet" href="classroom-ui.css">
-<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"></head>
+<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"></head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <button class="brand" id="home" title="Back to the start">Borrow a satellite</button>
+    <button class="brand" id="home" aria-label="Satellite Lab home" title="Back to the start"><svg viewBox="0 0 52 48" aria-hidden="true">
+        <defs><clipPath id="disk"><circle cx="25.5" cy="24" r="17.7"/></clipPath></defs>
+        <g clip-path="url(#disk)" transform="rotate(-27 25.5 24)">
+          <path fill="#00705e" d="M5 5H46V45H5z"/>
+          <path d="M2 12C15 22 28 4 48 17V0H2Z" fill="#4ac9af"/>
+          <path d="M1 21C19 31 29 10 52 26V48H1Z" fill="#043d45"/>
+          <path d="M0 31C19 43 35 19 52 37V48H0Z" fill="#008779"/>
+          <path d="M-2 25C13 38 35 16 52 30" fill="none" stroke="#f6fbff" stroke-width="2"/>
+        </g>
+        <path d="M8 26C-10 46 20 39 40 21C53 9 51 5 40 9" stroke="#ccfff6" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="44" cy="9" r="4.2" fill="#ef8c40" stroke="#f6fbff" stroke-width="1.4"/>
+      </svg><span>Satellite Lab</span></button>
+    <button class="jumpLink" id="missionNav">Missions</button>
+    <select id="stageJump" aria-label="Choose a step"></select>
     <nav class="steps" aria-label="Steps">
       <ol>
         <li><button data-go="0"><i></i><span>Start</span><em>3 min</em></button></li>
         <li><button data-go="1"><i></i><span>Look</span><em>2 min</em></button></li>
-        <li><button data-go="2"><i></i><span>Change the lens</span><em>3 min</em></button></li>
+        <li><button data-go="2"><i></i><span>Lenses</span><em>3 min</em></button></li>
         <li><button data-go="3"><i></i><span>Measure</span><em>3 min</em></button></li>
-        <li><button data-go="4"><i></i><span>Teach a computer</span><em>5 min</em></button></li>
-        <li><button data-go="5"><i></i><span>More eyes</span><em>2 min</em></button></li>
+        <li><button data-go="4"><i></i><span>Train AI</span><em>5 min</em></button></li>
+        <li><button data-go="5"><i></i><span>Sensors</span><em>2 min</em></button></li>
         <li><button data-go="6"><i></i><span>Careers</span><em>10 min</em></button></li>
       <li><button data-go="7"><i></i><span>Advice</span></button></li>
       </ol>
@@ -363,34 +376,35 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <main>
   <!-- step 0 -->
   <section class="pick wrap" id="pick">
-<div class="row"><button class="btn go" id="gcLearn">Choose a mission ↓</button><button class="btn" id="gcNasaOpen">NASA image archive ↓</button></div>
-
-<h1 id="gcScience">Your eyes miss most of the light.</h1>
-    <p class="lead">Your eyes catch only a thin slice of light. Some animals catch other slices. Satellites are built to catch many more.</p>
-    <div class="see">
-      <figure>
-        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters an eye through the lens and is focused on the retina, where three kinds of cells catch red, green and blue"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
-          <circle cx="180" cy="59" r="50" fill="#fff" stroke="#15171A" stroke-width="2"/>
-          <ellipse cx="136" cy="59" rx="9" ry="20" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
-          <path d="M141,50 L226,59 M141,59 L226,59 M141,68 L226,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
-          <circle cx="225" cy="45" r="5" fill="#E8452C"/><circle cx="229" cy="59" r="5" fill="#19B36B"/><circle cx="225" cy="73" r="5" fill="#2C7BE5"/>
-          <text x="120" y="104" text-anchor="middle" fill="#15171A">lens</text><text x="240" y="63" fill="#15171A">retina</text></svg>
-        <figcaption><b>Your eye.</b> A lens in front focuses light onto the retina at the back. Three kinds of cells there catch red, green and blue.</figcaption>
-      </figure>
-      <figure>
-        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters a camera through the lens and is focused on the sensor at the back, which catches red, green and blue like a retina"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
-          <rect x="182" y="12" width="40" height="12" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/><rect x="238" y="16" width="18" height="7" fill="#15171A"/>
-          <rect x="126" y="22" width="150" height="76" rx="8" fill="#fff" stroke="#15171A" stroke-width="2"/>
-          <rect x="112" y="41" width="16" height="36" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/>
-          <ellipse cx="128" cy="59" rx="6" ry="17" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
-          <path d="M133,50 L246,59 M133,59 L246,59 M133,68 L246,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
-          <rect x="246" y="36" width="9" height="46" fill="#D5DBE6" stroke="#15171A" stroke-width="1.2"/>
-          <circle cx="250" cy="45" r="5" fill="#E8452C"/><circle cx="250" cy="59" r="5" fill="#19B36B"/><circle cx="250" cy="73" r="5" fill="#2C7BE5"/>
-          <text x="120" y="112" text-anchor="middle" fill="#15171A">lens</text><text x="250" y="112" text-anchor="middle" fill="#15171A">sensor</text></svg>
-        <figcaption><b>A camera.</b> It copies the eye. A lens sits in front, and the sensor at the back does the retina's job: it catches red, green and blue.</figcaption>
+    <div class="openingScene">
+      <div class="openingCopy">
+        <p class="eyeline">Earth observation &nbsp; / &nbsp; GeoClub</p>
+        <h1 id="gcScience">What are your eyes <em>missing?</em></h1>
+        <p id="swipeQuestion" class="lead">Each circle is a field. Drag the line across one. Why do green leaves suddenly look red?</p>
+        <div class="row">
+          <button class="btn go" id="gcLearn">Choose a mission ↓</button>
+          <button class="btn bare" id="studyView">Investigate this image ↗</button>
+        </div>
+      </div>
+      <figure class="swipeStory">
+        <div class="swipeMap" id="swipeMap" style="--split:48%">
+          <canvas id="baseShot" width="512" height="512"></canvas>
+          <canvas id="coverShot" width="512" height="512"></canvas>
+          <div class="swipeLabels"><span id="leftLabel">Natural color</span><span id="rightLabel">Color infrared</span></div>
+          <span class="cutLine" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="m15 14-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>
+          <input type="range" min="0" max="100" value="48" id="swipeRange" aria-label="Reveal the left satellite image" aria-describedby="swipeQuestion">
+          <span id="swipeStatus" role="status">Loading the scene…</span>
+        </div>
+        <figcaption><small id="placeStamp">Sentinel-2 · Nebraska</small><div role="group" aria-label="Compare satellite views" id="swipeScenes">
+          <button data-pair="farms" aria-pressed="true">Farms</button><button data-pair="flood" aria-pressed="false">Flood</button><button data-pair="fire" aria-pressed="false">Fire</button>
+        </div></figcaption>
       </figure>
     </div>
-    <h3 style="margin-top:36px">Other eyes catch other light</h3>
+    <div class="starter">
+      <p class="eyeline">The spectrum</p>
+      <h2>Try a different pair of eyes.</h2>
+      <p class="lead">Can you find the flower’s landing guide? Can you see a hand through black plastic? Switch the views, then move the wavelength slider.</p>
+    </div>
     <div class="light">
       <div class="shots">
         <figure class="shot">
@@ -422,13 +436,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
             <li>The colors in the ultraviolet photo were chosen by the camera. We can measure what a bee can tell apart, but nobody knows what ultraviolet looks like to it.</li>
             <li>Bees have three kinds of light-catching cell, tuned to ultraviolet, blue and green. None is tuned to red. In 1914 Karl von Frisch trained bees to find sugar on a colored card, and they picked it out from gray cards of every brightness. Ultraviolet mixed with yellow is a color of its own for them, called bee purple. <cite>Hempel de Ibarra, Vorobyev and Menzel, 2014, <a href="https://doi.org/10.1007/s00359-014-0915-1" target="_blank" rel="noopener">Journal of Comparative Physiology A 200, 411–433</a>.</cite></li>
             <li>Birds have four kinds of cone. Wild hummingbirds learned to tell ultraviolet mixed with red from plain red, a color we have no name for. <cite>Stoddard and others, 2020, <a href="https://doi.org/10.1073/pnas.1919377117" target="_blank" rel="noopener">PNAS 117, 15112–15122</a>.</cite></li>
-            <li>More kinds of cell does not mean better color vision. Mantis shrimp have twelve, yet they were poor at telling similar colors apart. <cite>Thoen, How, Chiou and Marshall, 2014, <a href="https://research-information.bris.ac.uk/en/publications/a-different-form-of-color-vision-in-mantis-shrimp/" target="_blank" rel="noopener">Science 343, 411–413</a>.</cite></li>
+            <li>Some mantis shrimp have twelve types of color receptor, yet struggle to distinguish similar shades. Try the Lake Erie mission to see why scientists care. <cite>Thoen, How, Chiou and Marshall, 2014, <a href="https://research-information.bris.ac.uk/en/publications/a-different-form-of-color-vision-in-mantis-shrimp/" target="_blank" rel="noopener">Science 343, 411–413</a>.</cite></li>
           </ul>
         </div>
         <div class="info" id="infoViper" hidden>
           <ul>
             <li>This picture comes from a heat camera. A viper's own heat picture is far blurrier, and nobody knows what it looks like to the snake.</li>
-            <li>A pit viper has a small pit on each side of its face. Heat from warm prey warms a thin membrane inside, where nerve endings carry a heat-sensing molecule called TRPA1. The pit feels warmth; it does not see light the way an eye does. <cite>Gracheva and others, 2010, <a href="https://www.nature.com/articles/nature08943" target="_blank" rel="noopener">Nature 464, 1006–1011</a>.</cite></li>
+            <li>A pit viper has a small pit on each side of its face. Heat from warm prey warms a thin membrane inside, where nerve endings carry a heat-sensing molecule called TRPA1. The pit detects heat through a different mechanism from the eye. <cite>Gracheva and others, 2010, <a href="https://www.nature.com/articles/nature08943" target="_blank" rel="noopener">Nature 464, 1006–1011</a>.</cite></li>
             <li>In a rattlesnake's brain, signals from the pits and from the eyes arrive in the same place, and some nerve cells fire only when both are active. So heat is probably part of what the snake sees. <cite>Newman and Hartline, 1981, <a href="https://experts.umn.edu/en/publications/integration-of-visual-and-infrared-information-in-bimodal-neurons/" target="_blank" rel="noopener">Science 213, 789–791</a>.</cite></li>
           </ul>
         </div>
@@ -438,8 +452,32 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <input type="range" id="waveIn" min="0" max="1000" step="1" value="70" aria-label="Wavelength, from short to long">
         <div class="devs" id="devs" role="group" aria-label="Things that use each kind of light"></div>
         <p class="read" id="waveRead" aria-live="polite"></p>
-        <p class="small" style="margin-top:8px">Light is a wave, a bit like sound. Wavelength is the distance between crests. Tap a picture or drag the slider. Pictures: NASA.</p>
+        <p class="small" style="margin-top:8px">Wavelength is the distance between two peaks. Move toward microwaves. What happens to the number of peaks? The drawing compresses the scale. Images from NASA.</p>
       </div>
+    </div>
+    <details class="howLight"><summary>How do an eye, a camera and a satellite collect light?</summary>
+    <div class="see">
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters an eye through the lens and is focused on the retina, where three kinds of cells catch red, green and blue"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
+          <circle cx="180" cy="59" r="50" fill="#fff" stroke="#15171A" stroke-width="2"/>
+          <ellipse cx="136" cy="59" rx="9" ry="20" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
+          <path d="M141,50 L226,59 M141,59 L226,59 M141,68 L226,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
+          <circle cx="225" cy="45" r="5" fill="#E8452C"/><circle cx="229" cy="59" r="5" fill="#19B36B"/><circle cx="225" cy="73" r="5" fill="#2C7BE5"/>
+          <text x="120" y="104" text-anchor="middle" fill="#15171A">lens</text><text x="240" y="63" fill="#15171A">retina</text></svg>
+        <figcaption><b>Your eye.</b> A lens focuses light on the retina. Three types of cone cells respond to overlapping ranges of wavelengths.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Light enters a camera through the lens and is focused on the sensor at the back, which catches red, green and blue like a retina"><rect width="320" height="118" fill="#EEF1F6"/><path class="ray" d="M8,34 L118,50" stroke="#D99A00"/><path class="ray" d="M8,59 L118,59" stroke="#D99A00"/><path class="ray" d="M8,84 L118,68" stroke="#D99A00"/><text x="10" y="22" fill="#15171A">light</text>
+          <rect x="182" y="12" width="40" height="12" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/><rect x="238" y="16" width="18" height="7" fill="#15171A"/>
+          <rect x="126" y="22" width="150" height="76" rx="8" fill="#fff" stroke="#15171A" stroke-width="2"/>
+          <rect x="112" y="41" width="16" height="36" fill="#D5DBE6" stroke="#15171A" stroke-width="1.5"/>
+          <ellipse cx="128" cy="59" rx="6" ry="17" fill="#9CC7F0" stroke="#15171A" stroke-width="1.5"/>
+          <path d="M133,50 L246,59 M133,59 L246,59 M133,68 L246,59" fill="none" stroke="#D99A00" stroke-width="1.6"/>
+          <rect x="246" y="36" width="9" height="46" fill="#D5DBE6" stroke="#15171A" stroke-width="1.2"/>
+          <circle cx="250" cy="45" r="5" fill="#E8452C"/><circle cx="250" cy="59" r="5" fill="#19B36B"/><circle cx="250" cy="73" r="5" fill="#2C7BE5"/>
+          <text x="120" y="112" text-anchor="middle" fill="#15171A">lens</text><text x="250" y="112" text-anchor="middle" fill="#15171A">sensor</text></svg>
+        <figcaption><b>A camera.</b> A lens focuses light on a sensor. Color filters help the sensor measure red, green and blue light separately.</figcaption>
+      </figure>
     </div>
     <div class="see">
       <figure>
@@ -447,21 +485,29 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <path d="M160,30 L112,104 L208,104Z" fill="#FFD21F" opacity=".28"/><g transform="translate(160,24)" stroke="#15171A"><rect x="-8" y="-6" width="16" height="12" fill="#E9EDF5" stroke-width="1.2"/><rect x="-30" y="-4" width="19" height="8" fill="#6FA8F5"/><rect x="11" y="-4" width="19" height="8" fill="#6FA8F5"/></g>
           <g stroke="#fff" stroke-width=".5"><rect x="30" y="46" width="7" height="11" fill="#E8452C"/><rect x="38.4" y="46" width="7" height="11" fill="#19B36B"/><rect x="46.8" y="46" width="7" height="11" fill="#2C7BE5"/></g>
           <text x="42" y="40" text-anchor="middle" fill="#fff">your eye: 3</text><rect x="204.0" y="46" width="7" height="11" fill="#6A3FD6" stroke="#fff" stroke-width=".5"/><rect x="212.4" y="46" width="7" height="11" fill="#2C7BE5" stroke="#fff" stroke-width=".5"/><rect x="220.8" y="46" width="7" height="11" fill="#19B36B" stroke="#fff" stroke-width=".5"/><rect x="229.2" y="46" width="7" height="11" fill="#E8452C" stroke="#fff" stroke-width=".5"/><rect x="237.6" y="46" width="7" height="11" fill="#B3262E" stroke="#fff" stroke-width=".5"/><rect x="246.0" y="46" width="7" height="11" fill="#A3252C" stroke="#fff" stroke-width=".5"/><rect x="254.4" y="46" width="7" height="11" fill="#93242A" stroke="#fff" stroke-width=".5"/><rect x="262.8" y="46" width="7" height="11" fill="#832328" stroke="#fff" stroke-width=".5"/><rect x="271.2" y="46" width="7" height="11" fill="#732226" stroke="#fff" stroke-width=".5"/><rect x="279.6" y="46" width="7" height="11" fill="#632124" stroke="#fff" stroke-width=".5"/><rect x="288.0" y="46" width="7" height="11" fill="#55263A" stroke="#fff" stroke-width=".5"/><rect x="296.4" y="46" width="7" height="11" fill="#473350" stroke="#fff" stroke-width=".5"/><rect x="304.8" y="46" width="7" height="11" fill="#3D4168" stroke="#fff" stroke-width=".5"/><text x="258" y="40" text-anchor="middle" fill="#fff">Sentinel-2: 13</text></svg>
-        <figcaption><b>A satellite.</b> A camera in orbit. Your retina catches 3 colors. The sensor on Sentinel-2 catches 13, most of them light you can't see.</figcaption>
+        <figcaption><b>A satellite.</b> Sentinel-2 measures light in 13 wavelength ranges, called bands. Several capture infrared light beyond what people can see.</figcaption>
       </figure>
       <figure>
         <svg viewBox="0 0 320 118" role="img" aria-label="Ten small satellites follow one another along the same orbit above Earth"><rect width="320" height="118" fill="#18203A"/><circle cx="160" cy="330" r="236" fill="#2E77C0"/><path d="M40,128 Q90,96 150,99 Q190,101 214,118 L214,140 L40,140Z" fill="#5E9E45"/>
           <path d="M-12,74 Q160,6 332,74" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 6" opacity=".45"/><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-0.0s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-1.4s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-2.8s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-4.2s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-5.6s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-7.0s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-8.4s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-9.8s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-11.2s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect><rect x="-3.5" y="-2.5" width="7" height="5" fill="#fff"><animateMotion dur="14s" begin="-12.6s" repeatCount="indefinite" path="M-12,74 Q160,6 332,74"/></rect>
           <text x="160" y="20" text-anchor="middle" fill="#fff">88 satellites from 1 rocket</text></svg>
-        <figcaption><b>Many satellites.</b> One satellite passes over a place every few days. In 2017 a single rocket carried 88 shoebox-size Planet satellites, enough to photograph all land every day. In 2021 one SpaceX rocket carried 143 satellites.</figcaption>
+        <figcaption><b>Many satellites.</b> Imagine waiting a week for a clear view during a flood. A fleet of satellites can give us more chances to catch what changes between passes.</figcaption>
       </figure>
     </div>
     <p class="pnote">Order: eye, camera, flip the two photos, drag the slider all the way right (no animal senses microwaves, radar satellites do), then the satellite and the fleet. Launch facts: India's PSLV-C37 carried 104 satellites in February 2017, 88 of them Planet Doves. SpaceX Transporter-1 carried 143 in January 2021, 48 of them Planet's. Hydrosat's first heat sensor went up on Transporter-11 in August 2024 with 115 other payloads.</p>
-<h2 id="catalog">Pick a problem. Borrow a satellite.</h2>
-    <p class="lead">Choose a question. Explore a satellite observation, compare dates or build a map with your class.</p>
-    <div class="cards" id="cards"></div><div class="gc-panel" id="gcNasaLab" style="scroll-margin-top:90px">
- <p class="gc-tag">Mission archive · actual observations</p><h2 style="margin-top:4px">Recreate NASA’s Earth images</h2>
- <p>Choose an original NASA case. Search the original acquisition date and sensor, then process actual Landsat pixels. These are selected study windows in the same region, not claimed to be identical to the published crop. No automatic date substitution.</p>
+    </details>
+    <section id="missionsHub" aria-labelledby="catalog">
+      <p class="eyeline">Fieldwork from orbit</p>
+      <h2 id="catalog">Choose a mission.</h2>
+    <p class="lead">Make a prediction, check the data and see what your classmates think.</p>
+    <div class="catalogBar">
+      <div id="missionFilter" role="group" aria-label="Filter missions"><button data-filter="all" aria-pressed="true">All eight</button><button data-filter="observe" aria-pressed="false">Explore data</button><button data-filter="train" aria-pressed="false">Map &amp; train</button></div>
+      <button class="btn bare" id="gcNasaOpen">NASA image archive ↓</button>
+    </div>
+    <div class="cards" id="cards"></div></section>
+    <div class="gc-panel" id="gcNasaLab" style="scroll-margin-top:90px">
+ <p class="gc-tag">Mission archive · actual observations</p><h2 style="margin-top:4px">Go back to the source</h2>
+ <p>Pick a NASA story and a date. Load a Landsat view of that area, then inspect a pixel. The scene may cover a different area from the published image. This activity needs an internet connection.</p>
  <div class="row"><label>Mission <select id="naCase" aria-label="NASA mission"></select></label><label>Acquisition <select id="naDate" aria-label="Acquisition date"></select></label><button class="btn go" id="naLoad" type="button">Load original-date data</button></div>
  <div class="row"><a id="naSource" href="#" target="_blank" rel="noopener">NASA original publication</a><a id="naEarth" href="#" target="_blank" rel="noopener">Earthdata granule query</a><a id="naWorld" href="#" target="_blank" rel="noopener">Open region in Worldview</a></div>
  <p class="small" id="naMeta"></p><p class="small" id="naState" role="status">Select a case and load the data.</p>
@@ -505,6 +551,12 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     </div>
 
     <div class="panel">
+      <div class="collectView" id="collectView" hidden>
+        <button class="btn sm" id="collect" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg> Keep this view
+        </button>
+        <span id="captureMessage" role="status">For the final discussion</span>
+      </div>
       <article data-step="1" hidden>
         <p class="kick" id="tag1"></p>
 <div id="opening"><div id="gcPollBox" class="gc-panel"><p class="gc-tag">Make a prediction</p><h2 id="challenge"></h2><div class="join" id="joinPoll"></div>
@@ -517,7 +569,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <ul class="facts">
           <li><b>Sentinel-2</b>the satellite, run by the European Space Agency</li>
           <li><b>786 km</b>how high it flies, about 490 miles</li>
-          <li><b>10 m</b>the width of one pixel, one dot of the picture, on the ground (20 m for some infrared colors)</li>
+          <li><b>10 m</b>the width of one pixel, one dot of the picture, on the ground (20 m for some bands used here)</li>
           <li><b id="fWide"></b>the width of this view. Press + on the image to zoom in</li>
         </ul>
         <p class="pnote">Ask the room what they can and can't tell from this picture. Collect two or three guesses before moving on.</p></div>
@@ -535,10 +587,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <label style="--k:#2C7BE5">Show as blue<select id="chB"></select></label>
         </div>
         <div class="box">
-          <h3>What one pixel reflects</h3>
-          <p class="small">Tap the image, then tap something different, and compare the curves. Tap a dot to see one color alone.</p>
+          <h3>Compare the light from two places</h3>
+          <p class="small">Tap up to three different surfaces. A fourth tap replaces the oldest sample.</p>
           <svg class="spec" id="spec" viewBox="0 0 560 190" role="img" aria-label="How much light the tapped pixels reflect at each wavelength"></svg>
-          <p class="small">Height is the share of sunlight reflected. Everything over the striped bar is invisible to you.</p>
+          <div id="samples" aria-live="polite"></div>
+          <p class="small">A taller point means more sunlight came back. The dots mark the bands. Select one to see its image in grayscale.</p>
         </div>
         <p class="ask" id="lensHint"></p>
         <p class="pnote">The point to land: every material has its own curve, and that is how a satellite tells things apart.</p>
@@ -546,17 +599,20 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 
       <article data-step="3" hidden>
         <p class="kick">From picture to measurement</p>
-        <h2>Turn light into a number</h2><div class="gc-panel"><p class="gc-tag">01 · Start with NDVI</p><h3>How do you weigh grass from orbit?</h3>
-<p>In the 1970s, NASA scientist Compton Tucker studied grass on the ground. He compared red and near-infrared light reflected by the canopy with measurements of the plants themselves. His <a href="https://ntrs.nasa.gov/citations/19790049033" target="_blank" rel="noopener">1979 study</a> helped show how the contrast could track green growth.</p>
-<p>Chlorophyll absorbs red. Inside a leaf, light scatters and much of the near infrared (NIR) comes back. Subtract red from NIR to find the contrast. Divide by their sum so the score changes less with overall brightness.</p>
-<label>Try changing reflected red <input id="redDemo" type="range" min="0" max="80" value="10"></label><p id="ndResult"></p>
-<button class="btn sm" onclick="setIndex('ndvi')">Map NDVI</button>
-<details open><summary>02 · Change the two bands</summary>
-<p><b>NDVI · vegetation</b><br>(NIR − red) / (NIR + red). Dense green leaves tend toward +1.</p>
-<p><b>MNDWI · open water</b><br>(green − SWIR1) / (green + SWIR1). Water absorbs shortwave infrared, so green often wins.</p>
-<p><b>NBR · fire</b><br>(NIR − SWIR2) / (NIR + SWIR2). Lose leafy cover and NIR often falls as SWIR rises. Subtract after-fire NBR from before-fire NBR to find drops. Bare soil can also score low.</p>
-<p><b>NDCI · chlorophyll clue</b><br>(red edge − red) / (red edge + red). A sharp rise beyond red in water can suggest a bloom.</p></details>
-<p class="small">The map starts with this mission’s index. Try a different one below. Ratios near a zero denominator are unstable, so the lab skips those pixels.</p></div>
+        <h2 id="measureTitle">Turn light into a number</h2>
+        <details id="measureDemo" class="gc-panel">
+          <summary>Compton Tucker’s question · Can light tell us how much grass grew?</summary>
+          <p>In the 1970s, Compton Tucker compared measurements of grass on the ground with the light it reflected. His <a href="https://ntrs.nasa.gov/citations/19790049033" target="_blank" rel="noopener">1979 paper</a> showed how red and near-infrared light could help track green growth.</p>
+          <p>Leaves absorb red light and scatter near infrared (NIR). NDVI measures that contrast. Dividing the difference by the sum lets us compare bright and dim views.</p>
+          <div class="reflectance">
+            <label>Red <output id="redValue" for="redDemo"></output><input id="redDemo" type="range" min="0" max="80" value="10"></label>
+            <label>Near infrared <output id="nirValue" for="nirDemo"></output><input id="nirDemo" type="range" min="0" max="80" value="50"></label>
+            <p id="ndResult" role="status"></p>
+            <button class="btn sm" id="dimLight" aria-pressed="false">Halve the light</button>
+            <button class="btn sm" id="resetLight">Reset</button>
+          </div>
+          <p class="small">Change both by the same factor. What stays the same? These example values are separate from the map.</p>
+        </details>
         <p id="measureText"></p>
         <div class="row" id="idxBtns"></div>
         <div class="formula">
@@ -564,6 +620,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <span>&divide;</span><span>(</span>sum of the two<span>)</span>
         </div>
         <p class="small" id="idxSay" style="margin-top:8px"></p>
+        <details class="indexGuide"><summary>Why change the bands?</summary>
+          <p><b>NDVI · vegetation</b> compares near infrared with red. A high score suggests green leaves. It cannot tell us who watered them.</p>
+          <p><b>MNDWI · open water</b> compares green with shortwave infrared (SWIR 1). Water absorbs much of the infrared. Check shadows and wet soil too.</p>
+          <p><b>NBR · fire</b> compares near infrared with SWIR 2. Look for a drop in NBR after a fire. A single low value can also mean bare soil.</p>
+          <p><b>NDCI · pigments</b> compares the red edge with red over likely water pixels. A higher value can be a chlorophyll clue. The PACE mission uses a separate ocean color product.</p>
+          <p class="small">Each score is the difference divided by the sum. We skip pixels with a near-zero sum because tiny errors would dominate the score.</p>
+        </details>
         <div class="box">
           <div class="row" style="margin-top:0;justify-content:space-between">
             <h3 style="margin:0">Draw the line</h3>
@@ -588,18 +651,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <article data-step="4" hidden>
         <p class="kick">Machine learning</p>
         <h2>Teach a computer</h2>
-<div class="gc-panel" id="gcRoom" hidden><p class="gc-tag">Train AI together</p><h3>Build one map as a class</h3><div id="joinLabels" class="join"></div><p class="small">Paint two types of land or water. Watch the map update after each stroke. The eastern quarter is held back for comparison, even when zoomed in.</p>
-<div class="row"><label>Show labels from <select id="gcSource"><option value="all">All students</option><option value="mine">Just me</option></select></label></div>
-<div class="row"><button class="btn sm" id="gcRgb">RGB</button><button class="btn sm" id="gcCir">Color infrared</button><button class="btn sm" id="gcSwir">SWIR</button><button class="btn sm" id="gcGrid">Toggle grid</button></div>
-<div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="connection small" role="status">Local data only.</p>
-<div class="row"><button class="btn sm" id="gcExport" hidden>Export class labels</button><button class="btn sm" id="gcReset">Clear my labels</button></div><p class="small">Overlapping labels use majority vote; ties are excluded. A labeled pixel is not necessarily an independent field sample.</p></div>
-
-        <p>A cut-off picked by hand fits one image. Machine learning turns it around: you give examples, and the computer works out the rule.</p>
-        <div class="box">
-          <h3>Train it yourself</h3>
+<div class="box" id="trainingTools">
+          <h3>Teach with examples</h3>
           <ol class="todo">
-            <li id="td1"><div>Pick a label, then paint a few spots you are sure about.<div class="cls" id="clsBtns"></div></div></li>
-            <li id="td2"><div>Do the same for a second label.</div></li>
+            <li id="td1"><div>Choose a label. Paint a few clear examples outside the rightmost quarter of the image.<div class="cls" id="clsBtns"></div></div></li>
+            <li id="td2"><div>Switch labels. Paint a different surface.</div></li>
             <li id="td3"><div><button class="btn go" id="trainBtn" disabled>Train the computer</button></div></li>
           </ol>
           <p class="read" id="mlRead" aria-live="polite"></p>
@@ -607,12 +663,18 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <div class="row">
             <span class="small">Show</span>
             <div class="seg" role="group" aria-label="What to show on the image">
-              <button id="vLabels" aria-pressed="true">My labels</button><button id="vMap" aria-pressed="false" disabled>The computer's map</button>
+              <button id="vLabels" aria-pressed="true">Labels</button><button id="vMap" aria-pressed="false" disabled>Predictions</button>
             </div>
             <button class="btn sm" id="clearLab">Clear my labels</button>
           </div>
         </div>
-        <p class="ask" id="teachHint"></p>
+<div class="gc-panel" id="gcRoom" hidden><p class="gc-tag">Train AI together</p><h3>Build one map as a class</h3><div id="joinLabels" class="join"></div><p class="small">Class labels update after each saved stroke. We reserve the east quarter for comparing predictions, even when zoomed in.</p>
+<div class="row"><label>Show labels from <select id="gcSource"><option value="all">All students</option><option value="mine">Just me</option></select></label></div>
+<div class="row"><button class="btn sm" id="gcRgb">RGB</button><button class="btn sm" id="gcCir">Color infrared</button><button class="btn sm" id="gcSwir">SWIR</button><button class="btn sm" id="gcGrid">Toggle grid</button></div>
+<div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="connection small" role="status">Local data only.</p>
+<div class="row"><button class="btn sm" id="gcExport" hidden>Export class labels</button><button class="btn sm" id="gcReset" hidden>Clear my labels</button></div><p class="small">The most common label wins. Tied pixels are skipped. Neighboring pixels may all come from the same field.</p></div>
+
+                <p class="ask" id="teachHint"></p>
 <div class="gc-panel" id="gcCompareBox" hidden><p class="gc-tag">Compare predictions</p><h3>One student vs. multiple students</h3><label>Single student <select id="baseline"></select></label><p class="small">Compare this student with the pooled class, including that student. Both models use the same algorithm and nine bands. The comparison uses only classes labeled by both groups and needs at least two.</p>
 <div class="row"><select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select><label><input type="checkbox" id="gcEqual"> Equal count per class</label><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status">No reference dataset is bundled. Model agreement and training fit are not independent accuracy.</p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
 <details><summary>Reference data</summary><p class="small">A future independent reference should match this scene's date, label definitions and 512 × 512 grid. Evaluate on the unpaintable east quarter, preferably by field or spatial block. No accuracy is reported until a reference is available.</p></details></div>
@@ -633,7 +695,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <p class="small" id="cmpSay" style="margin-top:8px" aria-live="polite"></p>
           <div id="stressBox" hidden>
             <h3 style="margin-top:12px">Now make it hard</h3>
-            <p class="small">Real projects never have enough labels, and some of them are always wrong. See which learner copes.</p>
+            <p class="small">Which learner will change most if we remove examples or introduce mistakes? Make a prediction before you try it.</p>
             <div class="row" style="margin-top:8px">
               <button class="btn sm" id="stFew" aria-pressed="false">Keep only 1 in 10 examples</button>
               <button class="btn sm" id="stBad" aria-pressed="false">Mislabel 1 in 5 on purpose</button>
@@ -645,13 +707,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <div class="ways">
           <div><h3>All three are supervised learning</h3>
             <p>They learn from labeled examples, so a map is only as good as its labels, and it can fail in a place or season the examples never covered.</p></div>
-          <div><h3>Unsupervised learning needs no examples</h3>
+          <div><h3>Can you sort pixels without labels?</h3>
             <p>The computer groups pixels that look alike. It is fast, but it can't name the groups, and they may not be the ones you care about.</p>
             <div class="row" style="margin-top:8px"><button class="btn sm" id="kmBtn" aria-pressed="false">Sort into 4 groups</button></div>
             <div class="groups" id="kmLegend" hidden></div>
             <p class="small" id="kmSay" hidden style="margin-top:8px">Which group is water? Which is crops? The computer has no idea.</p></div>
           <div><h3>Foundation models learn before you arrive</h3>
-            <p>The largest neural networks, such as NASA and IBM's Prithvi and Google DeepMind's AlphaEarth, first study millions of unlabeled satellite images. They can reduce labeling needs for some tasks; performance depends on the application. The price: big computers, and it is hard to see why they decided something.</p></div>
+            <p>A foundation model learns patterns across many places before it sees your task. Prithvi and AlphaEarth are two examples. Test a new model on fields it has never seen. Does it recognize crops in a different state?</p></div>
           <div><h3>Go deeper</h3>
             <p><a href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-machine-learning-earth-science" target="_blank" rel="noopener">NASA ARSET: Fundamentals of Machine Learning for Earth Science</a> covers training data, random forests and how to check a map. <a href="https://developers.google.com/earth-engine/guides/classification" target="_blank" rel="noopener">Google Earth Engine: Supervised Classification</a> is a worked example on real satellite images.</p></div>
         </div>
@@ -679,9 +741,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         </div>
         <ul class="eyes">
           <li><b>GEDI</b> is a laser on the space station that measures how tall forests are.</li>
-          <li><b>GRACE-FO</b> measures gravity changes linked to total water storage; groundwater changes require additional information.</li>
-          <li><b>PACE and EMIT</b> record hundreds of colors, enough to tell one mineral or one kind of algae from another.</li>
-          <li><b>NISAR</b> is a radar from NASA and India, launched in 2025, that senses soil moisture one field at a time.</li>
+          <li><b>GRACE-FO</b> tracks changes in total water storage. Estimating groundwater takes extra information.</li>
+          <li><b>PACE and EMIT</b> record many narrow bands that help scientists study pigments in water and minerals on land.</li>
+          <li><b>NISAR</b> uses radar to detect changes in the surface. Scientists can use its signals to estimate near-surface soil moisture.</li>
         </ul>
         <p class="ask" id="whyText"></p>
       </article>
@@ -696,8 +758,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
   <!-- step 6 -->
   <section class="you wrap" id="you" hidden>
     <p class="gc-tag">Careers · Earth science</p>
-    <h1>Who turns a question into a satellite mission?</h1>
-    <p class="lead">Follow a farmer’s question into orbit and back. Pick a stage or a job to see how the team works together.</p>
+    <h1>Who turns a question into a mission?</h1>
+    <p class="lead">Follow a farmer’s question into orbit and back. <button class="textLink" id="jumpJobs">Find your job ↓</button></p>
     <p class="mine" id="mine" hidden></p>
     <div class="missionPath">
       <div class="cycle" aria-label="Five stages of an Earth observation mission" role="group">
@@ -743,13 +805,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <p class="small" style="margin-top:10px">Other places to explore include NASA, NOAA, USGS, the European Space Agency, universities, the World Bank, insurers, city governments and conservation groups.</p>
     </details>
     <div class="chase">
-      <h2>What problem would you chase?</h2>
+      <h2>What question would you send into orbit?</h2>
       <form id="chaseForm">
         <input id="chaseIn" maxlength="120" autocomplete="off" aria-label="A problem you care about" placeholder="A problem you care about">
         <button class="btn go">Put it on screen</button>
       </form>
       <output id="chaseOut" for="chaseIn"></output>
-      <p id="chaseNote" hidden>Stay curious about it. The path tends to show up along the way. Nothing you type here leaves this page.</p>
+      <p id="chaseNote" hidden>Stay curious about it. The path tends to show up along the way. Your question stays on this device.</p>
     </div>
     <div class="more">
       <button class="btn" id="again">Try another problem</button>
@@ -762,38 +824,47 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div class="nav"><button class="btn go" onclick="setStep(7)">Next · Four things I would tell you →</button></div>
   </section>
   <section class="wrap" id="advice" hidden><p class="gc-tag">Career advice · Ehsan Jalilvand</p><h1>Four things I would tell you</h1>
+<nav id="tipLinks" aria-label="Advice"><button data-tip="1">01 &nbsp; Chase a question</button><button data-tip="2">02 &nbsp; Explore</button><button data-tip="3">03 &nbsp; Go one extra step</button><button data-tip="4">04 &nbsp; Keep going</button><button id="seeViews" hidden>Your views ↓</button></nav>
 
 
-<h2>1. Chase a problem, not an institution</h2>
-<p>I never aimed for an institution. I chased a problem, and it brought me to wonderful people and new places.</p>
+<h2 id="tip1">1. Chase a problem, not an institution</h2>
+<p>When I started studying soil moisture, I had no idea that asking when farmers watered their fields would eventually lead me to NASA. What question would you take with you?</p>
 <figure>
   <a href="https://ehsanjalilvand.com/journey.html"><img src="media/journey-wide.webp" alt="My journey, from Tehran to NASA Goddard" onerror="this.remove()"></a>
   <figcaption><a href="https://ehsanjalilvand.com/journey.html">My journey, stop by stop</a></figcaption>
 </figure>
 
-<h2>2. Explore as much as you can</h2>
-<p>The more you explore, the higher your chance of finding the thing you are passionate about.</p>
+<h2 id="tip2">2. Explore as much as you can</h2>
+<p>Try something this week that you’ve never tried before. Take one photo of the same place every day, build a small map or ask someone to show you how they do their job. Notice which activity makes you lose track of time.</p>
 <figure>
   <div class="video"><iframe referrerpolicy="strict-origin-when-cross-origin" data-src="https://www.youtube-nocookie.com/embed/UF8uR6Z6KLc" title="Steve Jobs' 2005 Stanford Commencement Address" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
   <figcaption>Steve Jobs on a calligraphy class he took with no plan to use it. It is the first story he tells. Stanford, 2005.</figcaption>
 </figure>
 
-<h2>3. Go one extra step</h2>
+<h2 id="tip3">3. Go one extra step</h2>
 <p>Can you tell how much it rained yesterday by looking at how wet the soil is today?</p>
 <p>I asked a question on ResearchGate and emailed Luca Brocca, the scientist behind that idea. We kept talking. A year later, I was in Italy working with Luca as one of my PhD advisors.</p>
 <figure class="perugia">
   <img src="media/irpi-desk.webp" alt="Ehsan at his laptop in Perugia with the plan for estimating rain from soil moisture on the whiteboard">
-  <figcaption>That’s my desk in Perugia. Our plan for measuring rain is on the whiteboard behind me. My wife and I still talk about those six months in Italy. <a href="https://science.gsfc.nasa.gov/600/ECSS/spotlight/Ehsan-Jalilvand/" target="_blank" rel="noopener">Read my NASA interview</a> · <a href="https://ehsanjalilvand.com/gallery.html" target="_blank" rel="noopener">My photos</a></figcaption>
+  <figcaption>That’s my desk in Perugia. Our plan for measuring rain is on the whiteboard behind me. My wife and I spent six months there. Those months are still some of our favorite memories. <a href="https://science.gsfc.nasa.gov/600/ECSS/spotlight/Ehsan-Jalilvand/" target="_blank" rel="noopener">Read my NASA interview</a> · <a href="https://ehsanjalilvand.com/gallery.html" target="_blank" rel="noopener">My photos</a></figcaption>
 </figure>
 <p>That question took me to Italy. The next one changed my work. If a satellite can tell when it rained, could it also tell when a farmer watered a field?</p>
 
-<h2>4. Keep going when it feels like walking in the dark</h2>
-<p>Sometimes it feels like you are doing the wrong thing, because everybody else is on another path. Keep going, and keep checking your work.</p>
+<h2 id="tip4">4. Keep going when it feels like walking in the dark</h2>
+<p>When your path looks different from everyone else’s, find one small way to test your idea. Show someone the result. Ask what you missed. Then decide what to try next.</p>
 <figure>
   <div class="video"><iframe referrerpolicy="strict-origin-when-cross-origin" data-src="https://www.youtube-nocookie.com/embed/OfCYs-GZcgw" title="Compton Tucker, Maniac Lecture, NASA Goddard" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <figcaption>Compton Tucker of NASA Goddard chose a blurry weather satellite over the sharp one, because it passed over every day. There was opposition at first. His images became the first maps of how green the whole planet is. This is his own talk about his career.</figcaption>
+  <figcaption>Compton Tucker saw an advantage in blurry weather images. They came in frequently enough to follow the seasons as entire landscapes turned green. This is his own talk about his career.</figcaption>
 </figure>
 
+<section id="fieldNotes" hidden>
+  <h2>Your views from orbit</h2>
+  <p>Pick one map. What can you tell from it, and what would you need to check on the ground?</p>
+  <div id="keptViews"></div>
+  <div class="row"><button id="printViews" class="btn sm">Print or save as PDF</button><span class="small">Views stay in this tab until you reload or sign out.</span></div>
+</section>
+<p class="closingQuestion"><strong>Before you leave</strong><br>What’s one question you care enough about to take one extra step?</p>
+<blockquote id="myQuestion" hidden></blockquote>
 <p class="sign">Ehsan Jalilvand<br><a href="https://ehsanjalilvand.com/">ehsanjalilvand.com</a></p>
 <p class="small">Views are my own and not those of NASA.</p>
 
@@ -844,20 +915,20 @@ const PRESENTER = {
    tools/bake_nisar.py. A scene without one shows the SMAP map instead. */
 const SCENES = {
   farms: {
-    q:"Which fields are being watered?", where:"Western Nebraska, July 2026", tag:"Farms and water", color:"#19B36B",
+    q:"Which fields might be irrigated?", where:"Western Nebraska, July 2026", tag:"Farms and water", color:"#19B36B",
     place:"Ogallala, Nebraska", lat:41.16, lon:-101.72, km:26,
     after:{item:"S2B_MSIL2A_20260703T172859_R055_T14TKL_20260703T211158", date:"2026-07-03"},
     thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
     look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. Each circle is one field under a turning sprinkler, fed by groundwater that refills very slowly.",
     ask:"Find the lake, the town, the grassland and the fields. Which fields look likely to be irrigated? Can one image establish the timing?",
-    lens:"cir", lensHint:"Try Color infrared. Watered crops glow red, dry grass stays dull and the lake goes black.",
+    lens:"cir", lensHint:"Try Color infrared. Green leaves show up red, dry grass looks dull and the lake goes dark.",
     index:"ndvi", thr:0.6, measure:"Leaves soak up red light and bounce back near infrared. Compare the two and each pixel gets a greenness score from -1 to 1. High greenness can suggest irrigation but rain, crop type and growth stage also affect it.",
     classes:["Irrigated crops","Water","Town and roads","Grass and dry fields"],
     teachHint:"The town is the hard one: roofs, roads and bare soil look alike. Where is the map wrong? Paint the right label there and train again.",
     each:{km2:0.5, name:"sprinkler circles"},
     heat:"The lake is coolest, and watered fields run cooler than dry ones, because evaporating water carries heat away. Cooling is a clue; quantifying evapotranspiration requires more data and modeling.",
     radarSay:"Tall wet crops and bare soil echo differently, day or night. The calm lake looks black.",
-    why:"Farms use about 70 percent of the fresh water people take. Knowing which fields are watered is the first step to knowing how long the water will last."
+    why:"If you had to plan next summer’s water supply, would you need to know how green a field is, how much water it loses, or both? Try the OpenET mission."
   },
   flood: {
     q:"How much land is under water?", where:"Sindh, Pakistan, 2022", tag:"Floods", color:"#2C7BE5",
@@ -874,10 +945,10 @@ const SCENES = {
     teachHint:"Compare wet soil and muddy water. Use Look to check which water was already there before the flood.",
     heat:"Water warms slowly, so in daytime the flooded land shows up cooler than the dry ground around it.",
     radarSay:"Storm clouds hide a flood from cameras. Radar sees through them, and calm water shows up black.",
-    why:"After a flood, rescue teams need to know where the water is within hours. Maps like yours tell boats and helicopters where to go."
+    why:"After a flood, rescue teams need to know where the water is within hours. What would you check on the ground before relying on a flood map?"
   },
   fire: {
-    q:"How much forest burned?", where:"Northern California, Dixie Fire", tag:"Wildfire", color:"#E8452C",
+    q:"Where is the burn scar?", where:"Northern California, Dixie Fire", tag:"Wildfire", color:"#E8452C",
     place:"Lake Almanor, California", lat:40.18, lon:-121.12, km:50,
     after:{item:"S2A_MSIL2A_20220901T184931_R113_T10TFK_20220902T101807", date:"2022-09-01"},
     before:{item:"S2A_MSIL2A_20210628T184921_R113_T10TFK_20210630T060436", date:"2021-06-28"},
@@ -890,7 +961,7 @@ const SCENES = {
     teachHint:"Bare rock can fool it. Paint some as Not burned and train again. Use Look to compare with the earlier image.",
     heat:"With the shade and the moisture gone, burned slopes heat up more in the sun than the forest next to them.",
     radarSay:"Radar bounces off trunks and branches. Where the canopy burned away, the echo changes, even through smoke.",
-    why:"Burned slopes shed rain instead of soaking it up, so floods and mudslides follow fires. Burn maps tell crews where to work first."
+    why:"Steep burned slopes can shed rain quickly. Which slopes would you monitor first before a heavy storm?"
   },
 };
 /* ===================== end of the editable part ===================== */
@@ -917,10 +988,10 @@ const LENSES = {
   edge:{label:"Red edge",           rgb:[3,2,1], say:"The color just past red is shown as red. Chlorophyll lights up, on land and in water."}
 };
 const INDICES = {
-  ndvi: {label:"NDVI · Greenness", a:6, b:2, ramp:"veg",   range:[-0.1,0.9],  dir:"above", thr:0.45, say:"Near infrared minus red. High means lots of healthy leaves."},
-  water:{label:"MNDWI · Water",     a:1, b:7, ramp:"water", range:[-0.6,0.8],  dir:"above", thr:0.05, say:"Green minus shortwave infrared. Above zero is probably water."},
-  burn: {label:"NBR · Burn",      a:6, b:8, ramp:"burn",  range:[-0.3,0.8],  dir:"below", thr:0.2,  say:"Near infrared minus shortwave infrared. Low means charred or bare ground."},
-  algae:{label:"NDCI · Algae",     a:3, b:2, ramp:"algae", range:[-0.25,0.45],dir:"above", thr:0.05, waterOnly:true, say:"Red edge minus red, counted over water only. High means more chlorophyll."}
+  ndvi: {label:"NDVI · Greenness", a:6, b:2, ramp:"veg",   range:[-0.1,0.9],  dir:"above", thr:0.45, say:"A strong near-infrared return compared with red suggests green vegetation."},
+  water:{label:"MNDWI · Water",     a:1, b:7, ramp:"water", range:[-0.6,0.8],  dir:"above", thr:0.05, say:"Water often reflects more green than shortwave infrared. Check the boundary against the earlier image."},
+  burn: {label:"NBR · Burn",      a:6, b:8, ramp:"burn",  range:[-0.3,0.8],  dir:"below", thr:0.2,  say:"The map shows one date at a time. Compare Before and After to distinguish changes from naturally bare ground."},
+  algae:{label:"NDCI · Algae",     a:3, b:2, ramp:"algae", range:[-0.25,0.45],dir:"above", thr:0.05, waterOnly:true, say:"A red-edge rise can indicate chlorophyll. The water mask here is approximate."}
 };
 const RAMPS = {
   veg:  ["#5B3A1E","#B89A5A","#F1EDC4","#7DBB5A","#0E6B2E"],
@@ -932,8 +1003,8 @@ const RAMPS = {
   soil: ["#7A4A1E","#C9A25A","#EAE3A6","#7CC6A0","#2C7FB8","#143C8C"]
 };
 const CLASS_COLORS = ["#FF2E88","#19D3F3","#FFD21F","#A8F04A","#FF8A1F"];
-const PIN_COLORS = ["#D4213D","#0B5FCC","#B07A00"];
-const STEP_NEXT = ["","Next: change the lens","Next: measure it","Next: teach a computer","Next: more eyes in orbit","Next: careers"];
+const PIN_COLORS = ["#FF6887","#52C8FF","#FFCA52"];
+const STEP_NEXT = ["","Next · change the lens","Next · measure it","Next · teach a computer","Next · more eyes in orbit","Next · careers"];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1047,7 +1118,7 @@ function lut(img,b,lo,hi,g){
   for(let v=0;v<256;v++){ let t=(v/255*rg-lo)/span; t = t<0?0:t>1?1:t; L[v]=Math.round(255*Math.pow(t,g)); }
   return L;
 }
-function paintComposite(img,rgb,single){
+function paintComposite(img,rgb,single,out=px){
   let L;
   if(!single && rgb.every(i=>i<3)){
     const hi = Math.max(0.1,...rgb.map(i=>pct(img,i,.985))), lo = Math.min(...rgb.map(i=>pct(img,i,.01)))*0.6;
@@ -1055,8 +1126,8 @@ function paintComposite(img,rgb,single){
   } else L = rgb.map(i=>lut(img,i,pct(img,i,.02),pct(img,i,.98),.8));
   const R=img.raw[rgb[0]], G=img.raw[rgb[1]], B=img.raw[rgb[2]], V=img.valid;
   for(let p=0,q=0;p<N;p++,q+=4){
-    if(V[p]){ px[q]=L[0][R[p]]; px[q+1]=L[1][G[p]]; px[q+2]=L[2][B[p]]; } else { px[q]=px[q+1]=px[q+2]=22; }
-    px[q+3]=255;
+    if(V[p]){ out[q]=L[0][R[p]]; out[q+1]=L[1][G[p]]; out[q+2]=L[2][B[p]]; } else { out[q]=out[q+1]=out[q+2]=22; }
+    out[q+3]=255;
   }
 }
 function getIndex(img,a,b){
@@ -1261,6 +1332,15 @@ function drawSpectrum(){
   });
   if(!S.pins.length) s+=`<text x="${(x0+x1)/2}" y="${(yt+yb)/2}" text-anchor="middle" style="font-size:13px">Tap the image to draw a pixel's curve here</text>`;
   $("#spec").innerHTML=s;
+  const ix=INDICES[S.scene.index]||INDICES.ndvi
+  $("#samples").replaceChildren(...S.pins.map(pin=>{
+    const value=getIndex(img,ix.a,ix.b)[pin.p]
+    const line=document.createElement('div')
+    line.style.setProperty('--pin',PIN_COLORS[pin.c])
+    const fmt=i=>Math.round(100*refl(img,i,pin.p))+'%'
+    line.textContent=BANDS[ix.a].name+' '+fmt(ix.a)+'  ·  '+BANDS[ix.b].name+' '+fmt(ix.b)+'  ·  '+ix.label.split(' ')[0]+' '+(Number.isFinite(value)?value.toFixed(2):'—')
+    return line
+  }))
 }
 
 /* ---------- step 3: index ---------- */
@@ -2044,6 +2124,13 @@ function setStep(n, quiet){
   $('.stage .frame').hidden=focusedStage
   $('.stage .under').hidden=focusedStage
   S.step=n; S.zoomPick=false;
+  $("#collectView").hidden=!(missions[S.id]&&n>0&&n<=4)
+  $("#captureMessage").textContent="For the final discussion"
+  document.body.dataset.route = n===0?'home':n>=6?'end':short?'observation':'optical'
+  document.body.dataset.step = n
+  $("#measureDemo").open=n===3&&(S.id==="farms"||S.id==="myplace")
+  if(n===3)$("#measureTitle").textContent=({fire:"Where did the forest change?",flood:"Where does the water end?",myplace:"What grows near you?"})[S.id]||"How green is that field?"
+
   if(gcActive()){
     if(S.which!=="after")S.pins=[];
     S.which="after";
@@ -2054,6 +2141,9 @@ function setStep(n, quiet){
   $("#pick").hidden=n!==0; $("#lab").hidden=!(n>=1&&n<=5); $("#you").hidden=n!==6;
   $$(".steps button").forEach(b=>{ const g=+b.dataset.go; b.toggleAttribute("aria-current",false); if(g===n) b.setAttribute("aria-current","step");
     b.classList.toggle("done",g<n); b.parentElement.hidden=g>1&&g<6&&short&&n!==0; b.disabled = g>0 && g<6 && !S.scene; });
+  const menu=$("#stageJump")
+  menu.replaceChildren(...$$(".steps button").filter(b=>!b.disabled&&!b.parentElement.hidden).map(b=>new Option(b.querySelector("span").textContent,b.dataset.go)))
+  menu.value=String(n)
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
@@ -2148,13 +2238,13 @@ function fillYou(){
 function buildPick(){
   const cards=Object.keys(SCENES).filter(k=>k!=="myplace").map(k=>{ const s=SCENES[k];
     return `<button class="card" data-scene="${k}" style="--k:${s.color}"><img src="media/${missions[k].photo}.jpg" alt=""><b>${esc(s.q)}</b><span>${esc(s.where)}</span><u>${esc(s.tag)}</u></button>`; }).join("");
-  $("#cards").innerHTML=cards+`<div class="card place"><div class="t"><b>What does my town look like from orbit?</b><br><span>Type a town, or a latitude and longitude. The page finds the clearest image from the last four months.</span></div>
+  $("#cards").innerHTML=cards+`<div class="card place"><div class="t"><b>Can you spot your town?</b><br><span>Enter a town or coordinates to search recent Sentinel-2 views. Requires internet.</span></div>
     <form class="placeform" id="placeForm"><input id="placeIn" aria-label="Town name, or latitude and longitude" placeholder="Greenbelt, Maryland" autocomplete="off"><button class="btn go">Find it</button><button class="btn" type="button" id="geo">Use my location</button></form>
     <div class="hits" id="hits" aria-live="polite"></div></div>`;
 }
 function goPlace(lat,lon,name,step=1){
-  SCENES.myplace={ q:"What does my town look like from orbit?", where:"", tag:"Your place", color:"#0F1E36", place:name, lat, lon, km:12, after:null,
-    look:`${name}, on the clearest day Sentinel-2 has seen in the last four months. Press + to zoom until each dot is one 10 meter pixel. You can find parks, big buildings and highways, but not your front door.`,
+  SCENES.myplace={ q:"Can you spot your town?", where:"", tag:"Your place", color:"#0F1E36", place:name, lat, lon, km:12, after:null,
+    look:`${name}, on a recent Sentinel-2 view. Press + to zoom until each dot is one 10 meter pixel. You can find parks, big buildings and highways, but not your front door.`,
     ask:"Find a place you know. What gives it away: its color, its shape, or what is next to it?",
     lens:"cir", lensHint:"Try Color infrared. Parks, lawns and woods glow red. Roofs and roads stay gray and blue.",
     index:"ndvi", measure:"Leaves soak up red light and bounce back near infrared. Compare the two and each pixel gets a greenness score from -1 to 1.",
@@ -2282,11 +2372,18 @@ async function gcCompare(){
 }
 function gcInit(){
  $('#together').onclick=()=>setStep(4)
- $('#redDemo').oninput=()=>{
-   const r=+$('#redDemo').value
-   $('#ndResult').textContent='NIR 50%, red '+r+'% → (50 − '+r+') / (50 + '+r+') = '+((50-r)/(50+r)).toFixed(2)
+ function demoNDVI(){
+   const dim=$('#dimLight'),half=dim.getAttribute('aria-pressed')==='true'
+   const scale=half ? .5 : 1, r=+$('#redDemo').value*scale, n=+$('#nirDemo').value*scale
+   dim.textContent=half?'Restore brightness':'Halve the light'
+   $('#redValue').textContent=r+'%'
+   $('#nirValue').textContent=n+'%'
+   $('#ndResult').textContent=n+r?'NDVI = ('+n+' − '+r+') / ('+n+' + '+r+') = '+((n-r)/(n+r)).toFixed(2):'Both values are zero. There is no signal to compare.'
  }
- $('#redDemo').oninput()
+ $('#redDemo').oninput=$('#nirDemo').oninput=demoNDVI
+ $('#dimLight').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));demoNDVI()}
+ $('#resetLight').onclick=()=>{$('#redDemo').value=10;$('#nirDemo').value=50;$('#dimLight').setAttribute('aria-pressed','false');demoNDVI()}
+ demoNDVI()
  $('#gcLearn').onclick=()=>$('#catalog').scrollIntoView()
 
 
@@ -2392,6 +2489,7 @@ function init(){
       ()=>{ hits.innerHTML="<p>No location was shared. Type a town instead.</p>"; },{timeout:15000}); });
   $$(".steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.go)));
   $("#checkBtn").onclick=preflight;
+  $("#stageJump").onchange=e=>setStep(+e.target.value);
   $("#home").onclick=()=>setStep(0); $("#again").onclick=()=>{setStep(0);$("#catalog").scrollIntoView()};
   $("#next").onclick=()=>setStep(missions[S.id]?.focus?6:S.step+1); $("#back").onclick=()=>{const pick=S.step===1;setStep(S.step-1);if(pick)$("#catalog").scrollIntoView()};
   $("#retry").onclick=()=>{ hideFail(); if(retryFn) retryFn(); };
@@ -2420,7 +2518,7 @@ function init(){
   $("#thumbs").addEventListener("click",e=>{ const b=e.target.closest(".thumb"); if(b) pickKind(b.dataset.kind); });
   $("#cmpBtn").onclick=compareAll;
   $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
-  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; if(GC.maps[GC.who].size&&!confirm('Clear your own labels for this scene?'))return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
   $("#trainBtn").onclick=runTraining;
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };
   $("#zOut").onclick=zoomOut;
@@ -2470,6 +2568,6 @@ function init(){
 </script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="polls.js"></script><script src="live.js"></script><script>
 if(window.classRole)init()
 else document.body.textContent="This classroom requires a sign-in. Use the classroom link provided by the presenter."
-</script><script src="classroom-ui.js"></script><script src="activity.js"></script><script src="careers.js"></script><script src="passes.js"></script>
+</script><script src="classroom-ui.js"></script><script src="activity.js"></script><script src="careers.js"></script><script src="passes.js"></script><script src="edition.js"></script>
 </body>
 </html>

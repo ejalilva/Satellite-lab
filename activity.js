@@ -12,7 +12,8 @@
     'video','client_error','load_error','events_dropped'
   ])
   const controlIDs = new Set([
-    'careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
+    'collect','printViews','seeViews','tipLinks','stageJump','removeView',
+    'swipeScenes','swipeRange','studyView','missionNav','missionFilter','comparePixels','nirDemo','dimLight','resetLight','jumpJobs','careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
     'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
     'vScore','vMine','thr','dBelow','dAbove','gcSource','gcRgb','gcCir','gcSwir',
     'gcGrid','gcReset','vLabels','vMap','clearLab','baseline','gcAlg','gcEqual',

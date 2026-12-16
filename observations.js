@@ -1,10 +1,10 @@
 // Each atlas preserves the exact GIBS palette. Read the unblended pixel to report the source interval.
 let observation=null
 const datasets={
- gravity:{k:'g',title:'Where is water being stored?',w:720,h:360,cols:4,unit:'cm',legend:['−30','−15','0','+15','+30'],note:'Equivalent water thickness · difference from the 2004–09 average. Blue means less mass, red means more. Ice and snow count too.',hint:'Drag the globe or use arrow keys. Tap land to track a region through the seasons.',length:24,start:5},
- rain:{k:'r',title:'Track the rain bands',w:440,h:440,cols:5,unit:'mm/h',legend:['0.1','0.5','2','10','53+'],note:'Half-hour rain rate sampled every two hours. Clear areas have no displayed rain estimate above the map threshold.',hint:'Tap the map. Watch the local rate change as Helene moves north.',length:19,start:10},
- trees:{k:'t',title:'Find the tallest canopies',w:480,h:480,cols:3,unit:'m',legend:['0','10','20','30','45+'],note:'GEDI L3 · mean RH100 in 1 km cells, April 2019 to March 2023. Dark gaps have no observations.',hint:'Select a region and tap a cell. Raise the height cutoff to isolate taller canopy.'},
- bloom:{k:'p',title:'Follow the Lake Erie bloom',w:768,h:384,cols:1,unit:'mg/m³',legend:['0.01','0.1','1','5','20+'],note:'PACE OCI · chlorophyll a, logarithmic scale. Red indicates high concentrations. Gaps can reflect clouds, viewing geometry or retrieval limits.',hint:'Tap the lake to sample chlorophyll. Compare the western basin with the eastern end.',length:3,start:1}
+ gravity:{k:'g',title:'Does the Amazon fill and drain each year?',w:720,h:360,cols:4,unit:'cm',legend:['−30','−15','0','+15','+30'],note:'Each bar shows how far water storage sits above or below the 2004–09 average, as a depth of water. Blue means less, red means more. Snow and ice count too. The scale stops at ±30 cm. Two years can show seasons, but a trend takes longer.',hint:'Tap land to chart two years. Drag or use the arrow keys to rotate. Does the Amazon’s seasonal pattern repeat in California?',length:24,start:5},
+ rain:{k:'r',title:'When did Helene bring the most rain?',w:440,h:440,cols:5,unit:'mm/h',legend:['0.1','0.5','2','10','53+'],note:'Each bar shows a half-hour rate, sampled every two hours. A dash means no mapped rate at or above 0.1 mm/h. Values above 53 mm/h share one color. The missing intervals rule out a storm total.',hint:'Follow Helene north. Select a place or tap the map, then choose a bar to see that moment in the storm.',length:19,start:10},
+ trees:{k:'t',title:'Which forests clear the cutoff?',w:480,h:480,cols:3,unit:'m',legend:['0','10','20','30','45+'],note:'GEDI sampled tree heights from April 2019 to March 2023. Each 1 km cell reports the mean height of the top of the canopy (RH100). Dim pixels are below the cutoff. Empty gaps have no measurement.',hint:'Try 20 m, then 30 m. Does the same region lead both times? Tap a cell to check its height range.'},
+ bloom:{k:'p',title:'Follow the Lake Erie bloom',w:768,h:384,cols:1,unit:'mg/m³',legend:['0.01','0.1','1','5','20+'],note:'PACE OCI · chlorophyll a, logarithmic scale. Deep red groups values at or above 20 mg/m³. A dash means no usable estimate, often because of clouds. Chlorophyll alone cannot tell us whether a bloom is toxic.',hint:'Try the west and east on August 13. Switch to true color. Can your eyes spot the same difference?',length:3,start:1}
 }
 const monthName=(i)=>new Date(Date.UTC(2020,i,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})
 const stormTime=i=>new Date(Date.UTC(2024,8,26,i*2)).toISOString().slice(5,16).replace('09-','Sep ').replace('T',', 2024 · ')+' UTC'
@@ -46,19 +46,25 @@ function chooseTab(id,n,fn){
 }
 function openET(){
  $('#fieldStage').innerHTML=`<h2>Same green, different water use?</h2>
- <p class="obsInfo">Rayne and Crowley, Louisiana · July 2026</p>
+ <p class="obsInfo">Rayne and Crowley, Louisiana · July 2026. Pick a patch before you reveal the water loss.</p>
  ${observationTabs(['NDVI · July 22','Compare','OpenET · July'])}
  <div class="fields" id="compareET"><img src="media/ndvi.jpg" alt="Greenness from Landsat 8">
  <img id="etImage" src="media/july.jpg" alt="OpenET monthly evapotranspiration"><i></i>
  <b style="left:46.04%;top:58.3%">A</b><b style="left:38.49%;top:80.64%">B</b></div>
  <label class="obsControl">OpenET coverage <input id="splitET" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
- <p id="fieldKey"></p><p class="obsInfo">Drag to reveal monthly evapotranspiration over the same patches. Compare their colors at equal area.</p>`
+ <div class="obsCrops">${[['A',46.04,58.3,'0.66'],['B',38.49,80.64,'0.68']].map(([name,x,y,ndvi])=>
+   `<div><span style="background-position:${(x*10.6-24)/10.12}% ${(y*9.4-24)/8.92}%"></span><p><strong>Patch ${name}</strong><br>NDVI ≈ ${ndvi}</p></div>`).join('')}</div>
+ <p id="fieldKey" aria-live="polite"></p><p class="obsInfo">Drag the divider or use the slider. These matching patches are approximate. The maps show one day of greenness and a month of estimated water loss.</p>`
  const r=$('#splitET')
  const update=v=>{
    r.value=v;$('#pctET').textContent=v+'%'
    $('#etImage').style.clipPath='inset(0 '+(100-v)+'% 0 0)'
    const edge=$('#compareET i');edge.style.left=v+'%';edge.hidden=v===0||v===100
-   $('#fieldKey').textContent=v?'OpenET · beige → green → deep blue means increasing monthly ET (about 30–190 mm).':'Landsat NDVI · darker green means greener cover. A ≈ 0.66 and B ≈ 0.68.'
+   // Switch both close-ups together only after the divider clears both markers.
+   const revealed=v>=50
+   $('.obsCrops').classList.toggle('showET',revealed)
+   const key=revealed?'OpenET · Bluer patches lost more water to the air in July. Which patch lost more per square meter?':'Landsat · Darker green means greener cover. A and B look almost alike. Slide halfway for the OpenET close-ups.'
+   if($('#fieldKey').textContent!==key)$('#fieldKey').textContent=key
  }
  const mark=chooseTab('layerTabs',0,i=>update(i*50))
  const set=v=>{mark(v===0?0:v===100?2:1);update(v)}
@@ -74,25 +80,36 @@ async function openObservation(id){
  if(id==='et')return openET()
  const d=datasets[id],{k,w,h,cols,unit}=d
  const globe=k==='g',trees=k==='t',pace=k==='p',rain=k==='r'
- let index=d.start||0,opacity=globe?76:100,cutoff=0,mode=0,lat=-5,lon=-62,pin=null
- const tabs=globe?['Amazon','N. India','California','Greenland']:trees?['Chesapeake','Pacific coast','Amazon']:pace?['Chlorophyll a','True color','Blend']:[]
+ let index=d.start||0,opacity=globe?76:100,cutoff=trees?20:0,mode=0,lat=-5,lon=-62,pin=null
+ const places=globe?[['Amazon',-5,-62],['N. India',28,79],['California',37,-120],['Greenland',68,-44]]:
+   rain?[['Gulf',25.02,-86.08],['Tallahassee',30.44,-84.28],['Atlanta',33.75,-84.39]]:
+   pace?[['West',41.785,-83.074],['Central',41.691,-81.855],['East',42.48,-79.8]]:[]
+ const tabs=trees?['Chesapeake','Pacific coast','Amazon']:pace?['Chlorophyll a','True color','Blend']:places.map(p=>p[0])
+ const initial=rain?1:0
  const panel=$('#fieldStage')
  panel.innerHTML=`<h2>${d.title}</h2>
  <p class="obsInfo">${d.hint}</p>
  ${tabs.length?observationTabs(tabs):''}
- <div class="obsMap ${globe?'planet':''}"><canvas tabindex="0" id="obsCanvas" aria-label="${d.title}" width="${globe?560:w}" height="${globe?560:h}"></canvas>
+ <div class="obsMap ${globe?'planet':''}"><canvas tabindex="0" id="obsCanvas" aria-label="${d.title} ${globe?'Rotate with arrow keys and press Enter to sample the center.':'Move the selection with arrow keys.'}" width="${globe?560:w}" height="${globe?560:h}"></canvas>
  <span id="obsStamp"></span><span id="obsLoad">Loading NASA observations…</span></div>
  <div class="obsKey"><div id="obsColors"></div><div class="obsTicks">${d.legend.map(s=>'<span>'+s+'</span>').join('')}<strong>${unit}</strong></div></div>
- <output id="sample">Select a location on the map</output>
+ ${pace?observationTabs(places.map(p=>p[0]),'obsLocations'):''}
+ <output id="sample" aria-live="off">Select a location on the map</output>
+ ${trees?'':'<div id="obsTrace"></div>'}
  ${d.length?`<div class="obsControl"><button id="runFrames" class="btn sm">Play</button><input id="frameIndex" type="range" min="0" max="${d.length-1}" value="${index}" aria-label="Observation date"><output id="frameDate"></output></div>`:''}
  ${trees||globe?`<label class="obsControl">${trees?'Minimum height':'Overlay'}<input id="amount" type="range" min="0" max="${trees?45:100}" value="${trees?cutoff:opacity}"><output id="amountLabel"></output></label>`:''}
+ ${trees?'<div id="obsShares"></div>':''}
  <p class="obsInfo">${d.note}</p><small>Source · NASA GIBS ${globe?' / JPL Tellus GRACE-FO':trees?' / GEDI':pace?' / PACE':' / GPM IMERG'}</small>`
  const canvas=$('#obsCanvas'),ctx=canvas.getContext('2d')
  const palette=colorScales[k].slice(rain?2:1,rain?112:undefined)
- const values=new Map(palette.map(([rgb,str])=>[rgb.join(),str]))
+ const code=(a,i=0)=>(a[i]<<16)|(a[i+1]<<8)|a[i+2]
+ const values=new Map(palette.map(([rgb,str])=>[code(rgb),str.replace('>= ','≥ ')]))
  const dates=[9,13,26]
- const date=()=>globe?monthName(index):rain?stormTime(index):pace?'Aug '+dates[index]+', 2024':tabs[index]
- const progress=()=>{if(d.length)$('#frameDate').textContent=date()}
+ const date=(i=index)=>globe?monthName(i):rain?stormTime(i):pace?'Aug '+dates[i]+', 2024':tabs[i]
+ const progress=()=>{if(d.length){
+   $('#frameDate').textContent=date()
+   $('#frameIndex').setAttribute('aria-valuetext',date())
+ }}
  progress()
  const labelAmount=()=>{if(trees||globe)$('#amountLabel').textContent=trees?cutoff+' m':opacity+'%'}
  labelAmount()
@@ -114,18 +131,114 @@ async function openObservation(id){
  const paint=layer.getContext('2d')
  const base=globe?bitmap(images[0]).data:null,land=globe?bitmap(images[1]).data:null
  const rad=Math.PI/180,size=canvas.width,center=size/2,R=center-5
- const pixelLabel=i=>data[i+3]?values.get(data[i]+','+data[i+1]+','+data[i+2]):null
+ const lookup=(bytes,i)=>bytes[i+3]?values.get(code(bytes,i)):null
+ const pixelLabel=i=>lookup(data,i)
+ const heightOf=label=>parseFloat(label.replace('>',''))
+ // A location has one unblended measurement per frame. Cache a tiny trace,
+ // reading source pixels directly rather than the rescaled globe or base image.
+ const source=document.createElement('canvas')
+ source.width=atlas.naturalWidth;source.height=atlas.naturalHeight
+ const src=source.getContext('2d',{willReadFrequently:true})
+ src.drawImage(atlas,0,0)
+ const cell=(i,x,y)=>lookup(src.getImageData(i%cols*w+x,Math.floor(i/cols)*h+y,1,1).data,0)
+ const trace=$('#obsTrace'),shares=$('#obsShares')
+ const unavailable=rain?'No mapped rate':'No retrieval'
+ let tracePin=null
+ function showTrace(){
+   if(trees)return
+   if(!pin){trace.hidden=true;return}
+   trace.hidden=false
+   if(pin!==tracePin){
+     tracePin=pin
+     const samples=Array.from({length:d.length},(_,i)=>cell(i,pin.x,pin.y))
+     // Use midpoints only to draw bars. Labels retain the source intervals.
+     const mid=samples.map(s=>{
+       if(!s)return null
+       const ends=s.replace(/[<>≥]/g,'').split(' – ').map(Number)
+       return (ends[0]+ends.at(-1))/2
+     })
+     const top=globe?30:Math.max(20,Math.ceil(Math.max(...mid)/20)*20)
+     const caption=globe?'Monthly water storage':'Rain rate every two hours'
+     const scale=globe?'−30 to +30 cm':'0–'+top+' mm/h'
+     trace.className=globe?'signed':pace?'snapshot':''
+     trace.innerHTML='<div class="obsStrip"></div>'
+     const strip=trace.firstChild
+     strip.setAttribute('role','group')
+     strip.setAttribute('aria-label',pace?'Chlorophyll a in mg/m³':caption+' · '+scale)
+     if(!pace){
+       const title=document.createElement('div')
+       title.className='obsScale'
+       title.innerHTML='<span>'+caption+'</span><span>'+scale+'</span>'
+       strip.before(title)
+     }
+     samples.forEach((s,i)=>{
+       const btn=document.createElement('button')
+       btn.type='button'
+       const label=s?s+' '+unit:unavailable
+       btn.title=date(i)+' · '+label
+       btn.setAttribute('aria-label',btn.title)
+       btn.onclick=()=>{
+         window.logActivity?.('timeline',{action:'seeked',frame:i})
+         const r=$('#frameIndex')
+         r.value=i;r.oninput()
+       }
+       btn.onkeydown=e=>{
+         const next={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:d.length-1}[e.key]
+         if(next===undefined)return
+         e.preventDefault()
+         const target=strip.children[Math.max(0,Math.min(d.length-1,next))]
+         target.focus();target.click()
+       }
+       if(pace){
+         btn.innerHTML='<b>Aug '+dates[i]+'</b><span></span>'
+         btn.lastChild.textContent=s||'—'
+       }else if(s){
+         const bar=document.createElement('i'),v=mid[i]
+         bar.style.height=Math.max(2,Math.abs(v)/top*(globe?50:100))+'%'
+         if(globe)bar.className=v<0?'deficit':'surplus'
+         btn.append(bar)
+       }else btn.textContent='—'
+       strip.append(btn)
+     })
+     const labels=document.createElement('div')
+     labels.className='obsLabels'
+     if(!pace)labels.innerHTML=globe?'<span>Jan 2020</span><span>Jan 2021</span><span>Dec 2021</span>':'<span>Sep 26 · 00 UTC</span><span>Sep 27 · 12 UTC</span>'
+     strip.after(labels)
+   }
+   const buttons=trace.querySelectorAll('button')
+   buttons.forEach((btn,i)=>{
+     btn.setAttribute('aria-pressed',i===index)
+     btn.tabIndex=i===index?0:-1
+   })
+ }
+ // Count map pixels, not stems, acres or independent laser footprints.
+ const heights=trees?tabs.map((_,n)=>{
+   const pixels=src.getImageData(n*w,0,w,h).data,counts=new Uint32Array(46)
+   for(let i=0;i<pixels.length;i+=4){
+     const label=lookup(pixels,i)
+     if(label)counts[Math.floor(heightOf(label))]++
+   }
+   for(let i=44;i>=0;i--)counts[i]+=counts[i+1]
+   return counts
+ }):null
+ function showShares(){
+   shares.innerHTML='<b>Canopy height of at least '+cutoff+' m tall</b>'+heights.map((hist,i)=>{
+     const pct=100*hist[cutoff]/hist[0]
+     return '<div class="'+(i===index?'chosen':'')+'"><span>'+tabs[i]+'</span><i><b style="width:'+pct+'%"></b></i><span>'+pct.toFixed(1)+'%</span></div>'
+   }).join('')+'<small>Share of mapped pixels in each view. Gaps are excluded.</small>'
+ }
  function prepare(){
    if(index===selected)return
    selected=index
-   const frame=bitmap(atlas,w,h,(index%cols)*w,Math.floor(index/cols)*h)
+   const frame=src.getImageData(index%cols*w,Math.floor(index/cols)*h,w,h)
    data=frame.data
+   if(trees)showShares()
    if(trees&&cutoff){
      const filtered=paint.createImageData(w,h)
      filtered.data.set(data)
      for(let i=0;i<data.length;i+=4){
        const label=pixelLabel(i)
-       if(label&&parseFloat(label.replace('>',''))<cutoff)filtered.data[i+3]=40
+       if(label&&heightOf(label)<cutoff)filtered.data[i+3]=40
      }
      paint.putImageData(filtered,0,0)
    }else paint.putImageData(frame,0,0)
@@ -163,7 +276,9 @@ async function openObservation(id){
    ctx.beginPath();ctx.arc(px,py,7,0,2*Math.PI)
    ctx.lineWidth=5;ctx.strokeStyle='#031526';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke()
    const coord=(v,pos,neg)=>Math.abs(v).toFixed(1)+'°'+(v>=0?pos:neg)
-   $('#sample').textContent=coord(pin.lat,'N','S')+'  '+coord(pin.lon,'E','W')+'   ·   '+(reading?reading+' '+unit:rain?'No mapped rate':'No retrieval here')
+   const site=pin.name||coord(pin.lat,'N','S')+' '+coord(pin.lon,'E','W')
+   $('#sample').textContent=site+' · '+(reading?reading+' '+unit:unavailable)+(trees&&reading&&heightOf(reading)<cutoff?' · dimmed':'')
+   if(globe&&px===-50)$('#sample').textContent+=' · pin on far side'
  }
  function draw(){
    prepare()
@@ -176,7 +291,7 @@ async function openObservation(id){
      ctx.globalAlpha=1
    }
    $('#obsStamp').textContent=(globe?'GRACE-FO':pace?'PACE · '+tabs[mode]:trees?'GEDI':'IMERG')+'  /  '+date()
-   progress();readPin()
+   progress();readPin();showTrace()
  }
  function redraw(){cancelAnimationFrame(state.raf);state.raf=requestAnimationFrame(()=>{if(state===observation)draw()})}
  const resetPin=()=>{pin=null;$('#sample').textContent=pace&&mode===1?'Tap to check the matching chlorophyll retrieval':'Select a location on the map'}
@@ -194,25 +309,35 @@ async function openObservation(id){
    if(trees){cutoff=+e.target.value;selected=-1}else opacity=+e.target.value
    labelAmount();redraw()
  }
- const mark=tabs.length?chooseTab('layerTabs',0,i=>{
-   if(globe)[lat,lon]=[[-5,-62],[28,79],[37,-120],[68,-44]][i]
-   if(trees)index=i
+ const region=()=>rain?[-95,18,-73,40]:pace?[-84,40.5,-78,43.5]:[[-79,37,-75,41],[-125,39,-121,43],[-65,-5,-61,-1]][index]
+ function choosePlace(i){
+   const [name,phi,lambda]=places[i]
+   const [west,south,east,north]=globe?[-180,-90,180,90]:region()
+   if(globe){lat=phi;lon=lambda}
+   pin={name,lat:phi,lon:lambda,x:Math.floor(w*(lambda-west)/(east-west)),y:Math.floor(h*(north-phi)/(north-south))}
+   draw()
+ }
+ const mark=chooseTab('layerTabs',initial,i=>{
+   if(globe||rain)return choosePlace(i)
+   if(trees){index=i;resetPin()}
    if(pace)mode=i
-   resetPin();draw()
- }):null
+   draw()
+ })
+ const markPlace=pace?chooseTab('obsLocations',0,choosePlace):mark
  function inspect(e){
    const rect=canvas.getBoundingClientRect(),a=(e.clientX-rect.left)/rect.width,b=(e.clientY-rect.top)/rect.height
+   if(!trees)markPlace(-1)
    if(globe){
      const u=(a*size-center)/R,v=(center-b*size)/R,z2=1-u*u-v*v
      if(z2<0)return
      const t=lat*rad,z=Math.sqrt(z2)
-     const phi=Math.asin(Math.cos(t)*v+Math.sin(t)*z)/rad,lambda=(lon+540+Math.atan2(u,Math.cos(t)*z-Math.sin(t)*v)/rad)%360-180
+     const phi=Math.asin(Math.max(-1,Math.min(1,Math.cos(t)*v+Math.sin(t)*z)))/rad,lambda=(lon+540+Math.atan2(u,Math.cos(t)*z-Math.sin(t)*v)/rad)%360-180
      const gx=Math.floor((lambda+180)*4),gy=Math.min(719,Math.floor((90-phi)*4))
      if(!land[(gy*1440+gx)*4]){resetPin();draw();$('#sample').textContent='Choose land to explore water storage';return}
      pin={x:gx>>1,y:gy>>1,lat:phi,lon:lambda}
    }else{
-     const [west,south,east,north]=rain?[-95,18,-73,40]:pace?[-84,40.5,-78,43.5]:[[-79,37,-75,41],[-125,39,-121,43],[-65,-5,-61,-1]][index]
-     pin={x:Math.min(w-1,Math.floor(a*w)),y:Math.min(h-1,Math.floor(b*h)),lat:north-b*(north-south),lon:west+a*(east-west)}
+     const [west,south,east,north]=region()
+     pin={x:Math.max(0,Math.min(w-1,Math.floor(a*w))),y:Math.max(0,Math.min(h-1,Math.floor(b*h))),lat:north-b*(north-south),lon:west+a*(east-west)}
    }
    draw()
  }
@@ -229,11 +354,29 @@ async function openObservation(id){
    canvas.onpointerup=e=>{if(start&&!start.drag)inspect(e);start=null}
    canvas.onpointercancel=()=>start=null
    canvas.onkeydown=e=>{
+     if(e.key==='Enter'||e.key===' '){
+       e.preventDefault()
+       const r=canvas.getBoundingClientRect()
+       inspect({clientX:r.left+r.width/2,clientY:r.top+r.height/2})
+       window.logActivity?.('map_inspect',{target:'observation',action:'keyboard'})
+     }
      const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key]
      if(delta){e.preventDefault();rotate(lon+delta[0],lat+delta[1])}
    }
- }else canvas.onclick=inspect
- draw()
+ }else{
+   canvas.onclick=inspect
+   canvas.onkeydown=e=>{
+     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],Enter:[0,0]}[e.key]
+     if(!delta)return
+     e.preventDefault()
+     const step=e.shiftKey?1:Math.ceil(w/50),r=canvas.getBoundingClientRect()
+     const anchor=(pos,n,d)=>Math.max(.5,Math.min(n-.5,(pos??n/2)+.5+d*step))/n
+     inspect({clientX:r.left+r.width*anchor(pin?.x,w,delta[0]),clientY:r.top+r.height*anchor(pin?.y,h,delta[1])})
+     if(!e.repeat)window.logActivity?.('map_inspect',{target:'observation',action:'keyboard'})
+   }
+ }
+ if(trees)draw()
+ else choosePlace(initial)
  }catch(e){
    if(state===observation){
      panel.inert=false

@@ -262,18 +262,31 @@ test('public login media support full and partial requests, other images require
   const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
   const get = (file, range) => handle(new Request('https://localhost/media/' + file,
     { headers: range ? { Range: range } : {} }), env, () => data)
-  assert.equal((await get('orbit.jpg')).headers.get('Content-Type'), 'image/jpeg')
+  for (const file of ['orbit.jpg', 'sunrise.jpg']) {
+    assert.equal((await get(file)).headers.get('Content-Type'), 'image/jpeg')
+  }
   for (const name of ['careers.webp', 'other.mp4']) assert.equal((await get(name)).status, 401)
   for (const [range, status, contentRange, bytes] of [
     [null, 200, null, data], ['bytes=0-1', 206, 'bytes 0-1/6', data.slice(0, 2)],
     ['bytes=2-', 206, 'bytes 2-5/6', data.slice(2)], ['bytes=-2', 206, 'bytes 4-5/6', data.slice(4)],
     ['bytes=6-', 416, 'bytes */6', new Uint8Array()]
   ]) {
-    const response = await get('orbit.mp4', range)
-    assert.equal(response.status, status)
-    assert.equal(response.headers.get('Content-Type'), 'video/mp4')
-    assert.equal(response.headers.get('Accept-Ranges'), 'bytes')
-    assert.equal(response.headers.get('Content-Range'), contentRange)
-    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes)
+    for (const file of ['orbit.mp4', 'sunrise.mp4']) {
+      const response = await get(file, range)
+      assert.equal(response.status, status)
+      assert.equal(response.headers.get('Content-Type'), 'video/mp4')
+      assert.equal(response.headers.get('Accept-Ranges'), 'bytes')
+      assert.equal(response.headers.get('Content-Range'), contentRange)
+      assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes)
+    }
+  }
+})
+
+test('classroom scripts and styles stay behind sign-in', async () => {
+  const auth = Object.fromEntries(['host', 'owner', 'student'].map(key => [key, id() + id()]))
+  const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
+  for (const path of ['edition.css', 'edition.js', 'lessons.js', 'observations.js']) {
+    const response = await handle(new Request('https://localhost/' + path), env, () => 'protected content')
+    assert.equal(response.status, 401, path)
   }
 })

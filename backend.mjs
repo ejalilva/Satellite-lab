@@ -13,10 +13,10 @@ const error=status=>json({error:status},status)
 const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
 const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
 const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.webp)$/
-const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|passes)\.js$/
-const styles=/^\/(?:lab|polls|classroom-ui|careers|passes)\.css$/
+const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes)\.js$/
+const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
-const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit)\.jpg|orbit\.mp4|DM-Sans-(?:400|700)\.woff)$/
+const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit|sunrise)\.jpg|(?:orbit|sunrise)\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){
  const bytes=file instanceof Uint8Array?file:new Uint8Array(file)
  const size=bytes.byteLength,headers={'Accept-Ranges':'bytes'}
@@ -92,7 +92,8 @@ function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,versi
     'video','client_error','load_error','events_dropped'
   ])
   const controlIDs = new Set([
-    'careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
+    'collect','printViews','seeViews','tipLinks','stageJump','removeView',
+    'swipeScenes','swipeRange','studyView','missionNav','missionFilter','comparePixels','nirDemo','dimLight','resetLight','jumpJobs','careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
     'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
     'vScore','vMine','thr','dBelow','dAbove','gcSource','gcRgb','gcCir','gcSwir',
     'gcGrid','gcReset','vLabels','vMap','clearLab','baseline','gcAlg','gcEqual',

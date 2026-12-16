@@ -82,3 +82,45 @@
 #fieldStage .obsControl output{white-space:nowrap}
 #fieldStage .obsMap canvas{height:auto}
 @media(max-width:650px){.obsTicks{font-size:12px}.obsControl{font-size:13px}.obsControl input{width:80px}}
+
+/* A linked readout for each sampled point. Negative storage extends below zero. */
+#fieldStage #sample{font-size:14px;overflow-wrap:anywhere}
+#obsTrace,#obsShares{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+#obsTrace .obsStrip{height:67px;display:flex;gap:3px;position:relative}
+#obsTrace.signed .obsStrip:after{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:var(--ink2);pointer-events:none}
+#obsTrace .obsStrip button{flex:1;min-width:0;position:relative;border:0;padding:0;border-radius:3px;background:var(--field);color:var(--ink2);font:600 12px var(--body);cursor:pointer}
+#obsTrace .obsStrip button[aria-pressed=true],#obsTrace .obsStrip button:hover{outline:2px solid var(--accent);outline-offset:1px;background:var(--soft);color:var(--ink)}
+#obsTrace .obsStrip button:focus-visible{outline:3px solid var(--ink);z-index:1}
+#obsTrace .obsStrip i{position:absolute;left:15%;right:15%;bottom:0;background:#3cb3e2;border-radius:2px}
+#obsTrace .obsStrip .surplus{bottom:50%;background:#ff8768}
+#obsTrace .obsStrip .deficit{top:50%;bottom:auto;background:#5787ff}
+#obsTrace .obsLabels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px}
+#obsTrace.snapshot .obsStrip{height:auto;gap:8px}
+#obsTrace.snapshot .obsStrip button{padding:8px 2px;font-weight:400}
+#obsTrace.snapshot .obsStrip b{display:block;color:var(--ink);margin-bottom:3px}
+#obsTrace.snapshot .obsLabels{display:none}
+#obsShares{font-size:14px}
+#obsShares div{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:7px;margin:8px 0}
+#obsShares span:last-child{text-align:right}
+#obsShares i,#obsShares i b{display:block;height:9px;background:var(--soft);border-radius:6px}
+#obsShares i b{background:var(--ink2)}
+#obsShares .chosen i b{background:var(--accent)}
+#obsShares .chosen{font-weight:bold;color:var(--accent)}
+#fieldStage #obsShares small{font-size:13px}
+#fieldStage .obsCrops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fieldStage .obsCrops>div{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--card);border-radius:12px;padding:8px}
+#fieldStage .obsCrops span{display:block;flex:0 0 60px;height:60px;border-radius:8px;background-image:url('media/ndvi.jpg');background-size:1325px 1175px;position:relative}
+#fieldStage .obsCrops span:before{content:"";position:absolute;inset:37.5%;outline:1px solid #fff;box-shadow:0 0 0 2px #101f30}
+#fieldStage .obsCrops.showET span{background-image:url('media/july.jpg')}
+#fieldStage #compareET img{height:auto}
+#fieldStage #obsCanvas:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+@media(max-width:480px){
+ #fieldStage .obsCrops>div{font-size:12px;gap:6px;flex-wrap:wrap}
+ #fieldStage .obsControl:has(#frameIndex){display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
+ #fieldStage #frameDate{grid-column:2;grid-row:1;justify-self:end}
+ #fieldStage #frameIndex{width:100%;grid-column:1/-1}
+ #obsTrace .obsStrip{gap:2px}
+ #obsTrace.snapshot .obsStrip button{font-size:11px}
+}
+#obsTrace .obsScale{display:flex;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:13px;font-weight:600}
+#obsTrace .obsScale span:last-child{color:var(--ink2);font-weight:400;white-space:nowrap}

@@ -26,6 +26,8 @@ If the phone cannot join, check that both devices are on the same network and th
 
 ## Host a class
 
+For remote sessions see the [Render setup and shutdown guide](RENDER.md). An owner can share a direct link from **Guest passwords → Copy map link**. Testers can skip the poll.
+
 1. Use the HTTPS classroom link supplied by the organizer. Choose **Staff sign-in** and use the `host` account on the projector. Have participants join with the temporary class password. Sign out after the session.
 2. Choose a mission. Select **Present results** to display the question, QR code and poll. Each submitted answer adds one dot to its option. Changing the answer moves that dot. Counts and percentages update as submissions arrive. Anyone signed in can vote, including the presenter.
 3. Scan the QR code on a second device. It opens the same question after sign-in. The link contains the mission and step, plus a vote shortcut for polls. No password is encoded. For example, `#fire/1/vote` opens the wildfire poll and `#fire/4` opens the labeling map.

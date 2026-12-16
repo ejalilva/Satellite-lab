@@ -1,0 +1,31 @@
+# One classroom on one paid instance with a persistent SQLite volume.
+services:
+  - type: web
+    name: satellite-lab-classroom
+    runtime: node
+    region: virginia
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: node --check classroom.mjs && node --check server/backend.mjs && node --check app/scripts/passes.js
+    startCommand: node classroom.mjs
+    healthCheckPath: /healthz
+    disk:
+      name: classroom-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: CLASSROOM_HTTPS
+        value: "1"
+      - key: CLASSROOM_DATA
+        value: /var/data/satellite-lab
+      - key: CLASSROOM_OWNER_PASSWORD
+        generateValue: true
+      - key: CLASSROOM_HOST_PASSWORD
+        generateValue: true
+      - key: CLASSROOM_STUDENT_PASSWORD
+        generateValue: true

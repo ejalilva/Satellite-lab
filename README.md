@@ -12,6 +12,10 @@ Open IMERG and choose **Follow the rain** for the Jamaica landslide and Maryland
 
 ## Run a live classroom
 
+[Deploy this classroom to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fejalilva%2FSatellite-lab) · [Sign in, invite testers and stop billing](docs/RENDER.md)
+
+One paid service and a 1 GB disk support joint classification. Opening the setup link lets you review the deployment. Once activated, billing continues until the resources are removed.
+
 Use Node.js 22.13 or newer. Run `node start.mjs` for a local session or `node rehearse.mjs` for a phone rehearsal on trusted Wi-Fi. For a remote class, use the [HTTPS server instructions](docs/CLASSROOM.md). Run `node --test test/classroom.test.mjs` to check sign-in, polls and shared activities.
 
 ## Repository guide

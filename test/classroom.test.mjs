@@ -19,6 +19,7 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
   const dir = await mkdtemp(join(tmpdir(), 'satellite-test-'))
   const env = { ...process.env, CLASSROOM_DATA: dir, HOST: '127.0.0.1', PORT: '0' }
   delete env.CLASSROOM_AUTH
+  for(const role of ["OWNER","HOST","STUDENT"]) delete env["CLASSROOM_"+role+"_PASSWORD"]
   let child, base
   async function stop() {
     if (!child || child.exitCode !== null || child.signalCode !== null) return
@@ -268,6 +269,34 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     await redeem(password, '', 401)
   })
 
+  await t.test('two guest sessions can jointly label a map without voting and resume after restart', async () => {
+    const { password,pass } = await issue(false)
+    const guests = await Promise.all([redeem(password), redeem(password)])
+    const scene = '/class?scene=flood'
+    const joined = await Promise.all(guests.map(c=>request(c,scene,{action:'join', id:id()})))
+    assert.notEqual(joined[0].id,joined[1].id)
+    const {cursor} = await request(owner,scene)
+    const strokes = [[[2200,10,0],[3380,10,1]],[[253,10,0],[7200,10,1]]]
+    await Promise.all(guests.map((c,i)=>request(c,scene,{action:'labels',id:id(),version:0,runs:strokes[i]})))
+    const verify = async path => {
+      for (const c of [owner,...guests]) {
+        const {people} = await request(c,path)
+        assert.equal(people.length,2)
+        for (const [i,person] of joined.entries()) {
+          const state = people.find(p=>p.id===person.id)
+          assert.deepEqual(state.runs,strokes[i])
+          assert.equal(state.vote,null)
+        }
+      }
+    }
+    await verify(scene+'&since='+cursor)
+    await stop()
+    await start()
+    await verify(scene)
+    await request(owner,revoke,{ id:pass.id })
+    for(const c of guests) await request(c,scene,undefined,401)
+  })
+
   await t.test('guest sign-ins require classroom headers and share the login rate limit', async () => {
     const attempt = extra => fetch(new URL('/api/login', base), {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...extra },
@@ -353,4 +382,47 @@ test('phone rehearsal shares new polls and keeps presenter credentials off the g
     assert.deepEqual(state.people.map(p=>p.vote),[vote])
     assert.equal((await post(phone+path,{id:id(),action:'labels',version:0,runs:[[0,1,0]]},student)).status,400)
   }
+})
+
+test('hosted startup uses private credentials, SQLite on disk and HTTPS-only sessions', { timeout: 15000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'satellite-hosted-'))
+  const env = {
+    ...process.env, CLASSROOM_DATA: dir, HOST: '127.0.0.1', PORT: '0', CLASSROOM_HTTPS: '1',
+    CLASSROOM_OWNER_PASSWORD: id(), CLASSROOM_HOST_PASSWORD: id(), CLASSROOM_STUDENT_PASSWORD: id()
+  }
+  delete env.CLASSROOM_AUTH
+  const child = spawn(process.execPath, [server], { env, stdio: ['ignore','pipe','inherit'] })
+  t.after(async () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      const done = once(child, 'exit')
+      child.kill()
+      await done
+    }
+    await rm(dir, { recursive:true, force:true })
+  })
+  const [line] = await once(child.stdout,'data')
+  const base = line.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0]
+  assert.equal(await (await fetch(base+'/healthz')).text(),'ok')
+  assert.equal((await fetch(base+'/api/me')).status,401)
+  const login = await fetch(base+'/api/login',{
+    method:'POST', headers:{'X-Classroom':'1','Content-Type':'application/json'},
+    body:JSON.stringify({username:'owner',password:env.CLASSROOM_OWNER_PASSWORD})
+  })
+  assert.equal(login.status,200)
+  const cookies = login.headers.getSetCookie()
+  assert.equal(cookies.length,2)
+  for(const cookie of cookies){
+    assert.match(cookie,/^__Host-/)
+    assert.match(cookie,/; Secure/)
+    assert.match(cookie,/; HttpOnly/)
+  }
+  const headers = {cookie:cookies.map(c=>c.split(';')[0]).join('; ')}
+  const me = await (await fetch(base+'/api/me',{headers})).json()
+  assert.equal(me.role,'owner')
+  const controls = await (await fetch(base+'/passes.js',{headers})).text()
+  assert.match(controls,/Copy map link/)
+  assert.ok(!controls.includes(env.CLASSROOM_OWNER_PASSWORD))
+  const db = new DatabaseSync(join(dir,'lab.sqlite'),{readOnly:true})
+  try {assert.equal(db.prepare('SELECT COUNT(*) AS n FROM access_sessions').get().n,1)}
+  finally {db.close()}
 })

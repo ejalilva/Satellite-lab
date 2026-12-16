@@ -40,6 +40,19 @@
       <div><code></code><button class="btn sm" id="passCopy">Copy</button></div>
       <p></p>
     </section>
+    <section class="map-invite">
+      <label for="mapMission">Share a classification map</label>
+      <div>
+        <select id="mapMission">
+          <option value="farms">Agriculture</option>
+          <option value="flood">Floods</option>
+          <option value="fire">Wildfire</option>
+        </select>
+        <button type="button" class="btn sm" id="mapCopy">Copy map link</button>
+      </div>
+      <input readonly id="mapInvite" aria-label="Map link without password">
+      <p>Send the link and password separately. Choose <strong>Class</strong> above for multiple testers. Everyone in this classroom shares each map.</p>
+    </section>
     <p role="status"></p>
     <header><h3>Current passwords</h3><button id="passRefresh" class="btn sm">Refresh</button></header>
     <ul></ul>`
@@ -119,8 +132,27 @@
     try{await navigator.clipboard.writeText(code.textContent);find('#passCopy').textContent='Copied'}
     catch{status.textContent='Select the password and copy it manually.'}
   }
+  const mapLink=find('#mapInvite'), mission=find('#mapMission'), copyMap=find('#mapCopy')
+  function updateLink(){
+    mapLink.value=new URL('/#'+mission.value+'/4',location.origin).href
+    copyMap.textContent='Copy map link'
+  }
+  mission.onchange=updateLink
+  copyMap.onclick=async()=>{
+    const url=mapLink.value
+    try{
+      await navigator.clipboard.writeText(url)
+      if(mapLink.value===url)copyMap.textContent='Link copied'
+    }catch{
+      mapLink.focus();mapLink.select()
+      status.textContent='Copy the selected map link manually.'
+    }
+  }
   find('#passClose').onclick=()=>dialog.close()
   find('#passRefresh').onclick=()=>run()
   dialog.onclose=()=>{generation++;busy=false;forget();find('ul').replaceChildren()}
-  open.onclick=()=>{dialog.showModal();run()}
+  open.onclick=()=>{
+    if(typeof S!=='undefined'&&['farms','flood','fire'].includes(S.id))mission.value=S.id
+    updateLink();dialog.showModal();run()
+  }
 })()

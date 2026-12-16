@@ -19,13 +19,22 @@ const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes|prism|drought|
 const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit)\.jpg|orbit\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){
  const bytes=file instanceof Uint8Array?file:new Uint8Array(file)
- const size=bytes.byteLength,headers={'Accept-Ranges':'bytes'}
+ const size=bytes.byteLength,headers={'Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'}
+ // Stream bounded views of the same film instead of copying 10 MB per visitor.
+ const stream=(start,end)=>new ReadableStream({
+   pull(controller){
+     const next=Math.min(end,start+65536)
+     if(next>start)controller.enqueue(bytes.subarray(start,next))
+     start=next
+     if(start===end)controller.close()
+   }
+ })
  const match=range?.match(/^bytes=(\d*)-(\d*)$/i)
- if(!match)return response(bytes,200,'video/mp4',{...headers,'Content-Length':String(size)})
+ if(!match)return response(stream(0,size),200,'video/mp4',{...headers,'Content-Length':String(size)})
  const first=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]))
  const last=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1
  if(first>last||first>=size)return response(null,416,'video/mp4',{...headers,'Content-Range':'bytes */'+size})
- return response(bytes.subarray(first,last+1),206,'video/mp4',{...headers,
+ return response(stream(first,last+1),206,'video/mp4',{...headers,
    'Content-Range':'bytes '+first+'-'+last+'/'+size,'Content-Length':String(last-first+1)})
 }
 const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)

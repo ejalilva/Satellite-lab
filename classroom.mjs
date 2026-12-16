@@ -20,9 +20,16 @@ if(main&&process.argv[2]==='init'){
 }
 let CLASSROOM_AUTH=process.env.CLASSROOM_AUTH
 if(!CLASSROOM_AUTH){
- const source=JSON.parse(await readFile(accounts,'utf8').catch(()=>{throw Error('Run node classroom.mjs init before starting the server.')}))
- const passwords=Object.values(source)
- if(passwords.some(p=>p.length<20)||new Set(passwords).size!==3)throw Error('Three unique, randomly generated passwords are required.')
+ const roles=['owner','host','student']
+ const secrets=roles.map(role=>process.env['CLASSROOM_'+role.toUpperCase()+'_PASSWORD'])
+ const hosted=secrets.some(value=>value!==undefined)
+ if(hosted&&(!process.env.CLASSROOM_DATA||process.env.CLASSROOM_HTTPS!=='1')){
+   throw Error('Hosted classroom needs CLASSROOM_DATA and HTTPS.')
+ }
+ const source=hosted ? Object.fromEntries(roles.map((role,i)=>[role,secrets[i]])) :
+   JSON.parse(await readFile(accounts,'utf8').catch(()=>{throw Error('Run node classroom.mjs init before starting the server.')}))
+ const passwords=roles.map(role=>source[role])
+ if(passwords.some(p=>typeof p!=='string'||p.length<20||p.length>200)||new Set(passwords).size!==3)throw Error('Three unique, randomly generated passwords are required.')
  CLASSROOM_AUTH=JSON.stringify(Object.fromEntries(Object.entries(source).map(([k,v])=>[k,createHash('sha256').update(v).digest('hex')])))
 }
 const db=new DatabaseSync(main?join(dir,'lab.sqlite'):':memory:')
@@ -52,7 +59,13 @@ function assetPath(file){
  if(file==='login.html'||file==='classroom-preview.html')return 'app/'+file
  return file
 }
+// Share the immutable public film across concurrent range requests.
+let film
 async function asset(file){
+ if(file==='media/orbit.mp4'){
+   film??=readFile(new URL(file,import.meta.url)).catch(()=>{film=null;return null})
+   return film
+ }
  try{return await readFile(new URL(assetPath(file),import.meta.url),file.endsWith('html')?'utf8':undefined)}
  catch{return null}
 }
@@ -64,6 +77,14 @@ export function classServer({guestOnly=false,phone=null}={}){
    res.writeHead(400);res.end();return
  }
  try{
+   if(req.url==='/healthz'&&req.method==='GET'){
+     try{
+       db.prepare('SELECT 1 FROM classroom_state LIMIT 1').get()
+       res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end('ok')
+     }catch{res.writeHead(503);res.end()}
+     return
+   }
+   if(!req.url.startsWith('/')||req.url.startsWith('//')){res.writeHead(400);res.end();return}
    const url=new URL(req.url,process.env.CLASSROOM_HTTPS==='1'?'https://localhost':'http://localhost')
    const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})})
    const page=async file=>{

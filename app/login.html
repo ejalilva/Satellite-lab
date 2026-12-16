@@ -728,8 +728,13 @@ function switchMode(usePass,focus=true){
  username.disabled=guest||preview;
  password.disabled=preview;
  password.readOnly=username.readOnly=false;
- $('#intro').textContent=guest?'Use the password you received.':'Use your classroom account.';
- $('#back').textContent=guest?'Staff sign-in':'Use a temporary password';
+ $('#intro').textContent=guest?'Enter the code from your presenter.':'Use your classroom account.';
+ $('#back').textContent=guest?'Staff sign-in':'Use a guest code';
+ if(!preview){
+   $('#passwordLabel').textContent=guest?'Guest code':'Password'
+   password.placeholder=guest?'4-digit code':'Staff password'
+   password.inputMode=guest?'numeric':'text'
+ }
  password.autocomplete=guest?'one-time-code':'current-password';
  password.value=username.value=error.textContent='';
  reveal(false);
@@ -760,7 +765,7 @@ form.oninput=()=>{error.textContent=''};
       }
       error.textContent=result.status===429?'Too many attempts. Try again in 10 minutes.':
         result.status>=500?'The classroom is unavailable. Try again shortly.':
-        guest?'This password is invalid, expired or already used. Please request another.':'Check your username and password.';
+        guest?'This code is invalid or expired. Ask for a new one.':'Check your username and password.';
       password.focus();password.select();
     }catch{
       error.textContent='Could not reach the classroom. Check your connection and try again.';

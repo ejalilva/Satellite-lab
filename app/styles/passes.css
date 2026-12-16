@@ -15,3 +15,5 @@
 .password-desk .map-invite div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .password-desk #mapMission{flex:1 1 150px;min-width:0;max-width:100%}
 .password-desk #mapInvite{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;margin-top:10px;color:var(--ink);background:var(--card);font:inherit;font-size:14px}
+
+.class-tools summary,.password-desk summary{cursor:pointer;font-weight:600}.class-tools[open] summary{margin-bottom:6px}

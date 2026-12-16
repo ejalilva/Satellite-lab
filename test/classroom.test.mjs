@@ -185,7 +185,7 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
 
   await t.test('one-use passwords grant exactly one session under simultaneous logins', async () => {
     const { pass, password } = await issue(true)
-    assert.match(password, /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/)
+    assert.match(password, /^[1-9][0-9]{3}$/)
     assert.equal(Date.parse(pass.expires) - Date.parse(pass.created), 3600000)
     assert.deepEqual(await lookup(pass.id), pass)
     await request('', '/api/login', { username: 'owner', password }, 401)
@@ -247,7 +247,7 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     assert.deepEqual(records.filter(e => e.detail.passId === pass.id).map(e => e.type),
       ['pass_create', 'login', 'login', 'login', 'pass_revoke'])
     for (const data of [records, await request(owner, passes)]) {
-      assert.ok(!JSON.stringify(data).includes(password))
+      assert.ok(!JSON.stringify(data).includes('"'+password+'"'))
       assert.ok(!JSON.stringify(data).includes('password_hash'))
     }
   })
@@ -260,7 +260,7 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     try {
       const row = db.prepare('SELECT * FROM classroom_passes WHERE id=?').get(pass.id)
       assert.match(row.password_hash, /^[a-f0-9]{64}$/)
-      assert.ok(!JSON.stringify(row).includes(password))
+      assert.ok(!JSON.stringify(row).includes('"'+password+'"'))
       const session = db.prepare('SELECT expires FROM pass_sessions WHERE pass_id=?').get(pass.id)
       assert.equal(session.expires, Date.parse(pass.expires))
       db.prepare('UPDATE classroom_passes SET expires=? WHERE id=?').run(Date.now() - 10, pass.id)
@@ -374,7 +374,7 @@ test('phone rehearsal shares new polls and keeps presenter credentials off the g
   assert.equal((await fetch(phone+'api/me',{headers:{cookie:host}})).status,403)
   const html=await (await fetch(desk,{headers:{cookie:host}})).text()
   assert.ok(html.includes('window.rehearsalOrigin='+JSON.stringify(phone)))
-  assert.ok(!html.includes(pass)&&!html.includes(password))
+  assert.ok(!html.includes('"'+pass+'"')&&!html.includes('"'+password+'"'))
   for(const [name,vote] of [['lhasa',0],['drought',2]]){
     const path='class?scene='+name
     assert.equal((await post(phone+path,{id:id(),action:'vote',vote},student)).status,200)
@@ -420,7 +420,7 @@ test('hosted startup uses private credentials, SQLite on disk and HTTPS-only ses
   const me = await (await fetch(base+'/api/me',{headers})).json()
   assert.equal(me.role,'owner')
   const controls = await (await fetch(base+'/passes.js',{headers})).text()
-  assert.match(controls,/Copy map link/)
+  assert.match(controls,/Copy link/)
   assert.ok(!controls.includes(env.CLASSROOM_OWNER_PASSWORD))
   const db = new DatabaseSync(join(dir,'lab.sqlite'),{readOnly:true})
   try {assert.equal(db.prepare('SELECT COUNT(*) AS n FROM access_sessions').get().n,1)}

@@ -2,7 +2,7 @@
 (() => {
   'use strict'
   const role = window.classRole
-  const label = {owner:'Owner · Presenter',host:'Host · Presenter',student:'Student'}[role]
+  const label = {owner:'Presenter',host:'Presenter',student:'Student'}[role]
   if (!label) return
 
   function create(tag, cls, text) {
@@ -30,7 +30,7 @@
   window.addEventListener('logstatus',event => {
     const offline = event.detail === 'offline'
     logStatus.classList.toggle('class-error',offline)
-    logStatus.textContent = offline ? 'Activity log offline. Check your connection or sign in again.' : 'Activity synced'
+    logStatus.textContent = offline ? 'Activity log offline. Check your connection or sign in again.' : ''
   })
   signOut.onclick = async () => {
     error.textContent = ''
@@ -60,7 +60,9 @@
   function mountLog() {
     const open = action('openActivityLog','Activity log')
     open.setAttribute('aria-haspopup','dialog')
-    bar.append(open)
+    const more=create('details','class-tools')
+    more.append(create('summary','','More'),open)
+    bar.append(more)
     const modal = create('dialog','class-log')
     const top = create('div','class-log-top')
     const title = create('h2','','Activity log')

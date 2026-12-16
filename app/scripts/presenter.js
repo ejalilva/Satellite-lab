@@ -101,5 +101,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   b.setAttribute('aria-haspopup','dialog')
   b.textContent='QR codes'
   b.onclick=()=>openCodes()
-  document.querySelector('.class-session .class-role').after(b)
+  const more=document.querySelector('.class-tools')
+  if(more)more.append(b)
+  else document.querySelector('.class-session .class-role').after(b)
 })

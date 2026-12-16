@@ -76,10 +76,9 @@ function expiredCleanup(sql,now){
  sql('DELETE FROM activity WHERE created<?',now-month),sql('DELETE FROM classroom_state WHERE touched<?',now-month)]
 }
 function newPassword(){
- // Four groups of four base-32 symbols. No ambiguous 0/O or 1/I.
- const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
- const chars=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>alphabet[n&31])
- return chars.join('').match(/.{4}/g).join('-')
+ const sample=new Uint16Array(1)
+ do {crypto.getRandomValues(sample)} while(sample[0]>=63000)
+ return String(1000+sample[0]%9000)
 }
 const hashPassword=(marker,pw)=>digest(marker+':pass:'+pw.replace(/[\s-]/g,'').toUpperCase())
 function passView(row){
@@ -263,13 +262,19 @@ export async function handle(request,env,asset,address='local'){
    }
    const {minutes,oneUse}=body
    if(!Number.isInteger(minutes)||minutes<1||minutes>10080||typeof oneUse!=='boolean')return error(400)
-   const password=newPassword(),id=random().slice(0,32),expires=now+minutes*60000
-   await DB.batch([
-     sql('INSERT INTO classroom_passes(id,auth_marker,password_hash,created,expires,one_use) VALUES(?,?,?,?,?,?)',
-       id,authMarker,await hashPassword(authMarker,password),now,expires,Number(oneUse)),
-     log(actor,'pass_create',null,null,{passId:id,minutes,oneUse})
-   ])
-   return json({password,pass:passView({id,created:now,expires,one_use:oneUse,uses:0,revoked:0})})
+   const expires=now+minutes*60000
+   // Reserve a unique code atomically, even if two invitations are created together.
+   for(let attempt=0;attempt<20;attempt++){
+     const password=newPassword(),id=random().slice(0,32)
+     const [created]=await DB.batch([
+       sql('INSERT OR IGNORE INTO classroom_passes(id,auth_marker,password_hash,created,expires,one_use) VALUES(?,?,?,?,?,?)',
+         id,authMarker,await hashPassword(authMarker,password),now,expires,Number(oneUse)),
+       sql("INSERT INTO activity(created,actor,type,detail) SELECT ?,?,'pass_create',? WHERE changes()=1",
+         now,actor,JSON.stringify({passId:id,minutes,oneUse}))
+     ])
+     if(created.meta.changes)return json({password,pass:passView({id,created:now,expires,one_use:oneUse,uses:0,revoked:0})})
+   }
+   return error(503)
  }
  if(path==='/api/events'&&post){
    const body=await readJSON(request,56000)

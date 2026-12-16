@@ -2,7 +2,7 @@
 
 ## Try the protected classroom on your computer
 
-From the repository root with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Staff sign-in**, enter `owner` and the owner's password, then open **Guest passwords**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
+From the repository root with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Staff sign-in**, enter `owner` and the owner's password, then open **Invite people**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
 
 ## Test with a phone and computer
 
@@ -10,23 +10,25 @@ Use a **trusted private Wi-Fi network** that allows your devices to talk to each
 
 1. Download the [classroom branch ZIP](https://github.com/ejalilva/Satellite-lab/archive/refs/heads/main.zip), extract it and open a terminal in the extracted folder. Run `node rehearse.mjs`. If the computer lists multiple adapters, choose the command for its private Wi-Fi address. To use only separate browser profiles on one computer run `node rehearse.mjs --local`.
 2. Open **Presenter** on the computer. Select **Staff sign-in** and use the host login printed in the terminal. Guest access is separate. Keep the terminal off the projector. Each run uses fresh credentials and an in-memory database, expires in one hour and discards the session on Control+C. Regular classroom data stays separate.
-3. Choose **QR codes**. Pick a poll, then **Present poll**. Scan the code with a phone and use the **Guest pass** printed in the terminal. A second browser profile can join at the **Guests** address. Votes add dots. Changing a vote moves its dot. Scan each new code to open that question. Changing the projector does not navigate the phones automatically.
+3. Choose **More → QR codes**. Pick a poll, then **Present poll**. Scan the code with a phone and use the **Guest pass** printed in the terminal. A second browser profile can join at the **Guests** address. Votes add dots. Changing a vote moves its dot. Scan each new code to open that question. Changing the projector does not navigate the phones automatically.
 4. Choose **Label · Which fields might be irrigated?** in the code picker. Open the activity on the PC. Use **Show map QR** to invite the phone to the same map. The computer and phone can both paint. Use the same zoom and a landmark west of the reserved strip. A voter who has not painted does not count as a contributor.
-5. With **All students** selected, paint part of a field as crops on the PC. Label the same spot water on the phone. **Inspect overlaps → Find a tie** shows what both people painted. A third profile can break the tie by matching either label. The readout gives each label one vote per participant per pixel. A new stroke by the same participant replaces their previous label on that pixel. Agreement contributes a single training pixel. A tied top count contributes none. With three or more classes, the unique highest count wins even without an absolute majority.
+5. With **Whole class** selected, paint part of a field as crops on the PC. Label the same spot water on the phone. **Inspect overlaps → Find a tie** shows what both people painted. A third profile can break the tie by matching either label. The readout gives each label one vote per participant per pixel. A new stroke by the same participant replaces their previous label on that pixel. Agreement contributes a single training pixel. A tied top count contributes none. With three or more classes, the unique highest count wins even without an absolute majority.
 6. **Contributors** counts participant identities with at least one saved mark in this mission, including marks that conflict. An unfinished local stroke can appear on its own device before it reaches the server. Wait for **Live**. Closing the browser keeps existing contributions. Erasing a participant's last mark removes them from the count. The map refreshes about once per second in active tabs. A background tab polls less often.
 
 If the phone cannot join, check that both devices are on the same network and the QR address is the private Wi-Fi address. School Wi-Fi can isolate clients. Never forward a rehearsal port to the internet. For a second-device fallback, open the guest address in a separate profile on the same computer.
 
 ## Share temporary access
 
-- Only the owner can create or revoke guest passwords. Choose **One guest** for a single sign-in or **Class** to let multiple people join with the same password. Pick 15 minutes, 1 hour, 2 hours, 1 day or 7 days. The clock starts when the password is created.
+Sign in as owner and choose **Invite people → Create code**. The default four-digit group code lasts two hours. Choose a short duration and revoke it under **Manage codes** when finished. Codes are easy to guess. Use this classroom for non-sensitive demonstration data only. Staff passwords stay separate.
+
+- Only the owner can create or revoke guest passwords. Choose **One sign-in** for a single sign-in or **Group** to let multiple people join with the same password. Pick 15 minutes, 1 hour, 2 hours, 1 day or 7 days. The clock starts when the password is created.
 - Copy the password while it is visible. Closing the dialog clears the displayed password. Share it privately, separately from the classroom URL. Guests only need the password. They can vote and label maps with student permissions.
 - A one-use password is spent on a successful sign-in. Refreshing the page keeps the session. Signing out ends it. **Revoke** ends access on all devices using that password. Sessions end at expiry or after 12 hours, whichever comes first. The shared option lets anyone with that password join until expiry or revocation.
 - For presenter controls, use a separate `host` account. Keep the owner account, guest management dialog and logs off the projector.
 
 ## Host a class
 
-For remote sessions see the [Render setup and shutdown guide](RENDER.md). An owner can share a direct link from **Guest passwords → Copy map link**. Testers can skip the poll.
+For remote sessions see the [Render setup and shutdown guide](RENDER.md). An owner can share a direct link from **Invite people → Copy link**. Testers can skip the poll.
 
 1. Use the HTTPS classroom link supplied by the organizer. Choose **Staff sign-in** and use the `host` account on the projector. Have participants join with the temporary class password. Sign out after the session.
 2. Choose a mission. Select **Present results** to display the question, QR code and poll. Each submitted answer adds one dot to its option. Changing the answer moves that dot. Counts and percentages update as submissions arrive. Anyone signed in can vote, including the presenter.
@@ -40,7 +42,7 @@ Rehearse with separate browser profiles. A shared profile and role count as one 
 
 ### Organizer access
 
-Keep the `owner` account private. **Activity log** lists the latest 100 events and can refresh every ten seconds. **Download all · JSON** includes the last 30 days. The owner can also export the current shared labels. Timestamps in downloads use UTC. Steps follow the page numbering, and poll options A, B and C have stored values 0, 1 and 2.
+Keep the `owner` account private. **More → Activity log** lists the latest 100 events and can refresh every ten seconds. **Download all · JSON** includes the last 30 days. The owner can also export the current shared labels. Timestamps in downloads use UTC. Steps follow the page numbering, and poll options A, B and C have stored values 0, 1 and 2.
 
 The server records sign-ins, sign-outs, mission joins, votes, accepted label changes and exports. The browser reports page visits, controls, map gestures, selected layers, training results, media controls and errors. It retries while the page is open. A closed tab or long outage can lose unsent events. Activity excludes passwords, typed answers, precise personal locations, pointer trails and actions inside external sites or video frames. Third-party services may receive search requests or map coordinates when used. Inform participants before class.
 
@@ -63,7 +65,7 @@ The first command generates three random passwords once in `~/.satellite-classro
 
 Copy the entire [animated button](../extras/satellite-lab-button.html) into your page to open the GitHub Pages demo. To point it at a hosted classroom, replace the demo URL with that classroom’s HTTPS address. The animation is inline SVG and CSS. It needs no background video, credentials, or external scripts. It repeats every ten seconds and respects reduced motion.
 
-**Request a temporary password** opens a draft addressed to the contact listed on [Ehsan’s website](https://www.ehsanjalilvand.com/home). To change the recipient, edit the `mailto:` link in `app/login.html`. The organizer decides who receives a password and issues it in **Guest passwords**.
+**Request a temporary password** opens a draft addressed to the contact listed on [Ehsan’s website](https://www.ehsanjalilvand.com/home). To change the recipient, edit the `mailto:` link in `app/login.html`. The organizer decides who receives a password and issues it in **Invite people**.
 
 The Node service checks sessions on the server before serving lessons, classroom data or participant tools. Serve the app through that handler only. The original static demo, repository source and example data are public. Keep private material outside the public repository and use a private origin for restricted content.
 

@@ -6,7 +6,7 @@ services:
     region: virginia
     plan: starter
     autoDeployTrigger: "off"
-    buildCommand: node --check classroom.mjs && node --check server/backend.mjs && node --check app/scripts/passes.js
+    buildCommand: node --check classroom.mjs && node --check server/backend.mjs && node --check app/scripts/passes.js && node --check app/scripts/classroom-ui.js && node --check app/scripts/presenter.js
     startCommand: node classroom.mjs
     healthCheckPath: /healthz
     disk:

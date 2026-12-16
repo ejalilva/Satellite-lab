@@ -339,7 +339,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="polls.css"><link rel="stylesheet" href="classroom-ui.css">
-<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="contributors.css"><link rel="stylesheet" href="forest.css"><link rel="stylesheet" href="prism.css"><link rel="stylesheet" href="drought.css"><link rel="stylesheet" href="hazards.css"></head>
+<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="contributors.css"><link rel="stylesheet" href="forest.css"><link rel="stylesheet" href="prism.css"><link rel="stylesheet" href="drought.css"><link rel="stylesheet" href="hazards.css"><style>.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
 <body>
 
 <header class="top">
@@ -425,7 +425,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         </svg>
         <figcaption><b>Landsat 9.</b> Two sensors measure 11 bands of light. Five overlap what we see. Six are in the infrared, including two that sense heat.</figcaption>
       </figure></div>
-    <div data-landsat9></div>
+    <details class="optional-lab"><summary>Explore how your eyes compare with Landsat 9</summary><div data-landsat9></div></details>
     <script src="landsat9.js"></script>
     </section>
     <div class="openingScene">
@@ -520,22 +520,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <p class="lead">Make a prediction, check the data and see what your classmates think.</p>
     <div class="catalogBar">
       <div id="missionFilter" role="group" aria-label="Filter missions"><button data-filter="all" aria-pressed="true">All ten</button><button data-filter="observe" aria-pressed="false">Explore data</button><button data-filter="train" aria-pressed="false">Map &amp; train</button></div>
-      <button class="btn bare" id="gcNasaOpen">NASA image archive ↓</button>
+
     </div>
     <div class="cards" id="cards"></div></section>
-    <div class="gc-panel" id="gcNasaLab" style="scroll-margin-top:90px">
- <p class="gc-tag">Mission archive · actual observations</p><h2 style="margin-top:4px">Go back to the source</h2>
- <p>Pick a NASA story and a date. Load a Landsat view of that area, then inspect a pixel. The scene may cover a different area from the published image. This activity needs an internet connection.</p>
- <div class="row"><label>Mission <select id="naCase" aria-label="NASA mission"></select></label><label>Acquisition <select id="naDate" aria-label="Acquisition date"></select></label><button class="btn go" id="naLoad" type="button">Load original-date data</button></div>
- <div class="row"><a id="naSource" href="#" target="_blank" rel="noopener">NASA original publication</a><a id="naEarth" href="#" target="_blank" rel="noopener">Earthdata granule query</a><a id="naWorld" href="#" target="_blank" rel="noopener">Open region in Worldview</a></div>
- <p class="small" id="naMeta"></p><p class="small" id="naState" role="status">Select a case and load the data.</p>
- <div class="gc-na-grid" id="naViewer" hidden>
-  <div><div class="gc-na-map"><canvas id="naCanvas" width="512" height="512" aria-label="Actual Landsat data processed on the selected geographic window"></canvas><div class="zoom" style="z-index:2"><button id="naPlus" type="button" title="Zoom in, then click a map location" aria-label="Zoom in">+</button><button id="naMinus" type="button" aria-label="Zoom out">−</button></div></div><p class="small" id="naZoomNote"></p></div>
-  <div><div class="row" id="naViews"><button class="btn sm" data-mode="rgb">RGB</button><button class="btn sm" data-mode="cir">Color infrared</button><button class="btn sm" data-mode="swir">SWIR</button><button class="btn sm" data-mode="ndvi">NDVI</button><button class="btn sm" data-mode="water">MNDWI</button><button class="btn sm" data-mode="burn">NBR</button><button class="btn sm" data-mode="heat">Thermal</button></div>
-  <p class="small" id="naExplanation"></p><div id="naLegend"></div><h3 style="margin-top:12px">Read a pixel</h3><p class="small" id="naPixel">Click a location to inspect its spectral values.</p><svg id="naSpectrum" viewBox="0 0 320 140" width="100%" role="img" aria-label="Landsat pixel spectral reflectance chart"></svg>
-  <p class="small">Reflectance from Collection 2 Level 2, quantized to 8-bit for the classroom display. Landsat 7 has scan-line gaps. Clouds, shadows and saturation may affect interpretation; this preview does not implement full QA masking.</p></div>
- </div>
-</div>
   </section>
 
   <!-- steps 1 to 5 -->
@@ -622,14 +609,6 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <summary>Compton Tucker’s question · Can light tell us how much grass grew?</summary>
           <p>In the 1970s, Compton Tucker compared measurements of grass on the ground with the light it reflected. His <a href="https://ntrs.nasa.gov/citations/19790049033" target="_blank" rel="noopener">1979 paper</a> showed how red and near-infrared light could help track green growth.</p>
           <p>Leaves absorb red light and scatter near infrared (NIR). NDVI measures that contrast. Dividing the difference by the sum lets us compare bright and dim views.</p>
-          <div class="reflectance">
-            <label>Red <output id="redValue" for="redDemo"></output><input id="redDemo" type="range" min="0" max="80" value="10"></label>
-            <label>Near infrared <output id="nirValue" for="nirDemo"></output><input id="nirDemo" type="range" min="0" max="80" value="50"></label>
-            <p id="ndResult" role="status"></p>
-            <button class="btn sm" id="dimLight" aria-pressed="false">Halve the light</button>
-            <button class="btn sm" id="resetLight">Reset</button>
-          </div>
-          <p class="small">Change both by the same factor. What stays the same? These example values are separate from the map.</p>
         </details>
         <p id="measureText"></p>
         <div class="row" id="idxBtns"></div>
@@ -686,16 +665,20 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
             <button class="btn sm" id="clearLab">Clear my labels</button>
           </div>
         </div>
-<div class="gc-panel" id="gcRoom" hidden><p class="gc-tag">Train AI together</p><h3>Build one map as a class</h3><div id="joinLabels" class="join"></div><p class="small">Class labels update after each saved stroke. We reserve the east quarter for comparing predictions, even when zoomed in.</p>
-<div class="row"><label>Show labels from <select id="gcSource"><option value="all">All students</option><option value="mine">Just me</option></select></label></div>
+<div class="gc-panel" id="gcRoom" hidden><p class="gc-tag">Train AI together</p><h3>Build one map together</h3><div id="joinLabels" class="join"></div><p class="small">Invite a second person to paint the same two categories to compare maps.</p>
+<div class="row"><label>Show labels from <select id="gcSource"><option value="all">Whole class</option><option value="mine">Just me</option></select></label></div>
 <div class="row"><button class="btn sm" id="gcRgb">RGB</button><button class="btn sm" id="gcCir">Color infrared</button><button class="btn sm" id="gcSwir">SWIR</button><button class="btn sm" id="gcGrid">Toggle grid</button></div>
 <div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="connection small" role="status">Local data only.</p>
 <div class="row"><button class="btn sm" id="gcExport" hidden>Export class labels</button><button class="btn sm" id="gcReset" hidden>Clear my labels</button></div><p class="small">Each student gets one label per pixel. The most common label wins. Ties stay out of training until someone breaks the tie.</p></div>
 
                 <p class="ask" id="teachHint"></p>
-<div class="gc-panel" id="gcCompareBox" hidden><p class="gc-tag">Compare predictions</p><h3>One student vs. multiple students</h3><label>Single student <select id="baseline"></select></label><p class="small">Compare this student with the pooled class, including that student. Both models use the same algorithm and nine bands. The comparison uses only classes labeled by both groups and needs at least two.</p>
-<div class="row"><select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select><label><input type="checkbox" id="gcEqual"> Equal count per class</label><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status">No reference dataset is bundled. Model agreement and training fit are not independent accuracy.</p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
-<details><summary>Reference data</summary><p class="small">A future independent reference should match this scene's date, label definitions and 512 × 512 grid. Evaluate on the unpaintable east quarter, preferably by field or spatial block. No accuracy is reported until a reference is available.</p></details></div>
+<div class="gc-panel" id="gcCompareBox" hidden><h3>Does sharing labels change the map?</h3>
+<p class="small">Compare one person’s labels with everyone’s combined. Two people need to paint the same two categories.</p>
+<label>Use labels from <select id="baseline"></select></label>
+<details class="optional-lab"><summary>Model settings</summary>
+<div class="row"><label>Model <select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select></label><label><input type="checkbox" id="gcEqual"> Match sample sizes between models</label></div>
+<p class="small">For each category, both models use the smaller number of available examples. For example, if you marked 20 water pixels and the class marked 80, each model uses 20 water pixels.</p></details><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status"></p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
+</div>
         <div class="box" id="learners" hidden>
           <h3>Same examples, three kinds of learner</h3>
           <div class="row" id="kindBtns" style="margin-top:8px" role="group" aria-label="Kind of learner">
@@ -723,18 +706,14 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           </div>
         </div>
         <div class="ways">
-          <div><h3>All three are supervised learning</h3>
-            <p>They learn from labeled examples, so a map is only as good as its labels, and it can fail in a place or season the examples never covered.</p></div>
-          <div><h3>Can you sort pixels without labels?</h3>
-            <p>The computer groups pixels that look alike. It is fast, but it can't name the groups, and they may not be the ones you care about.</p>
-            <div class="row" style="margin-top:8px"><button class="btn sm" id="kmBtn" aria-pressed="false">Sort into 4 groups</button></div>
+          <div><h3>Unsupervised learning</h3>
+            <p>Can you spot water or crops when the computer groups similar pixels without your labels?</p>
+            <div class="row" style="margin-top:8px"><button class="btn go" id="kmBtn" aria-pressed="false">Group pixels without labels</button></div>
             <div class="groups" id="kmLegend" hidden></div>
             <p class="small" id="kmSay" hidden style="margin-top:8px">Which group is water? Which is crops? The computer has no idea.</p></div>
-          <div><h3>Foundation models learn before you arrive</h3>
-            <p>A foundation model learns patterns across many places before it sees your task. Prithvi and AlphaEarth are two examples. Test a new model on fields it has never seen. Does it recognize crops in a different state?</p></div>
-          <div><h3>Go deeper</h3>
-            <p><a href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-machine-learning-earth-science" target="_blank" rel="noopener">NASA ARSET: Fundamentals of Machine Learning for Earth Science</a> covers training data, random forests and how to check a map. <a href="https://developers.google.com/earth-engine/guides/classification" target="_blank" rel="noopener">Google Earth Engine: Supervised Classification</a> is a worked example on real satellite images.</p></div>
         </div>
+        <details class="optional-lab"><summary>Go deeper</summary>
+            <p><a href="https://appliedsciences.nasa.gov/get-involved/training/english/arset-fundamentals-machine-learning-earth-science" target="_blank" rel="noopener">NASA ARSET: Fundamentals of Machine Learning for Earth Science</a> covers training data, random forests and how to check a map. <a href="https://developers.google.com/earth-engine/guides/classification" target="_blank" rel="noopener">Google Earth Engine: Supervised Classification</a> is a worked example on real satellite images.</p></details>
         <p class="pnote">Have them paint two labels and press Train, then find a spot where the map is wrong, fix it and train again. Then switch learner, press Compare all three, and ask where the maps disagree and why. The two "make it hard" buttons are the real lesson: few labels and wrong labels are the daily problems of this job.</p>
       </article>
 
@@ -814,7 +793,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <ul class="builds">
           <li><a href="https://deepmind.google/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/" target="_blank" rel="noopener">Google DeepMind: AlphaEarth Foundations</a><span>An AI model that boils piles of satellite data down to a map-ready summary of every 10 meter square of land.</span></li>
           <li><a href="https://sites.research.google/gr/wildfires/firesat/" target="_blank" rel="noopener">Google Research and Muon Space: FireSat</a><span>Satellites built to spot wildfires while they are still small.</span></li>
-          <li><a href="https://huggingface.co/ibm-nasa-geospatial" target="_blank" rel="noopener">NASA and IBM: Prithvi</a><span>An open foundation model trained on NASA's archive of Landsat and Sentinel-2 images.</span></li>
+
           <li><a href="https://www.nvidia.com/en-us/high-performance-computing/earth-2/" target="_blank" rel="noopener">NVIDIA: Earth-2</a><span>Open AI models for forecasting weather.</span></li>
           <li><a href="https://planetarycomputer.microsoft.com/" target="_blank" rel="noopener">Microsoft: Planetary Computer</a><span>The free archive this page gets its satellite images from.</span></li>
           <li><a href="https://www.planet.com/" target="_blank" rel="noopener">Planet</a><span>A fleet of small satellites that photographs Earth's land nearly every day.</span></li>
@@ -1451,7 +1430,7 @@ function paintGroups(img){
     px[q]=px[q]*.3+c[0]*.7; px[q+1]=px[q+1]*.3+c[1]*.7; px[q+2]=px[q+2]*.3+c[2]*.7; }
 }
 function syncGroups(){
-  const b=$("#kmBtn"); b.setAttribute("aria-pressed",String(S.groups)); b.textContent=S.groups?"Hide the groups":"Sort into 4 groups";
+  const b=$("#kmBtn"); b.setAttribute("aria-pressed",String(S.groups)); b.textContent=S.groups?"Back to my labels":"Group pixels without labels";
   const lg=$("#kmLegend"), say=$("#kmSay"), img=curImg(); lg.hidden=say.hidden=!S.groups;
   if(S.groups && img){ const km=kmeans(img);
     lg.innerHTML=km.cnt.map((n,k)=>`<span><i style="--k:${GROUP_COLORS[k]}"></i>Group ${"ABCD"[k]}: ${Math.round(n/Math.max(1,img.nv)*100)}%</span>`).join(""); }
@@ -2161,7 +2140,7 @@ function setStep(n, quiet){
   $("#captureMessage").textContent="For the final discussion"
   document.body.dataset.route = n===0?'home':n>=6?'end':short?'observation':'optical'
   document.body.dataset.step = n
-  $("#measureDemo").open=n===3&&(S.id==="farms"||S.id==="myplace")
+  $("#measureDemo").open=false
   if(n===3)$("#measureTitle").textContent=({fire:"Where did the forest change?",flood:"Where does the water end?",myplace:"What grows near you?"})[S.id]||"How green is that field?"
 
   if(gcActive()){
@@ -2186,7 +2165,7 @@ function setStep(n, quiet){
     if(n===2) syncLens();
     if(n===3){ if(!S.ix) setIndex(S.scene.index); else syncIndex(false); }
     if(n===4){ if(gcActive()) gcSync(!!GC.stale); syncModel(); syncGroups(); }
-    $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive(); if(gcActive())$("#when").hidden=true;
+    $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive()||GC_NAMES.filter(k=>GC.maps[k]?.size).length<2; if(gcActive())$("#when").hidden=true;
     if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
     if(!short){setChip(); syncZoom(); render();}
   }
@@ -2345,7 +2324,11 @@ function gcSync(changed){
     $("#gcMaps").hidden=true;
   }
 const baseline=$("#baseline")
-if(!GC.maps[baseline.value]?.size)baseline.value=GC_NAMES.find(k=>GC.maps[k].size)||GC.who
+const contributors=GC_NAMES.filter(k=>GC.maps[k].size)
+const chosen=contributors.includes(baseline.value)?baseline.value:contributors.includes(GC.who)?GC.who:contributors[0]
+baseline.replaceChildren(...contributors.map(k=>new Option(k===GC.who?'My labels':GC.names[k],k)))
+if(chosen)baseline.value=chosen
+$("#gcCompareBox").hidden=contributors.length<2
 $("#gcTotal").textContent=a.out.size.toLocaleString();$("#gcConflicts").textContent=a.ties;$("#gcContributors").textContent=GC_NAMES.filter(k=>GC.maps[k].size>0).length;
 renderContributions(a)
 if(changed)syncModel();gcPoll();render();}
@@ -2356,7 +2339,7 @@ async function gcCompare(){
   if(!gcActive()||!S.scene._after||!GC.maps[GC.who]||S.training||GC.busy)return;
   const status=$("#gcCompareStatus"),kind=$("#gcAlg").value,student=$("#baseline").value;
   if(GC_NAMES.filter(k=>GC.maps[k].size).length<2||!GC.maps[student]?.size){
-    status.textContent="Choose a student who has painted. The class needs at least two contributors.";
+    status.textContent="Ask another person to paint two categories on this map.";
     return;
   }
   const a=gcMerged("single").out,b=gcMerged("all").out,img=S.scene._after;
@@ -2384,12 +2367,12 @@ async function gcCompare(){
     if(!sa||!sb)throw Error("Insufficient samples");
     const ma=trainQuietly(kind,sa),mb=trainQuietly(kind,sb),pa=predict(img,ma).out,pb=predict(img,mb).out;
     drawThumb($("#gcMapA"),pa);drawThumb($("#gcMapB"),pb);
-    $("#gcCapA").textContent=GC.names[student]+" · "+sa.n+" sampled pixels · "+ma.fit+"% training fit";
-    $("#gcCapB").textContent="All students · "+sb.n+" sampled pixels · "+mb.fit+"% training fit";
+    $("#gcCapA").textContent=(student===GC.who?"My labels":GC.names[student])+" · "+sa.n+" sampled pixels · "+ma.fit+"% training fit";
+    $("#gcCapB").textContent="Whole class · "+sb.n+" sampled pixels · "+mb.fit+"% training fit";
     let same=0,total=0;
     for(let p=0;p<N;p++)if(img.valid[p]&&p%SIZE>=384){total++;if(pa[p]===pb[p])same++;}
     $("#gcMaps").hidden=false;
-    status.textContent=KINDS[kind].name+" · "+(equal?"Equal sample counts per class. ":"Up to 1,000 samples per class. ")
+    status.textContent=KINDS[kind].name+" · "+(equal?"Matched sample sizes. ":"Up to 1,000 samples per class. ")
       +(skipped.length?"Excluded labels seen in only one sample set — "+skipped.join(", ")+". ":"")
       +(total?Math.round(100*same/total)+"% prediction agreement on the held-out east quarter. ":"No valid holdout pixels. ")
       +"Independent accuracy requires reference labels.";
@@ -2405,18 +2388,6 @@ async function gcCompare(){
 }
 function gcInit(){
  $('#together').onclick=()=>setStep(4)
- function demoNDVI(){
-   const dim=$('#dimLight'),half=dim.getAttribute('aria-pressed')==='true'
-   const scale=half ? .5 : 1, r=+$('#redDemo').value*scale, n=+$('#nirDemo').value*scale
-   dim.textContent=half?'Restore brightness':'Halve the light'
-   $('#redValue').textContent=r+'%'
-   $('#nirValue').textContent=n+'%'
-   $('#ndResult').textContent=n+r?'NDVI = ('+n+' − '+r+') / ('+n+' + '+r+') = '+((n-r)/(n+r)).toFixed(2):'Both values are zero. There is no signal to compare.'
- }
- $('#redDemo').oninput=$('#nirDemo').oninput=demoNDVI
- $('#dimLight').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));demoNDVI()}
- $('#resetLight').onclick=()=>{$('#redDemo').value=10;$('#nirDemo').value=50;$('#dimLight').setAttribute('aria-pressed','false');demoNDVI()}
- demoNDVI()
  $('#gcLearn').onclick=()=>$('#catalog').scrollIntoView()
 
 
@@ -2439,71 +2410,11 @@ const NA_CASES=[
  {name:"Lake Erie — algal blooms",lat:41.70,lon:-83.05,km:44,dates:["2024-08-13"],platform:"landsat-9",source:"https://science.nasa.gov/earth/earth-observatory/lake-erie-blooms-153282/",notes:"Approximate western-basin window. Landsat spectral contrast can identify possible blooms, but cannot establish toxin concentration."},
  {name:"San Joaquin Valley — water use",lat:36.67,lon:-120.15,km:40,dates:["2022-06-09","2022-06-15"],times:["2022-06-10T01:12:00Z","2022-06-15T15:27:00Z"],platform:"ECOSTRESS",cmr:"ECO_L3T_JET",source:"https://science.nasa.gov/photojournal/evapotranspiration-over-san-joaquin-valley/",notes:"Approximate agricultural window; NASA reports June 9 at 18:12 PDT and June 15 at 08:27 PDT. Exact ET data require authenticated Earthdata access and geospatial preparation."}
 ];
-const NA={scene:null,item:null,platform:null,mode:"rgb",img:null,view:null,zoom:false,token:0,cache:new Map(),loading:false};
-const NA_BANDS=["blue","green","red","nir08","swir16","swir22"];
-const NA_NM=[482,562,655,865,1610,2200];
-const NA_NAMES=["Blue","Green","Red","NIR","SWIR 1","SWIR 2"];
-const NA_DESC={rgb:"Natural-color image using red, green and blue reflectance.",cir:"Near infrared, red and green. Healthy vegetation often appears red.",swir:"SWIR 1, NIR and red: a useful combination for flooding, vegetation and burn scars.",ndvi:"NDVI: (NIR − red) / (NIR + red). Greenness is not proof of irrigation.",water:"MNDWI: (green − SWIR1) / (green + SWIR1). Positive values may indicate open water.",burn:"NBR: (NIR − SWIR2) / (NIR + SWIR2). Burned areas often have lower values.",heat:"Landsat Level 2 land surface temperature in °C. Thermal resolution is coarser than the optical pixels; this is a resampled display."};
-function naPlatform(){const a=NA_CASES[+$("#naCase").value];return a.platforms?a.platforms[+$("#naDate").value]:a.platform;}
-function naDate(){return NA_CASES[+$("#naCase").value].dates[+$("#naDate").value];}
-function naUpdateMeta(){const a=NA_CASES[+$("#naCase").value],date=naDate(),platform=naPlatform(),bb=bboxOf(a);
- $("#naSource").href=a.source;$("#naMeta").textContent=a.notes+" Search target: "+date+" · "+platform+" · "+a.lat.toFixed(2)+", "+a.lon.toFixed(2)+" · "+a.km+" km wide.";
- const t=a.times?.[+$("#naDate").value],start=t?new Date(Date.parse(t)-3600000).toISOString():date+"T00:00:00Z",end=t?new Date(Date.parse(t)+3600000).toISOString():date+"T23:59:59Z";
- const q=new URLSearchParams({short_name:a.cmr||"LANDSAT",bounding_box:bb.join(","),temporal:start+","+end,page_size:"100"});
- $("#naEarth").href=a.cmr?"https://cmr.earthdata.nasa.gov/search/granules.json?"+q:"https://search.earthdata.nasa.gov/";
- $("#naEarth").textContent=a.cmr?"Search exact-date Earthdata granules (JSON)":"NASA Earthdata Search";
- $("#naWorld").href="https://worldview.earthdata.nasa.gov/?t="+(t||date)+"&v="+bb.join(",");
- $("#naLoad").textContent=a.cmr?"Find original Earthdata granules":"Load original-date data";
-}
-function naSelect(){NA.token++;NA.loading=false;NA.scene=null;NA.item=null;NA.img=null;$("#naViewer").hidden=true;$("#naLoad").disabled=false;$("#naDate").innerHTML=NA_CASES[+$("#naCase").value].dates.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join("");naUpdateMeta();$("#naState").textContent="Select Load to search the source archive.";}
-function naSetDate(){NA.token++;NA.loading=false;NA.img=null;NA.item=null;$("#naViewer").hidden=true;$("#naLoad").disabled=false;naUpdateMeta();$("#naState").textContent="Date changed. Load the matching acquisition.";}
-async function naEarthQuery(){const token=++NA.token;$("#naLoad").disabled=true;$("#naState").textContent="Searching NASA CMR for granule metadata…";try{const r=await fetch($("#naEarth").href);if(!r.ok)throw Error("CMR HTTP "+r.status);const a=await r.json();if(token!==NA.token)return;const entries=a.feed?.entry||[];$("#naState").textContent=entries.length+" granule records found in this date/area search (up to 100 shown by CMR). Open the granule query to inspect identifiers and links. Exact published granule and pixel alignment still need verification; no raster is rendered for this sensor.";}catch(e){if(token===NA.token)$("#naState").textContent="Earthdata metadata request failed: "+e.message+". Open the Earthdata query directly. Raster access may require Earthdata Login.";}finally{if(token===NA.token)$("#naLoad").disabled=false;}}
-async function naLoad(){const a=NA_CASES[+$("#naCase").value];if(a.cmr)return naEarthQuery();const token=++NA.token, date=naDate(), platform=naPlatform(),bb=bboxOf(a);NA.loading=true;$("#naLoad").disabled=true;$("#naViewer").hidden=true;$("#naState").textContent="Searching Planetary Computer for "+platform+" on "+date+"…";
- try{
-  const u=PC+"/stac/v1/search?"+new URLSearchParams({collections:"landsat-c2-l2",bbox:bb.join(","),datetime:date+"T00:00:00Z/"+date+"T23:59:59Z",limit:"100"});
-  const r=await fetch(u);if(!r.ok)throw Error("STAC HTTP "+r.status);const j=await r.json();const matches=(j.features||[]).filter(x=>x.properties?.platform===platform&&String(x.properties.datetime||"").slice(0,10)===date);
-  if(!matches.length)throw Error("No matching sensor and UTC date in the selected region. No substitute date was loaded.");
-  const containsBox=x=>contains(x.bbox,bb);matches.sort((x,y)=>Number(containsBox(y))-Number(containsBox(x))||((x.properties["eo:cloud_cover"]??100)-(y.properties["eo:cloud_cover"]??100)));
-  if(token!==NA.token)return;NA.scene=a;NA.platform=platform;NA.item=matches[0];NA.view={lat:a.lat,lon:a.lon,km:a.km};NA.mode="rgb";NA.zoom=false;NA.cache.clear();
-  await naFetchView(NA.view,token);if(token!==NA.token)return;$("#naViewer").hidden=false;naRender();
- }catch(e){if(token===NA.token)$("#naState").textContent=e.message+" Check the connection or try a smaller study window; the original date is retained.";}
- finally{if(token===NA.token){NA.loading=false;$("#naLoad").disabled=false;}}
-}
-async function naFetchView(v,token){const key=[NA.item.id,v.lat.toFixed(5),v.lon.toFixed(5),v.km.toFixed(3)].join(":");if(NA.cache.has(key)){NA.img=NA.cache.get(key);NA.view=v;return;}
- const bb=bboxOf(v),id=NA.item.id,collection="landsat-c2-l2";
- $("#naState").textContent="Downloading optical bands for "+id+"…";
- // Landsat C2 L2 SR = DN*0.0000275 - 0.2. Encode [0,0.6] reflectance to RGB bytes.
- const groups=[["blue","green","red"],["nir08","swir16","swir22"]];
- const data=await Promise.all(groups.map(g=>fetchPixels(cropUrl(collection,id,bb,g.map(x=>"assets="+x).join("&")+"&rescale=7273,29091&nodata=0&resampling=nearest"),1)));
- if(token!==NA.token)return;
- const img={raw:NA_BANDS.map((_,i)=>{const a=new Uint8Array(N),d=data[Math.floor(i/3)],k=i%3;for(let p=0;p<N;p++)a[p]=d[4*p+k];return a;}),valid:new Uint8Array(N),heat:null,heatAsset:NA.item.assets?.lwir11?"lwir11":NA.item.assets?.lwir?"lwir":null,bbox:bb};
- let valid=0;for(let p=0;p<N;p++)if(data[0][p*4+3]&&data[1][p*4+3]){img.valid[p]=1;valid++;}
- if(!valid)throw Error("The selected raster window has no valid optical pixels.");
- img.validCount=valid;NA.img=img;NA.view=v;NA.cache.set(key,img);if(NA.cache.size>6)NA.cache.delete(NA.cache.keys().next().value);
-}
-function naMetaState(){const i=NA.item,v=NA.view;$("#naState").textContent=NA.platform+" · "+i.properties.datetime+" · "+i.id+" · "+Math.round(NA.img.validCount/N*100)+"% pixels have data. Cloud/shadow QA not applied.";$("#naZoomNote").textContent=v.km.toFixed(1)+" km across · display grid "+Math.round(v.km*1000/SIZE)+" m/pixel · optical native 30 m. "+(NA.zoom?"Click a point to zoom in.":"Use + then click a point, or − to zoom out.");$("#naPlus").disabled=v.km<=15.36||NA.loading;$("#naMinus").disabled=v.km>=NA.scene.km-.001||NA.loading;}
-function naRender(){if(!NA.img)return;const c=$("#naCanvas").getContext("2d"),out=c.createImageData(SIZE,SIZE),d=out.data,img=NA.img,m=NA.mode,raw=img.raw;
- const rgb=m==="rgb"?[2,1,0]:m==="cir"?[3,2,1]:[4,3,2];
- const index=m==="ndvi"?[3,2]:m==="water"?[1,4]:[3,5];
- const ramp=v=>{const q=Math.max(0,Math.min(1,(v+1)/2));return q<.5?[Math.round(170+q*130),Math.round(95+q*210),Math.round(65+q*300)]:[Math.round(235-(q-.5)*330),Math.round(200-(q-.5)*100),Math.round(215-(q-.5)*310)];};
- for(let p=0;p<N;p++){const q=p*4;let col=[22,28,32];if(m==="heat"){if(img.heat?.[q+3]){const t=img.heat[q]/255;col=[Math.round(255*Math.min(1,t*1.6)),Math.round(255*Math.max(0,1-Math.abs(t-.55)*2)),Math.round(255*(1-t))];}}
- else if(img.valid[p]){if(["rgb","cir","swir"].includes(m))col=rgb.map(k=>Math.round(255*Math.pow(Math.min(1,raw[k][p]/150),.85)));else{const a=raw[index[0]][p],b=raw[index[1]][p];if(a+b>2)col=ramp((a-b)/(a+b));}}
- d[q]=col[0];d[q+1]=col[1];d[q+2]=col[2];d[q+3]=255;}c.putImageData(out,0,0);
- $("#naExplanation").textContent=NA_DESC[m];$("#naLegend").textContent=m==="heat"?"Cool (blue) → warm (red); range −21.6 to 67.3 °C":(["ndvi","water","burn"].includes(m)?"Index range −1 to +1 (brown / pale / green)":"RGB brightness is stretched for visualization.");
- $("#naViews").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));naMetaState();}
-async function naMode(m){if(!NA.img||NA.loading)return;const token=NA.token,img=NA.img;if(m==="heat"&&!img.heat){if(!img.heatAsset){$("#naState").textContent="This exact-date Landsat item has no supported Level 2 surface-temperature asset.";return;}NA.loading=true;$("#naState").textContent="Downloading same-acquisition surface temperature…";try{img.heat=await fetchPixels(cropUrl("landsat-c2-l2",NA.item.id,img.bbox,"assets="+img.heatAsset+"&rescale=30000,56000&nodata=0&resampling=nearest"),1);if(token!==NA.token)return;}catch(e){if(token===NA.token)$("#naState").textContent="Thermal data unavailable: "+e.message;return;}finally{if(token===NA.token)NA.loading=false;}}
- if(token!==NA.token)return;NA.mode=m;naRender();}
-async function naZoom(v){if(!NA.item||NA.loading)return;const token=NA.token;NA.loading=true;NA.zoom=false;try{await naFetchView(v,token);if(token!==NA.token)return;const m=NA.mode;NA.mode=m==="heat"?"rgb":m;NA.loading=false;if(m==="heat")await naMode("heat");else naRender();}catch(e){if(token===NA.token)$("#naState").textContent="Zoom request failed: "+e.message;}finally{if(token===NA.token){NA.loading=false;$("#naPlus").disabled=NA.view.km<=15.36;$("#naMinus").disabled=NA.view.km>=NA.scene.km-.001;}}}
-function naPixel(e){if(!NA.img||NA.loading)return;const r=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(SIZE-1,Math.floor((e.clientX-r.left)/r.width*SIZE))),y=Math.max(0,Math.min(SIZE-1,Math.floor((e.clientY-r.top)/r.height*SIZE))),p=y*SIZE+x,bb=NA.img.bbox,lat=bb[3]-(y+.5)/SIZE*(bb[3]-bb[1]),lon=bb[0]+(x+.5)/SIZE*(bb[2]-bb[0]);if(NA.zoom){naZoom(clampView(NA.scene,lat,lon,Math.max(15.36,NA.view.km/2)));return;}
- if(!NA.img.valid[p]){$("#naPixel").textContent="No optical data at this pixel.";$("#naSpectrum").innerHTML="";return;}const v=NA.img.raw.map(a=>a[p]*.6/255);let t=lat.toFixed(4)+", "+lon.toFixed(4)+" · "+v.map((x,i)=>NA_NAMES[i]+": "+x.toFixed(3)).join(" · ");if(NA.mode==="heat"&&NA.img.heat?.[p*4+3])t+=" · "+dnToC(NA.img.heat[p*4]).toFixed(1)+" °C";$("#naPixel").textContent=t;
- const X=i=>22+(NA_NM[i]-400)/1900*285,Y=z=>110-z/.6*90;$("#naSpectrum").innerHTML='<path d="M22 16V110H308" stroke="currentColor" fill="none"/><text x="3" y="20">0.6</text><text x="6" y="110">0</text><polyline points="'+v.map((z,i)=>X(i)+","+Y(z)).join(" ")+'" fill="none" stroke="#66dcca" stroke-width="2"/>'+v.map((z,i)=>'<circle cx="'+X(i)+'" cy="'+Y(z)+'" r="3" fill="#66dcca"/>').join("")+'<text x="22" y="130">400 nm</text><text x="260" y="130">2300 nm</text>';}
-function naInit(){$("#naCase").innerHTML=NA_CASES.map((a,i)=>'<option value="'+i+'">'+esc(a.name)+'</option>').join("");$("#naCase").value="1";naSelect();$("#gcNasaOpen").onclick=()=>$("#gcNasaLab").scrollIntoView({block:"start",behavior:"smooth"});$("#naCase").onchange=naSelect;$("#naDate").onchange=naSetDate;$("#naLoad").onclick=naLoad;$("#naViews").onclick=e=>{const b=e.target.closest("[data-mode]");if(b)naMode(b.dataset.mode);};$("#naCanvas").onclick=naPixel;$("#naPlus").onclick=()=>{if(!NA.loading){NA.zoom=!NA.zoom;naMetaState();}};$("#naMinus").onclick=()=>{if(!NA.loading)naZoom(NA.view.km*2>=NA.scene.km?{lat:NA.scene.lat,lon:NA.scene.lon,km:NA.scene.km}:clampView(NA.scene,NA.view.lat,NA.view.lon,NA.view.km*2));};}
-
 function init(){
   if(new URLSearchParams(location.search).has("presenter")) document.body.classList.add("presenter");
   buildPick();
   gcInit();
-  naInit();
+
   $("#foot").textContent=PRESENTER.disclaimer;
   const opts=BANDS.map((b,i)=>`<option value="${i}">${b.name}</option>`).join("");
   ["#chR","#chG","#chB","#ixA","#ixB"].forEach(s=>$(s).innerHTML=opts);

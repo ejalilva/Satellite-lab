@@ -16,51 +16,51 @@
   const open = document.createElement('button')
   open.type='button'
   open.className='btn sm'
-  open.textContent='Guest passwords'
+  open.textContent='Invite people'
   open.setAttribute('aria-haspopup','dialog')
-  document.querySelector('#openActivityLog').before(open)
+  document.querySelector('.class-tools').before(open)
   const dialog = document.createElement('dialog')
   dialog.className='password-desk'
   dialog.setAttribute('aria-labelledby','passTitle')
   dialog.innerHTML=`
-    <header><h2 id="passTitle">Guest passwords</h2><button class="btn sm" id="passClose">Close</button></header>
-    <p>Guests can vote and label maps. Keep this window off the projector.</p>
+    <header><h2 id="passTitle">Invite people</h2><button class="btn sm" id="passClose">Close</button></header>
+    <p>Share the link and send the code privately.</p>
     <form>
-      <label>Who can join?
-        <select id="audience"><option value="once">One guest · one sign-in</option><option value="many">Class · multiple sign-ins</option></select>
+      <label>Access
+        <select id="audience"><option value="once">One sign-in</option><option value="many" selected>Group · multiple sign-ins</option></select>
       </label>
       <label>Valid for
         <select id="duration"><option value="15">15 minutes</option><option value="60">1 hour</option><option value="120" selected>2 hours</option><option value="1440">1 day</option><option value="10080">7 days</option></select>
       </label>
-      <button class="btn go" type="submit">Create password</button>
+      <button class="btn go" type="submit">Create code</button>
     </form>
-    <p>Sessions end at expiry, at revocation or after 12 hours, whichever comes first.</p>
+
     <section hidden id="issued">
-      <b>Copy now. This password is shown only once.</b>
+      <b>Your four-digit code</b>
       <div><code></code><button class="btn sm" id="passCopy">Copy</button></div>
       <p></p>
     </section>
     <section class="map-invite">
-      <label for="mapMission">Share a classification map</label>
+      <label for="mapMission">Where should they start?</label>
       <div>
         <select id="mapMission">
-          <option value="farms">Agriculture</option>
+          <option value="">Start page</option><option value="farms">Agriculture</option>
           <option value="flood">Floods</option>
           <option value="fire">Wildfire</option>
         </select>
-        <button type="button" class="btn sm" id="mapCopy">Copy map link</button>
+        <button type="button" class="btn sm" id="mapCopy">Copy link</button>
       </div>
       <input readonly id="mapInvite" aria-label="Map link without password">
-      <p>Send the link and password separately. Choose <strong>Class</strong> above for multiple testers. Everyone in this classroom shares each map.</p>
+      <p>Everyone with a code shares the same maps.</p>
     </section>
     <p role="status"></p>
-    <header><h3>Current passwords</h3><button id="passRefresh" class="btn sm">Refresh</button></header>
-    <ul></ul>`
+    <details><summary>Manage codes</summary><p>Sessions last up to 12 hours. Revoke a code to end access immediately.</p><header><button id="passRefresh" class="btn sm">Refresh</button></header>
+    <ul></ul></details>`
   document.body.append(dialog)
   const find = s=>dialog.querySelector(s)
   const status=find('[role=status]'), issued=find('#issued'), code=find('code'), form=find('form')
   const expires=p=>new Date(p.expires).toLocaleString([], {month:'short', day:'numeric',hour:'numeric',minute:'2-digit'})
-  const label=p=>(p.oneUse?'One guest':'Class')+' · '+p.id.slice(0,6)+' · Expires '+expires(p)
+  const label=p=>(p.oneUse?'One sign-in':'Group')+' · '+p.id.slice(0,6)+' · Expires '+expires(p)
   let generation=0, busy=false
   function forget(){
     code.textContent=''
@@ -81,7 +81,7 @@
     const list=find('ul')
     list.replaceChildren()
     const active=passes.filter(p=>!p.revoked && Date.parse(p.expires)>Date.now())
-    if(!active.length)list.textContent='No current passwords.'
+    if(!active.length)list.textContent='No active codes.'
     if(!active.some(p=>p.id===issued.dataset.id))forget()
     for(const p of active){
       const li=document.createElement('li'), button=document.createElement('button')
@@ -134,8 +134,8 @@
   }
   const mapLink=find('#mapInvite'), mission=find('#mapMission'), copyMap=find('#mapCopy')
   function updateLink(){
-    mapLink.value=new URL('/#'+mission.value+'/4',location.origin).href
-    copyMap.textContent='Copy map link'
+    mapLink.value=new URL(mission.value?'/#'+mission.value+'/4':'/',location.origin).href
+    copyMap.textContent='Copy link'
   }
   mission.onchange=updateLink
   copyMap.onclick=async()=>{
@@ -152,7 +152,7 @@
   find('#passRefresh').onclick=()=>run()
   dialog.onclose=()=>{generation++;busy=false;forget();find('ul').replaceChildren()}
   open.onclick=()=>{
-    if(typeof S!=='undefined'&&['farms','flood','fire'].includes(S.id))mission.value=S.id
+    mission.value=typeof S!=='undefined'&&['farms','flood','fire'].includes(S.id)?S.id:''
     updateLink();dialog.showModal();run()
   }
 })()

@@ -98,3 +98,9 @@ Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory co
 - The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the U.S. Department of Agriculture, the National Oceanic and Atmospheric Administration and NASA. Maps courtesy of NDMC, via https://droughtmonitor.unl.edu.
 - [PACE First Light Gallery](https://svs.gsfc.nasa.gov/31282/) · NASA, J. Knuble and A. Sayer. The color mixer samples display levels in the published pictures. It never presents them as raw radiances.
 - GEDI regional photos and licenses are under **What do the gaps tell us?** The gridded data describe sampled canopy heights. A coast redwood photograph illustrates the region. The map does not identify tree species.
+
+## Review copies
+
+[Host review](REVIEW.md) is a downloadable individual preview. It opens locally and loads images over the internet from a fixed public revision. Its separate password unlocks the bundled lesson code on the reviewer's device. It grants no access to the classroom. A downloaded review copy has no expiry or remote revocation. Keep its key separate. The source project and imagery remain public.
+
+Build an offline, password-free fieldbook from the checkout with `python3 tools/build_tour.py`. Share this only as a rehearsal file. To create a new review snapshot, first commit and push any media and classroom changes. Run `python3 tools/build_review.py` with the Python cryptography package installed. This overwrites the review HTML, pins images to the current commit and prints a new review password once. Do not commit the password. Previously downloaded copies retain their old keys. The server uses neither generated file.

@@ -2,7 +2,7 @@
 
 **Try this opening with the room.** Let the Earth move for a few seconds with the login controls hidden. Ask “If I gave you this view for one orbit, what would you look for?” Follow the ray through the eye, the camera and the satellite. Then show the circles in Nebraska. Let someone pick a field before sliding the infrared image across it. Save the view. Come back to that prediction at the end.
 
-This guide follows the protected classroom on the `geoclub-spectral-iss` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The public demo in `index.html` uses the same eye and Landsat 9 comparison.
+This guide follows the protected classroom on the `main` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The public demo in `index.html` uses the same eye and Landsat 9 comparison.
 
 ## From the first orbit to a question
 
@@ -63,7 +63,7 @@ The S separates into three bands. The double L deploys into angled solar arrays 
 - [Lake Almanor, United States](https://www.jpl.nasa.gov/images/pia23696-ecostress-views-2021-northern-california-dixie-fire/) · Sentinel-2A · September 1, 2022. Contains modified Copernicus Sentinel data (2022), via Microsoft Planetary Computer.
 - [Sindh, Pakistan](https://science.nasa.gov/earth/earth-observatory/flood-woes-continue-in-pakistan-150470/) · Sentinel-2B · September 28, 2022. Contains modified Copernicus Sentinel data (2022), via Microsoft Planetary Computer.
 
-NASA links for the Bahamas, Lake Almanor and Sindh give geographic or event context. The two Sentinel-2 scenes come from [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a). The Wadi ad-Dawasir page is the image source. Coastlines on the globe come from Natural Earth. The wordmark uses [Poppins](Poppins-OFL.txt) outlines and the form uses [DM Sans](DM-Sans-OFL.txt).
+NASA links for the Bahamas, Lake Almanor and Sindh give geographic or event context. The two Sentinel-2 scenes come from [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a). The Wadi ad-Dawasir page is the image source. Coastlines on the globe come from Natural Earth. The wordmark uses [Poppins](../licenses/Poppins-OFL.txt) outlines and the form uses [DM Sans](../licenses/DM-Sans-OFL.txt).
 
 The ISS film is courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. See [NASA media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 

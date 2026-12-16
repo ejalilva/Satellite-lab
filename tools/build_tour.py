@@ -5,7 +5,9 @@ LAB=Path(__file__).resolve().parents[1]
 OUT=Path.cwd()/'Satellite-Lab-Fieldbook.html'
 assets={}
 def read(path):
-    return (LAB/path).read_text('utf8')
+    # The HTML uses flat URLs served by the classroom adapter.
+    folder = {'.css':'app/styles','.js':'app/scripts','.html':'app','.txt':'licenses'}.get(Path(path).suffix,'')
+    return (LAB/folder/path).read_text('utf8')
 def encode(path):
     mime=mimetypes.guess_type(path)[0] or 'application/octet-stream'
     return 'data:'+mime+';base64,'+base64.b64encode((LAB/path).read_bytes()).decode()

@@ -2,13 +2,13 @@
 
 ## Try the protected classroom on your computer
 
-From this folder with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Staff sign-in**, enter `owner` and the owner's password, then open **Guest passwords**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
+From the repository root with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Staff sign-in**, enter `owner` and the owner's password, then open **Guest passwords**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
 
 ## Test with a phone and computer
 
 Use a **trusted private Wi-Fi network** that allows your devices to talk to each other. This disposable HTTP rehearsal is for your own devices. Use the HTTPS classroom for a real class, remote participants, school networks or sensitive data.
 
-1. Download the [classroom branch ZIP](https://github.com/ejalilva/Satellite-lab/archive/refs/heads/geoclub-spectral-iss.zip), extract it and open a terminal in the extracted folder. Run `node rehearse.mjs`. If the computer lists multiple adapters, choose the command for its private Wi-Fi address. To use only separate browser profiles on one computer run `node rehearse.mjs --local`.
+1. Download the [classroom branch ZIP](https://github.com/ejalilva/Satellite-lab/archive/refs/heads/main.zip), extract it and open a terminal in the extracted folder. Run `node rehearse.mjs`. If the computer lists multiple adapters, choose the command for its private Wi-Fi address. To use only separate browser profiles on one computer run `node rehearse.mjs --local`.
 2. Open **Presenter** on the computer. Select **Staff sign-in** and use the host login printed in the terminal. Guest access is separate. Keep the terminal off the projector. Each run uses fresh credentials and an in-memory database, expires in one hour and discards the session on Control+C. Regular classroom data stays separate.
 3. Choose **QR codes**. Pick a poll, then **Present poll**. Scan the code with a phone and use the **Guest pass** printed in the terminal. A second browser profile can join at the **Guests** address. Votes add dots. Changing a vote moves its dot. Scan each new code to open that question. Changing the projector does not navigate the phones automatically.
 4. Choose **Label · Which fields might be irrigated?** in the code picker. Open the activity on the PC. Use **Show map QR** to invite the phone to the same map. The computer and phone can both paint. Use the same zoom and a landmark west of the reserved strip. A voter who has not painted does not count as a contributor.
@@ -55,13 +55,13 @@ node classroom.mjs
 
 The first command generates three random passwords once in `~/.satellite-classroom/accounts.json`. Keep that file and `lab.sqlite` outside the repository. To isolate a rehearsal, set `CLASSROOM_DATA` to a fresh private directory for both commands. Open the printed loopback URL on the same computer. Local QR codes point to that computer's loopback address and will not work on other devices. Use an HTTPS deployment for remote access. Run `node --test` for the isolated server checks.
 
-`classroom.mjs` uses SQLite and `backend.mjs`. The hosted worker calls the same request handler with a D1 database initialized from `schema.sql` and a secret `CLASSROOM_AUTH` JSON object mapping the three usernames to the lowercase SHA-256 digests of their randomly generated, high-entropy passwords. Never substitute short, memorable passwords or commit the secret. A change invalidates existing sessions and changes participant codes. The original `index.html`, historical branch previews and public source files remain independent of authenticated classroom access.
+`classroom.mjs` uses SQLite and `server/backend.mjs`. The hosted worker calls the same request handler with a D1 database initialized from `server/schema.sql` and a secret `CLASSROOM_AUTH` JSON object mapping the three usernames to the lowercase SHA-256 digests of their randomly generated, high-entropy passwords. Never substitute short, memorable passwords or commit the secret. A change invalidates existing sessions and changes participant codes. The original `index.html`, historical branch previews and public source files remain independent of authenticated classroom access.
 
 ## Link from a personal site
 
-Copy the entire [animated button](extras/satellite-lab-button.html) into your page and change `/satellite-lab/` to the HTTPS URL of the protected classroom. The animation is inline SVG and CSS. It needs no background video, credentials, or external scripts. It repeats every ten seconds and respects reduced motion.
+Copy the entire [animated button](../extras/satellite-lab-button.html) into your page to open the GitHub Pages demo. To point it at a hosted classroom, replace the demo URL with that classroom’s HTTPS address. The animation is inline SVG and CSS. It needs no background video, credentials, or external scripts. It repeats every ten seconds and respects reduced motion.
 
-**Request a temporary password** opens a draft addressed to the contact listed on [Ehsan’s website](https://www.ehsanjalilvand.com/home). To change the recipient, edit the `mailto:` link in `login.html`. The organizer decides who receives a password and issues it in **Guest passwords**.
+**Request a temporary password** opens a draft addressed to the contact listed on [Ehsan’s website](https://www.ehsanjalilvand.com/home). To change the recipient, edit the `mailto:` link in `app/login.html`. The organizer decides who receives a password and issues it in **Guest passwords**.
 
 The Node service checks sessions on the server before serving lessons, classroom data or participant tools. Serve the app through that handler only. The original static demo, repository source and example data are public. Keep private material outside the public repository and use a private origin for restricted content.
 

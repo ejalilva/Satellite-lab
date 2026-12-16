@@ -8,7 +8,7 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 const main=process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url
 import {homedir} from 'node:os'
-import {handle} from './backend.mjs'
+import {handle} from './server/backend.mjs'
 const dir=process.env.CLASSROOM_DATA||join(homedir(),'.satellite-classroom')
 if(main)await mkdir(dir,{recursive:true,mode:0o700})
 const accounts=join(dir,'accounts.json')
@@ -27,7 +27,7 @@ if(!CLASSROOM_AUTH){
 }
 const db=new DatabaseSync(main?join(dir,'lab.sqlite'):':memory:')
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;')
-db.exec(await readFile(new URL('./schema.sql',import.meta.url),'utf8'))
+db.exec(await readFile(new URL('./server/schema.sql',import.meta.url),'utf8'))
 const DB={
  prepare(query){
    const s=db.prepare(query)
@@ -45,8 +45,15 @@ const DB={
    catch(e){db.exec('ROLLBACK');throw e}
  }
 }
+// Preserve the public URLs used by the classroom and the offline tour.
+function assetPath(file){
+ if(file.endsWith('.js'))return 'app/scripts/'+file
+ if(file.endsWith('.css'))return 'app/styles/'+file
+ if(file==='login.html'||file==='classroom-preview.html')return 'app/'+file
+ return file
+}
 async function asset(file){
- try{return await readFile(new URL(file,import.meta.url),file.endsWith('html')?'utf8':undefined)}
+ try{return await readFile(new URL(assetPath(file),import.meta.url),file.endsWith('html')?'utf8':undefined)}
  catch{return null}
 }
 const port=Number(process.env.PORT||8080)

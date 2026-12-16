@@ -9,7 +9,7 @@
     # or from any georeferenced raster of soil moisture in m3/m3 (GeoTIFF, NetCDF variable, ...):
     python tools/bake_nisar.py --scene farms --date 2026-07-03 --input nisar_sm.tif
 
-The script crops the data to the scene's square (read from index.html) and writes it into
+The script crops the data to the scene's square (read from app/classroom-preview.html) and writes it into
 nisar-data.js. The Soil moisture tab of that scene then shows NISAR instead of SMAP.
 
 For .h5 files the script looks for a 2-D dataset with "soilMoisture" in its name. If the file
@@ -24,17 +24,17 @@ from rasterio.warp import Resampling, reproject
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DATA = ROOT / "nisar-data.js"
+DATA = ROOT / "app/scripts/nisar-data.js"
 HEAD = ("// NISAR soil moisture for the lab's scenes. Written by tools/bake_nisar.py.\n"
         "// Scenes without an entry show the SMAP map instead.\n")
 
 
 def scene_box(scene):
     """Same square the page asks the image services for."""
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "app/classroom-preview.html").read_text(encoding="utf-8")
     m = re.search(rf"\b{re.escape(scene)}:\s*\{{.*?lat:\s*(-?[\d.]+),\s*lon:\s*(-?[\d.]+),\s*km:\s*([\d.]+)", html, re.S)
     if not m:
-        sys.exit(f'No scene called "{scene}" with lat, lon and km was found in index.html.')
+        sys.exit(f'No scene called "{scene}" with lat, lon and km was found in app/classroom-preview.html.')
     lat, lon, km = map(float, m.groups())
     dlat = km / 2 / 110.574
     dlon = km / 2 / (111.32 * math.cos(math.radians(lat)))
@@ -111,7 +111,7 @@ def read_h5(path, algorithm, dataset, list_only):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scene", help="scene name in index.html: farms, flood, fire or bloom")
+    ap.add_argument("--scene", help="scene name in app/classroom-preview.html: farms, flood, fire or bloom")
     ap.add_argument("--input", required=True, nargs="+", help="NISAR .h5 file(s), or a soil moisture raster in m3/m3")
     ap.add_argument("--date", help="date of the NISAR pass, YYYY-MM-DD")
     ap.add_argument("--algorithm", default="DSG", help="which retrieval to use when an .h5 file holds several (default DSG)")

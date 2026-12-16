@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
-import { handle } from '../backend.mjs'
+import { handle } from '../server/backend.mjs'
 
 const server = fileURLToPath(new URL('../classroom.mjs', import.meta.url))
 const id = () => randomBytes(16).toString('hex')
@@ -220,6 +220,10 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     assert.equal(spectrum.status, 200)
     assert.match(spectrum.headers.get('content-type'), /javascript/)
     assert.match(await spectrum.text(), /Your eye vs\. Landsat 9/)
+    for (const file of ['edition.css','hazards.js','drought.js','observations.js']) {
+      const asset = await fetch(new URL('/'+file, base), {headers:{cookie:b}})
+      assert.equal(asset.status, 200, file)
+    }
     const who = await request(a, '/api/me')
     assert.notEqual(who.id, (await request(b, '/api/me')).id)
     const again = await redeem(password, a)

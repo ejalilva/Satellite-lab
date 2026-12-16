@@ -1,8 +1,19 @@
 # Borrow a satellite · GeoClub
 
+## Try the protected classroom on your computer
+
+From this folder with Node.js 22.13 or newer, run `node start.mjs`. Keep Terminal private. It shows the address and a username and password for each role. On a Mac it also opens the lab. Choose **Sign in with a username instead**, enter `owner` and the owner's password, then open **Guest passwords**. Test a password in a separate private browser window. Press Control+C in Terminal to stop the rehearsal. This launcher stores private test data in `~/.satellite-lab-server-test` and only listens on this computer.
+
+## Share temporary access
+
+- Only the owner can create or revoke guest passwords. Choose **One guest** for a single sign-in or **Class** to let multiple people join with the same password. Pick 15 minutes, 1 hour, 2 hours, 1 day or 7 days. The clock starts when the password is created.
+- Copy the password while it is visible. Closing the dialog clears the displayed password. Share it privately, separately from the classroom URL. Guests only need the password. They can vote and label maps with student permissions.
+- A one-use password is spent on a successful sign-in. Refreshing the page keeps the session. Signing out ends it. **Revoke** ends access on all devices using that password. Sessions end at expiry or after 12 hours, whichever comes first. The shared option lets anyone with that password join until expiry or revocation.
+- For presenter controls, use a separate `host` account. Keep the owner account, guest management dialog and logs off the projector.
+
 ## Host a class
 
-1. Use the HTTPS classroom link supplied by the organizer. Enter the `host` username and its password on the projector. Give the separate `student` credentials to participants privately. Sign out after the session.
+1. Use the HTTPS classroom link supplied by the organizer. Choose **Sign in with a username instead** and use the `host` account on the projector. Have participants join with the temporary class password. Sign out after the session.
 2. Choose a mission. Select **Present results** to display the question, QR code and poll. Each submitted answer adds one dot to its option. Changing the answer moves that dot. Counts and percentages update as submissions arrive. Anyone signed in can vote, including the presenter.
 3. Scan the QR code on a second device. It opens the same question after sign-in. The link contains only the mission and step. For example, `#fire/1` opens the wildfire poll and `#fire/4` opens the labeling map.
 4. In agriculture, flood or wildfire, choose **Train AI together**. Wait for **Live**. Paint at least two classes per student. Choose **+ Zoom in** and tap a location. The eastern quarter is reserved for comparing predictions. Wait for **Saving…** to finish before leaving the page.
@@ -18,9 +29,9 @@ Keep the `owner` account private. **Activity log** lists the latest 100 events a
 
 The server records sign-ins, sign-outs, mission joins, votes, accepted label changes and exports. The browser reports page visits, controls, map gestures, selected layers, training results, media controls and errors. It retries while the page is open. A closed tab or long outage can lose unsent events. Activity excludes passwords, typed answers, precise personal locations, pointer trails and actions inside external sites or video frames. Third-party services may receive search requests or map coordinates when used. Inform participants before class.
 
-The login session lasts 12 hours. The browser identifier lasts 30 days after login. Activity older than 30 days and mission records untouched for 30 days are excluded from new queries and removed on a subsequent successful login. Exports are independent copies. A hosted deployment can have a separate platform access gate. Verify that the intended audience can reach the classroom login before sharing.
+The maximum login session is 12 hours. The browser identifier lasts 30 days after login. Activity older than 30 days and mission records untouched for 30 days are excluded from new queries and removed on a subsequent successful login. Exports are independent copies. A hosted deployment can have a separate platform access gate. Verify that the intended audience can reach the classroom login before sharing.
 
-## Run and test locally
+## Manual server setup
 
 With Node.js 22.13 or later, run these commands in this directory. No dependencies need to be installed.
 
@@ -33,18 +44,28 @@ The first command generates three random passwords once in `~/.satellite-classro
 
 `classroom.mjs` uses SQLite and `backend.mjs`. The hosted worker calls the same request handler with a D1 database initialized from `schema.sql` and a secret `CLASSROOM_AUTH` JSON object mapping the three usernames to the lowercase SHA-256 digests of their randomly generated, high-entropy passwords. Never substitute short, memorable passwords or commit the secret. A change invalidates existing sessions and changes participant codes. The original `index.html`, historical branch previews and public source files remain independent of authenticated classroom access.
 
+## Link from a personal site
+
+Keep the existing GitHub Pages website. Link its Satellite Lab menu item to a separate HTTPS service, for example `lab.ehsanjalilvand.com`. Register that hostname with the Node.js host, then set the `lab` DNS record to the destination it provides. The name is an example until the deployment and DNS are configured. Changing a GitHub Pages publishing branch alone cannot run the server. The public repository and static demos are still readable.
+
+Run one instance of `node classroom.mjs` behind HTTPS with `CLASSROOM_HTTPS=1`, the provider's `PORT`, and `CLASSROOM_DATA` on a private persistent volume outside the source directory. Set `HOST=0.0.0.0` only if the host requires it behind its proxy. Block direct public HTTP access to the application port. The server expects the root of its own hostname. Use the same volume when initializing accounts once in a private shell with `node classroom.mjs init`, or supply the high-entropy credential digests via the host's secret store. Never use `start.mjs` on a public host because it prints local credentials.
+
+Before distributing access, test from a second device on the public HTTPS URL. Confirm that a signed-out device sees the sign-in page, a guest can vote and the presenter sees a dot, a revoked guest loses access, and state survives a server restart.
+
 ## Suggested sequence
 
 - Begin with the animals and the wavelength ruler. Choose agriculture and open Measure. Vary red reflectance while holding near infrared fixed. Ask what happens when both double.
 - Compare floodwater and the Dixie Fire. Inspect Before and After. For the scar, trace the western shore of Lake Almanor. Consider what else might lower NBR.
 - Compare Landsat and PACE with the mantis shrimp. Ask what changes when a satellite measures more wavelengths.
 - Choose the OpenET reveal, animate Hurricane Helene rainfall with IMERG, follow water storage on the GRACE-FO globe, or explore GEDI canopy heights. These four missions and PACE have polls and a single observation page. They skip optical processing and model training.
-- End with Careers, then Advice. The final page can also be opened directly with #end/7.
+- In Careers, follow a farmer’s question through the five stages. Select a job to highlight where that person contributes. Ask the next question to complete the loop. End with Advice. The final page can also be opened directly with #end/7.
 
 ## Data notes
 
-Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory contains 512 × 512 Sentinel-2 L2A grids from Microsoft Planetary Computer. Each group of three bands is quantized to 8 bits after offset correction. Scene IDs and extents are in classroom-preview.html and lessons.js. The fire images use B12, B08 and B04 with the same stretch on both dates. Higher resolution zoom needs the network. In shared labeling, an enlarged base grid is shown if finer data are unavailable. All strokes map back to the base grid. Videos, supplementary sensors and the NASA archive need internet.
+Agriculture, flood and fire use the Sentinel-2 workflow. The scenes directory contains 512 × 512 Sentinel-2 L2A grids from Microsoft Planetary Computer. Each group of three bands is quantized to 8 bits after offset correction. Scene IDs and extents are in classroom-preview.html and lessons.js. The fire images use B12, B08 and B04 with the same stretch on both dates. Higher resolution zoom needs the network. In shared labeling, an enlarged base grid is shown if finer data are unavailable. All strokes map back to the base grid. The ISS video and career photos are bundled. External talks, supplementary sensors and the NASA archive need internet.
 
+- Sign-in video and poster from the Earth Science and Remote Sensing Unit at NASA Johnson Space Center. Silent, cropped and slowed excerpts from [Expedition 28, August 19, 2011](https://svs.gsfc.nasa.gov/30180/) and [Expedition 34, January 3, 2013](https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#term3_iss_20130103). See [NASA media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/).
+- Career photos from USDA Agricultural Research Service, NASA and USGS. Open **About these photos** below the job buttons for individual credits and original links. Ehsan Jalilvand’s [journey](https://ehsanjalilvand.com/journey.html), [Perugia photo](https://ehsanjalilvand.com/gallery.html) and [NASA interview](https://science.gsfc.nasa.gov/600/ECSS/spotlight/Ehsan-Jalilvand/) inform the final page.
 - [Tucker, 1979](https://ntrs.nasa.gov/citations/19790049033). The vegetation example illustrates a contribution to experimental validation of red and near-infrared combinations.
 - [Lake Erie](https://science.nasa.gov/earth/earth-observatory/lake-erie-blooms-153282/) and [PACE OCI](https://science.nasa.gov/svs/one-year-of-pace-oci-chlorophyll/). Mantis shrimp photo by Cédric Péneau, resized, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [original](https://commons.wikimedia.org/wiki/File:Odontodactylus_scyllarus_R%C3%A9union.jpg). Video by Deep Look.
 - [NASA / Ross Walter](https://science.nasa.gov/mission/landsat/news/satellites-reveal-the-thirst-of-fields-and-forests/) provided the July 2026 OpenET map and the July 22 natural-color reference. NDVI was computed from USGS Landsat 8 LC08_L2SP_023039_20260722_02_T1 red and NIR bands using quantized reflectance. The reference and satellite images were matched with SIFT and an affine transform. Markers show approximate 12 × 12 display-pixel neighborhoods, not parcel averages. The color comparison is qualitative. Monthly ET includes contributions from rainfall and stored moisture.

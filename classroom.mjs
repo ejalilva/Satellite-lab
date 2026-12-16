@@ -51,7 +51,7 @@ const port=Number(process.env.PORT||8080)
 const host=process.env.HOST||'127.0.0.1'
 const server=createServer(async(req,res)=>{
  try{
-   const url=new URL(req.url,'http://localhost')
+   const url=new URL(req.url,process.env.CLASSROOM_HTTPS==='1'?'https://localhost':'http://localhost')
    const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})})
    const reply=await handle(request,{DB,CLASSROOM_AUTH},asset,req.socket.remoteAddress)
    const headers=Object.fromEntries(reply.headers)

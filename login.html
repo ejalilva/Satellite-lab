@@ -116,6 +116,34 @@ dialog a{color:var(--accent)}
   .field+.field{margin-top:10px}form{margin-top:15px}.separator{margin:9px 0}.input,.action{height:47px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.visual{position:relative;isolation:isolate;min-width:0;margin:var(--margin) var(--margin) var(--margin) 0}
+#orbit,.visual .album{position:absolute;inset:0;margin:0;overflow:hidden;border-radius:20px}
+#orbit{background:#05121d url('media/orbit.jpg') center/cover;color:white}
+#passFilm{display:block;width:100%;height:100%;object-fit:cover;object-position:75% top}
+.switcher{display:flex;position:absolute;z-index:2;top:24px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:32px;border:1px solid #ffffff47;padding:4px;background:#071c25ac;backdrop-filter:blur(16px)}
+.switcher button{font-size:14px;font-weight:700;padding:8px 18px;color:white;border-radius:26px}
+.switcher [aria-pressed=true]{color:#0c302d;background:#f8fbf9}
+.readout{position:absolute;inset:auto 0 0;padding:100px clamp(22px,3.2vw,60px) clamp(26px,5vh,58px);background:linear-gradient(transparent,#02121ddd);display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.overline{font-size:12px;font-weight:700;color:#aff5df;letter-spacing:.14em;text-transform:uppercase}
+.readout strong{display:block;font-size:clamp(29px,3.7vw,68px);letter-spacing:-.048em;line-height:1.13;margin:7px 0 10px}
+.byline{font-size:14px}
+#playFilm{border-radius:50%;width:48px;height:48px;display:grid;place-items:center;flex-shrink:0;background:#071c2566;border:1px solid #ffffffaa}
+#playFilm:hover{background:#006653}
+#back{margin-top:12px}
+#userField[hidden]+.field{margin-top:0}
+#gallery .enlarge{top:unset;bottom:22px;right:13px}
+#gallery .caption{right:46px}
+@media(max-width:800px){
+ .visual{order:2;margin:0;width:100%;height:clamp(145px,48vw,235px)}
+ .visual .album{width:100%;height:100%;grid-template-columns:1fr 1fr 1fr 1fr}
+ #orbit,.visual .album{border-radius:13px}
+ .readout{padding:34px 14px 12px}.byline{display:none}.overline{font-size:9px}.readout strong{font-size:22px;margin:0}
+ #playFilm{width:39px;height:39px}.switcher{top:9px;padding:3px}.switcher button{font-size:12px;padding:5px 10px}
+ .auth{padding:24px 0 8px}.notice{margin-top:16px}#back{height:38px}
+}
+@media(max-height:720px) and (max-width:800px){
+ .visual{height:123px}.auth{padding-top:18px}.notice{font-size:12px;margin-top:10px}
+}
 </style>
 </head>
 <body>
@@ -172,18 +200,32 @@ dialog a{color:var(--accent)}
       <p class="notice">The lab records classroom activity for 30 days. Shared labels and poll results are visible to classmates.</p>
       <div id="guestOption" hidden>
         <div class="separator">or</div>
-        <button class="action secondary" id="guest" type="button"><svg class="icon" aria-hidden="true"><use href="#ticket"/></svg>Use a one-time guest pass</button>
+        <button class="action secondary" id="guest" type="button"><svg class="icon" aria-hidden="true"><use href="#ticket"/></svg>Use a temporary password</button>
       </div>
-      <button id="back" class="action" type="button" hidden>Back to username and password</button>
+      <button id="back" class="action" type="button" hidden>Sign in with a username instead</button>
       <p id="demo" role="status" hidden>This is a design preview. Nothing was sent or saved.</p>
     </section>
     <footer class="foot">
       <button id="privacy" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v5.5c0 4.5 3.5 8 8 10 4.5-2 8-5.5 8-10V6zM8.5 11.8l2.3 2.3 4.7-4.7"/></svg>Activity &amp; privacy</button>
       <span class="dot"></span>
-      <button id="credits" aria-haspopup="dialog">Image credits</button>
+      <button id="credits" aria-haspopup="dialog">Media credits</button>
     </footer>
   </div>
-  <section class="album" aria-label="Explore satellite images">
+  <section class="visual" aria-label="Earth from orbit">
+    <div class="switcher" role="group" aria-label="Choose a view">
+      <button id="showOrbit" aria-pressed="true" aria-controls="orbit">ISS pass</button>
+      <button id="showGallery" aria-pressed="false" aria-controls="gallery">Satellite images</button>
+    </div>
+    <div id="orbit">
+      <video id="passFilm" muted loop playsinline preload="none" poster="media/orbit.jpg" aria-label="Earth seen from the International Space Station as sunlight reaches the horizon"></video>
+      <div class="readout">
+        <div><p class="overline">International Space Station</p>
+        <strong>Night into day</strong>
+        <p class="byline">NASA Johnson Space Center</p></div>
+        <button id="playFilm" aria-label="Play video" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <div id="gallery" class="album" hidden>
     <button class="shot" aria-haspopup="dialog" aria-label="View the Bahamas from space" data-credit="NASA Blue Marble · Gulf of Mexico and western Atlantic">
       <img class="banks" src="media/b1.jpg" alt="Turquoise shallows in the Bahamas off the Florida coast">
       <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
@@ -204,6 +246,7 @@ dialog a{color:var(--accent)}
       <span class="enlarge"><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
       <span class="caption"><b>Sindh</b><small>Sentinel-2B</small></span>
     </button>
+    </div>
   </section>
 </main>
 <dialog id="info" aria-labelledby="infoHeading">
@@ -213,6 +256,7 @@ dialog a{color:var(--accent)}
     <p>Classmates can see the shared map labels and poll results. The activity log excludes passwords, free text and precise locations.</p>
   </div>
   <ul id="creditList">
+    <li>ISS footage · Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Edited and slowed from two crew time-lapses. <a href="https://svs.gsfc.nasa.gov/30180/" target="_blank" rel="noopener noreferrer">Expedition 28</a> and <a href="https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#term3_iss_20130103" target="_blank" rel="noopener noreferrer">Expedition 34</a></li>
     <li>The Bahamas · NASA Blue Marble, via NASA GIBS.</li>
     <li>Wadi ad-Dawasir · Joshua Stevens, NASA Earth Observatory. ASTER data from NASA, METI, AIST, Japan Space Systems and the U.S./Japan ASTER Science Team. <a href="https://science.nasa.gov/earth/earth-observatory/desert-crops-thrive-as-the-aquifer-shrinks-145975/" target="_blank" rel="noopener noreferrer">View source</a></li>
     <li>Lake Almanor and Sindh · Modified Copernicus Sentinel-2 data (2022), via Microsoft Planetary Computer.</li>
@@ -231,6 +275,40 @@ dialog a{color:var(--accent)}
   const preview = document.documentElement.dataset.mode !== 'classroom'
   const form = $('form'), submit = $('#signIn'), username = $('#username')
   const password = $('#password'), toggle = $('#revealPassword'), error = $('#error')
+  const film = $('#passFilm'), playButton = $('#playFilm')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let wantsPlay = !motion.matches && !navigator.connection?.saveData
+  const syncButton = () => {
+    playButton.setAttribute('aria-label',film.paused?'Play video':'Pause video')
+    playButton.querySelector('path').setAttribute('d',film.paused?'M8 5v14l11-7z':'M6 5h3v14H6zm9 0h3v14h-3z')
+  }
+  function playIfVisible(){
+    if(!wantsPlay || document.hidden || $('#orbit').hidden){film.pause(); return}
+    if(!film.hasAttribute('src')){
+      film.src='media/orbit.mp4'
+      // Open on a visible Earth. Keep the fade for subsequent loops.
+      film.currentTime=1.2
+    }
+    film.muted=true
+    film.defaultPlaybackRate=film.playbackRate=0.6
+    film.play().catch(syncButton)
+  }
+  film.onpause=film.onplay=syncButton
+  film.onerror=()=>{playButton.hidden=true;film.hidden=true}
+  playButton.hidden=false
+  playButton.onclick=()=>{wantsPlay=film.paused;playIfVisible()}
+  document.addEventListener('visibilitychange',playIfVisible)
+  motion.addEventListener('change',()=>{wantsPlay=!motion.matches;playIfVisible()})
+  function gallery(show){
+    $('#orbit').hidden=show
+    $('#gallery').hidden=!show
+    $('#showOrbit').setAttribute('aria-pressed',String(!show))
+    $('#showGallery').setAttribute('aria-pressed',String(show))
+    playIfVisible()
+  }
+  $('#showOrbit').onclick=()=>gallery(false)
+  $('#showGallery').onclick=()=>gallery(true)
+  playIfVisible()
   const originalIntro = $('#intro').textContent
   let guest = false
   function reveal(show) {
@@ -239,37 +317,34 @@ dialog a{color:var(--accent)}
     $('#slash').setAttribute('visibility',show ? 'visible' : 'hidden')
   }
   toggle.onclick = () => reveal(password.type === 'password')
-  function switchMode(usePass) {
+  function switchMode(usePass,focus=true) {
+    if(submit.disabled)return
     guest = usePass
-    $('#heading').textContent = guest ? 'Guest access' : 'Sign in'
-    $('#intro').textContent = guest ? 'Enter the one-time pass from your host.' : originalIntro
+    $('#heading').textContent = guest ? 'Join the lab' : 'Sign in'
+    $('#intro').textContent = preview ? 'Design preview only. Please use sample information.' : guest ? 'Enter the temporary password your host shared with you.' : originalIntro
     $('#userField').hidden = username.disabled = guest
-    $('#guestOption').hidden = !preview || guest
+    $('#guestOption').hidden = guest
     $('#back').hidden = !guest
-    $('#passwordLabel').textContent = guest ? 'Guest pass' : 'Password'
-    password.placeholder = guest ? 'Enter your guest pass' : 'Enter your password'
-    submit.firstElementChild.textContent = guest ? 'Join as guest' : 'Sign in'
+    $('#passwordLabel').textContent = guest ? 'Temporary password' : 'Password'
+    password.placeholder = guest ? 'Enter temporary password' : 'Enter your password'
+    submit.firstElementChild.textContent = guest ? 'Join the lab' : 'Sign in'
     password.value = ''
     error.textContent = ''
     $('#demo').hidden = true
     reveal(false)
+    password.autocomplete = preview?'off':guest?'one-time-code':'current-password'
+    username.autocomplete = preview?'off':'username'
+    if(!focus)return
     if (guest) password.focus()
     else username.focus()
   }
-  if(preview) {
-    $('#guestOption').hidden = false
-    $('#guest').onclick = () => switchMode(true)
-    $('#back').onclick = () => switchMode(false)
-  } else {
-    form.autocomplete = 'on'
-    username.autocomplete = 'username'
-    password.autocomplete = 'current-password'
-  }
+  $('#guest').onclick = () => switchMode(true)
+  $('#back').onclick = () => switchMode(false)
   form.oninput = () => { error.textContent = ''; $('#demo').hidden = true }
   form.onsubmit = async event => {
     event.preventDefault()
     if (submit.disabled) return
-    if (preview || guest) {
+    if (preview) {
       form.reset()
       reveal(false)
       $('#demo').hidden = false
@@ -284,7 +359,7 @@ dialog a{color:var(--accent)}
       const result = await fetch('/api/login', {
         method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',
         headers:{'Content-Type':'application/json','X-Classroom':'1'},
-        body:JSON.stringify({username:username.value.trim(),password:password.value}),
+        body:JSON.stringify({username:guest?undefined:username.value.trim(),password:password.value}),
         signal:controller.signal
       })
       if (result.ok) {
@@ -297,7 +372,7 @@ dialog a{color:var(--accent)}
       } else if (result.status >= 500) {
         error.textContent = 'The classroom is temporarily unavailable. Try again shortly.'
       } else {
-        error.textContent = 'Check your username and password and try again.'
+        error.textContent = guest ? 'This password is invalid, expired or already used. Ask your host for a new one.' : 'Check your username and password and try again.'
         password.focus()
         password.select()
       }
@@ -306,10 +381,11 @@ dialog a{color:var(--accent)}
     } finally {
       clearTimeout(timeout)
       submit.disabled = false
-      submit.firstElementChild.textContent = 'Sign in'
+      submit.firstElementChild.textContent = guest ? 'Join the lab' : 'Sign in'
     }
   }
   submit.disabled = username.disabled = password.disabled = false
+  switchMode(true,false)
   for (const surface of document.querySelectorAll('dialog')) {
     surface.querySelector('.close').onclick = () => surface.close()
     surface.onclick = e => {
@@ -328,7 +404,7 @@ dialog a{color:var(--accent)}
     }
   }
   function info(privacy) {
-    $('#infoHeading').textContent = privacy ? 'Activity & privacy' : 'Image credits'
+    $('#infoHeading').textContent = privacy ? 'Activity & privacy' : 'Media credits'
     $('#creditList').hidden = privacy
     $('#privacyNote').hidden = !privacy
     $('#info').showModal()

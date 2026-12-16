@@ -12,11 +12,22 @@ const json=(obj,status=200)=>response(JSON.stringify(obj),status)
 const error=status=>json({error:status},status)
 const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
 const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
-const media=/^\/(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)$/
-const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data)\.js$/
-const styles=/^\/(?:lab|polls|classroom-ui)\.css$/
+const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.webp)$/
+const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|passes)\.js$/
+const styles=/^\/(?:lab|polls|classroom-ui|careers|passes)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
-const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter)\.jpg|DM-Sans-(?:400|700)\.woff)$/
+const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit)\.jpg|orbit\.mp4|DM-Sans-(?:400|700)\.woff)$/
+function videoResponse(file,range){
+ const bytes=file instanceof Uint8Array?file:new Uint8Array(file)
+ const size=bytes.byteLength,headers={'Accept-Ranges':'bytes'}
+ const match=range?.match(/^bytes=(\d*)-(\d*)$/i)
+ if(!match)return response(bytes,200,'video/mp4',{...headers,'Content-Length':String(size)})
+ const first=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]))
+ const last=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1
+ if(first>last||first>=size)return response(null,416,'video/mp4',{...headers,'Content-Range':'bytes */'+size})
+ return response(bytes.subarray(first,last+1),206,'video/mp4',{...headers,
+   'Content-Range':'bytes '+first+'-'+last+'/'+size,'Content-Length':String(last-first+1)})
+}
 const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 const nowISO=ms=>new Date(ms).toISOString()
 const eventView=row=>({sequence:row.seq,ts:nowISO(row.created),person:nameFor(row.actor),type:row.type,scene:row.scene,step:row.step,detail:JSON.parse(row.detail),deviceAt:row.device_at})
@@ -51,8 +62,19 @@ function checkRuns(runs,scene){
  return count
 }
 function expiredCleanup(sql,now){
- return [sql('DELETE FROM access_sessions WHERE expires<=?',now),sql('DELETE FROM login_limits WHERE until_time<=?',now),
+ return [sql('DELETE FROM access_sessions WHERE expires<=?',now),sql('DELETE FROM pass_sessions WHERE expires<=?',now),
+ sql('DELETE FROM classroom_passes WHERE expires<=?',now-month),sql('DELETE FROM login_limits WHERE until_time<=?',now),
  sql('DELETE FROM activity WHERE created<?',now-month),sql('DELETE FROM classroom_state WHERE touched<?',now-month)]
+}
+function newPassword(){
+ // Four groups of four base-32 symbols. No ambiguous 0/O or 1/I.
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+ const chars=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>alphabet[n&31])
+ return chars.join('').match(/.{4}/g).join('-')
+}
+const hashPassword=(marker,pw)=>digest(marker+':pass:'+pw.replace(/[\s-]/g,'').toUpperCase())
+function passView(row){
+ return {id:row.id,created:nowISO(row.created),expires:nowISO(row.expires),oneUse:!!row.one_use,uses:row.uses,revoked:!!row.revoked}
 }
 function secureCompare(a,b){
  let d=a.length^b.length
@@ -70,7 +92,7 @@ function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,versi
     'video','client_error','load_error','events_dropped'
   ])
   const controlIDs = new Set([
-    'gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
+    'careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
     'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
     'vScore','vMine','thr','dBelow','dAbove','gcSource','gcRgb','gcCir','gcSwir',
     'gcGrid','gcReset','vLabels','vMap','clearLab','baseline','gcAlg','gcEqual',
@@ -129,28 +151,58 @@ export async function handle(request,env,asset,address='local'){
    const bucket=await digest(authMarker+':'+address+':'+Math.floor(now/600000))
    const locked=await sql('SELECT failures FROM login_limits WHERE bucket=?',bucket).first()
    if(locked?.failures>=25)return error(429)
-   const role=typeof username==='string'?username.trim().toLowerCase():''
-   const candidate=await digest(typeof password==='string'?password:'')
-   if(!secureCompare(candidate,roles.includes(role)?auth[role]:auth.student)||!roles.includes(role)){
+   const rejectLogin=async()=>{
      await DB.batch([sql('INSERT INTO login_limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET failures=failures+1',bucket,now+600000),log('-','login_failed')])
      return error(401)
    }
+   if(typeof password!=='string')return await rejectLogin()
+   const guest=username===undefined
+   const role=guest?'student':typeof username==='string'?username.trim().toLowerCase():''
+   if(!guest&&(!secureCompare(await digest(password),roles.includes(role)?auth[role]:auth.student)||!roles.includes(role)))return await rejectLogin()
    const device=parseCookie(request,prefix+'desk')
    const desk=/^[a-f0-9]{64}$/.test(device)?device:random()
    const actor=role[0]+(await digest(authMarker+':'+role+':'+desk)).slice(0,20)
-   const sid=random()
-   await DB.batch([...expiredCleanup(sql,now),sql('DELETE FROM access_sessions WHERE token=?',tokenHash),
-     sql('INSERT INTO access_sessions VALUES(?,?,?,?)',await digest(sid),actor,role+':'+authMarker,now+lifetime*1000),log(actor,'login')])
+   const sid=random(),session=await digest(sid)
+   let age=lifetime
+   if(guest){
+     const hash=await hashPassword(authMarker,password)
+     const pass=await sql('SELECT id,expires FROM classroom_passes WHERE password_hash=? AND auth_marker=? AND revoked=0 AND expires>? AND (one_use=0 OR uses=0)',hash,authMarker,now).first()
+     if(!pass)return await rejectLogin()
+     age=Math.min(lifetime,Math.ceil((pass.expires-now)/1000))
+     // The first read avoids cleanup work for invalid guesses. Only the transactional
+     // insert can grant access. Its predicate is rechecked against concurrent requests.
+     const granted='EXISTS (SELECT 1 FROM pass_sessions WHERE token=?)'
+     const [issued]=await DB.batch([
+       sql(`INSERT INTO pass_sessions(token,actor,pass_id,expires)
+         SELECT ?,?,id,MIN(expires,?) FROM classroom_passes
+         WHERE id=? AND revoked=0 AND expires>? AND (one_use=0 OR uses=0)`,
+         session,actor,now+lifetime*1000,pass.id,now),
+       sql('UPDATE classroom_passes SET uses=uses+1 WHERE id=? AND '+granted,pass.id,session),
+       sql('DELETE FROM access_sessions WHERE token=? AND '+granted,tokenHash,session),
+       sql('DELETE FROM pass_sessions WHERE token=? AND '+granted,tokenHash,session),
+       sql('INSERT INTO activity(created,actor,type,detail) SELECT ?,?,?,? WHERE '+granted,
+         now,actor,'login',JSON.stringify({passId:pass.id}),session),
+       ...expiredCleanup(sql,now)
+     ])
+     if(!issued.meta.changes)return await rejectLogin()
+   }else{
+     await DB.batch([...expiredCleanup(sql,now),sql('DELETE FROM access_sessions WHERE token=?',tokenHash),
+       sql('DELETE FROM pass_sessions WHERE token=?',tokenHash),
+       sql('INSERT INTO access_sessions VALUES(?,?,?,?)',session,actor,role+':'+authMarker,now+lifetime*1000),log(actor,'login')])
+   }
    const res=json({ok:true})
-   res.headers.append('Set-Cookie',cookie('orbit',sid,lifetime))
+   res.headers.append('Set-Cookie',cookie('orbit',sid,age))
    res.headers.append('Set-Cookie',cookie('desk',desk,30*86400))
    return res
  }
  if(get&&loginArt.test(path)){
    const file=await asset(path.slice(1))
+   if(file&&path.endsWith('.mp4'))return videoResponse(file,request.headers.get('range'))
    return file?response(file,200,path.endsWith('.woff')?'font/woff':'image/jpeg'):error(404)
  }
- const current=/^[a-f0-9]{64}$/.test(token)?await sql('SELECT actor,role FROM access_sessions WHERE token=? AND expires>?',tokenHash,now).first():null
+ const current=/^[a-f0-9]{64}$/.test(token)?await sql(`SELECT actor,role FROM access_sessions WHERE token=? AND expires>?
+   UNION ALL SELECT s.actor,'student:'||p.auth_marker FROM pass_sessions s JOIN classroom_passes p ON p.id=s.pass_id
+   WHERE s.token=? AND s.expires>? AND p.expires>? AND p.revoked=0`,tokenHash,now,tokenHash,now,now).first():null
  const home=['/','/index.html','/classroom-preview.html'].includes(path)
  if(!current||current.role.split(':')[1]!==authMarker){
    if(get&&home){
@@ -161,7 +213,7 @@ export async function handle(request,env,asset,address='local'){
  }
  const actor=current.actor,role=current.role.split(':')[0]
  if(path==='/api/logout'&&post){
-   await DB.batch([sql('DELETE FROM access_sessions WHERE token=?',tokenHash),log(actor,'logout')])
+   await DB.batch([sql('DELETE FROM access_sessions WHERE token=?',tokenHash),sql('DELETE FROM pass_sessions WHERE token=?',tokenHash),log(actor,'logout')])
    const res=json({ok:true})
    res.headers.append('Set-Cookie',cookie('orbit','',0))
    return res
@@ -171,11 +223,41 @@ export async function handle(request,env,asset,address='local'){
    return response(html.replace('/*SESSION_ROLE*/','window.classRole="'+role+'";window.classHost=window.classRole!=="student";'),200,'text/html; charset=utf-8')
  }
  if(get&&(scripts.test(path)||styles.test(path)||media.test(path))){
-   const mime={png:'image/png',jpg:'image/jpeg',css:'text/css',js:'text/javascript'}[path.split('.').pop()]
+   const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',css:'text/css',js:'text/javascript'}[path.split('.').pop()]
    const data=await asset(path.slice(1))
    return data?response(data,200,mime):error(404)
  }
  if(get&&path==='/api/me')return json({role,id:actor,name:nameFor(actor)})
+ if(path==='/api/passes'||path==='/api/passes/revoke'){
+   if(role!=='owner')return error(403)
+   if(get&&path==='/api/passes'){
+     const rows=await sql(`SELECT id,created,expires,one_use,uses,revoked FROM classroom_passes
+       WHERE auth_marker=? AND expires>? ORDER BY created DESC,rowid DESC`,authMarker,now-month).all()
+     return json({passes:rows.results.map(passView)})
+   }
+   if(!post)return error(405)
+   const body=await readJSON(request,1024)
+   if(path==='/api/passes/revoke'){
+     const {id}=body
+     if(!validID(id))return error(400)
+     const [result]=await DB.batch([
+       sql('UPDATE classroom_passes SET revoked=1 WHERE id=? AND auth_marker=?',id,authMarker),
+       sql('DELETE FROM pass_sessions WHERE pass_id=? AND EXISTS (SELECT 1 FROM classroom_passes WHERE id=? AND auth_marker=?)',id,id,authMarker),
+       sql('INSERT INTO activity(created,actor,type,detail) SELECT ?,?,?,? FROM classroom_passes WHERE id=? AND auth_marker=?',
+         now,actor,'pass_revoke',JSON.stringify({passId:id}),id,authMarker)
+     ])
+     return result.meta.changes?json({ok:true}):error(404)
+   }
+   const {minutes,oneUse}=body
+   if(!Number.isInteger(minutes)||minutes<1||minutes>10080||typeof oneUse!=='boolean')return error(400)
+   const password=newPassword(),id=random().slice(0,32),expires=now+minutes*60000
+   await DB.batch([
+     sql('INSERT INTO classroom_passes(id,auth_marker,password_hash,created,expires,one_use) VALUES(?,?,?,?,?,?)',
+       id,authMarker,await hashPassword(authMarker,password),now,expires,Number(oneUse)),
+     log(actor,'pass_create',null,null,{passId:id,minutes,oneUse})
+   ])
+   return json({password,pass:passView({id,created:now,expires,one_use:oneUse,uses:0,revoked:0})})
+ }
  if(path==='/api/events'&&post){
    const body=await readJSON(request,56000)
    if(!Array.isArray(body.events)||!body.events.length||body.events.length>24)fail(400)

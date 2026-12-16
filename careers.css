@@ -1,0 +1,45 @@
+#you{padding-top:22px}
+#you h1{max-width:none;font-size:clamp(34px,4.25vw,60px);margin:6px 0 0}
+#you .lead{font-size:17px;margin-top:9px;max-width:80ch;color:var(--ink2)}
+.missionPath{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,4vw,62px);align-items:center;margin:10px 0}
+.cycle{position:relative;aspect-ratio:600/480;isolation:isolate;container-type:inline-size;width:100%;max-width:580px;margin:auto;scroll-margin-top:90px}
+.cycle svg{position:absolute;inset:0;width:100%;color:var(--accent)}
+.cyclePoint{width:28%;display:grid;justify-items:center;position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;gap:1.1cqw;font-size:clamp(14px,3.1cqw,20px);font-weight:700;line-height:1.1;scroll-margin-top:100px}
+.cyclePoint img{width:17.5cqw;aspect-ratio:1;border-radius:50%;object-fit:cover;outline:2px solid var(--line);outline-offset:3px}
+.cyclePoint:nth-of-type(1){left:50%;top:17%}
+.cyclePoint:nth-of-type(2){left:86%;top:42%}
+.cyclePoint:nth-of-type(3){left:73%;top:82%}
+.cyclePoint:nth-of-type(4){left:27%;top:82%}
+.cyclePoint:nth-of-type(5){left:14%;top:42%}
+.cyclePoint:is([aria-pressed=true],:hover){color:var(--accent)}
+.cyclePoint:is([aria-pressed=true],:hover) img{outline:3px solid var(--accent);box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 15%,transparent)}
+.cyclePoint img[src$="/launch.jpg"],#stagePhoto[src$="/launch.jpg"]{object-position:38% 12%}
+.core{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:43%;font:700 clamp(15px,4.7cqw,30px)/1.08 var(--display);text-align:center;letter-spacing:-.01em;text-wrap:balance}
+.core small{display:block;font:700 clamp(9px,2cqw,13px)/1.1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.7cqw}
+.stageStory{background:var(--card);border-radius:15px;border:1px solid var(--line);overflow:hidden}
+#stagePhoto{display:block;width:100%;height:clamp(148px,21vh,235px);object-fit:cover;object-position:50% 37%}
+.stageStory>div{padding:18px 22px 20px}
+.stageStory h2{font-size:clamp(24px,2.3vw,34px);margin:7px 0}
+#stageText{color:var(--ink2);font-size:17px;line-height:1.42}
+#nextStage{margin-top:14px;color:var(--accent);border-color:var(--accent);padding:6px 14px}
+#nextStage:hover{background:var(--accent);color:var(--on-accent)}
+#jobPicker{border-top:1px solid var(--line);padding:17px 0 24px}
+#jobPicker h3{font:700 26px/1 var(--display)}
+#jobButtons{margin-top:13px;display:flex;gap:8px;flex-wrap:wrap}
+#jobButtons button{border:1px solid var(--line);border-radius:28px;background:var(--card);font-size:15px;padding:7px 14px;font-weight:600}
+#jobButtons button.related{border-color:var(--accent);color:var(--accent)}
+#jobButtons button:is(:hover,[aria-pressed=true]){color:var(--on-accent);background:var(--accent)}
+.creditLoop{color:var(--ink2);font-size:15px;padding:12px 0;border-top:1px solid var(--line)}
+.creditLoop summary{font-weight:600;color:var(--ink);cursor:pointer}
+#advice .perugia{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr;gap:20px;align-items:center}
+#advice .perugia figcaption{font-size:17px}
+@media(max-width:760px){
+ .missionPath{grid-template-columns:1fr;gap:8px;margin-top:15px}
+ .cycle{max-width:450px}
+ .stageStory>div{padding:16px}
+ #stagePhoto{height:154px}
+ #stageText{font-size:16px}
+ #jobButtons button{font-size:14px;padding:8px 10px}
+ #jobPicker{margin-top:20px}
+ #advice .perugia{grid-template-columns:1fr;gap:12px}
+}

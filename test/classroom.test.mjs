@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline'
+import { DatabaseSync } from 'node:sqlite'
+import { handle } from '../backend.mjs'
 
 const server = fileURLToPath(new URL('../classroom.mjs', import.meta.url))
 const id = () => randomBytes(16).toString('hex')
@@ -140,4 +142,138 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     assert.equal(count('range'), 1)
     assert.equal(count('logout'), 1)
   })
+
+  const passes = '/api/passes'
+  const revoke = passes + '/revoke'
+  const issue = oneUse => request(owner, passes, { minutes: 60, oneUse })
+  const redeem = (password, cookie = '', status = 200) => request(cookie, '/api/login', { password }, status)
+  const lookup = async id => (await request(owner, passes)).passes.find(p => p.id === id)
+  await t.test('only the owner can manage temporary passwords, with validated lifetimes', async () => {
+    for (const cookie of [host, students[1], '']) {
+      const status = cookie ? 403 : 401
+      await request(cookie, passes, undefined, status)
+      await request(cookie, passes, { minutes: 15, oneUse: false }, status)
+      await request(cookie, revoke, { id: id() }, status)
+    }
+    for (const minutes of [0, 10081, 2.5, '1']) {
+      await request(owner, passes, { minutes, oneUse: true }, 400)
+    }
+    await request(owner, passes, { minutes: 15, oneUse: 'false' }, 400)
+    await request(owner, revoke, { id: id() }, 404)
+    await redeem(accounts.student, '', 401)
+    assert.deepEqual(await request(owner, passes), { passes: [] })
+  })
+
+  await t.test('one-use passwords grant exactly one session under simultaneous logins', async () => {
+    const { pass, password } = await issue(true)
+    assert.match(password, /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/)
+    assert.equal(Date.parse(pass.expires) - Date.parse(pass.created), 3600000)
+    assert.deepEqual(await lookup(pass.id), pass)
+    await request('', '/api/login', { username: 'owner', password }, 401)
+    const attempts = await Promise.all(Array.from({ length: 8 }, () =>
+      fetch(new URL('/api/login', base), {
+        method: 'POST', headers: { 'X-Classroom': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      })
+    ))
+    assert.deepEqual(attempts.map(r => r.status).sort(), [200, 401, 401, 401, 401, 401, 401, 401])
+    const winner = attempts.find(r => r.ok)
+    const cookie = winner.headers.getSetCookie().map(c => c.split(';')[0]).join('; ')
+    await Promise.all(attempts.map(r => r.json()))
+    assert.equal((await lookup(pass.id)).uses, 1)
+    assert.equal((await request(cookie, '/api/me')).role, 'student')
+    await request(cookie, passes, undefined, 403)
+    await request(cookie, '/api/export', undefined, 403)
+    await redeem(password, cookie, 401)
+    await request(cookie, '/api/logout', {})
+    await request(cookie, '/api/me', undefined, 401)
+    await redeem(password, '', 401)
+  })
+
+  await t.test('shared passwords keep distinct student identities and revocation invalidates every session', async () => {
+    const { pass, password } = await issue(false)
+    const a = await redeem(password.toLowerCase().replaceAll('-', ' '))
+    const b = await redeem(password)
+    const who = await request(a, '/api/me')
+    assert.notEqual(who.id, (await request(b, '/api/me')).id)
+    const again = await redeem(password, a)
+    await request(a, '/api/me', undefined, 401)
+    assert.deepEqual(await request(again, '/api/me'), who)
+    await request(again, farms, { action: 'vote', id: id(), vote: 1 })
+    await stop()
+    await start()
+    assert.deepEqual(await request(again, '/api/me'), who)
+    assert.equal((await lookup(pass.id)).uses, 3)
+    await request(owner, revoke, { id: pass.id })
+    assert.equal((await lookup(pass.id)).revoked, true)
+    for (const cookie of [b, again]) await request(cookie, farms, undefined, 401)
+    await redeem(password, '', 401)
+    await request(host, farms)
+    const records = await request(owner, '/api/export')
+    assert.deepEqual(records.filter(e => e.detail.passId === pass.id).map(e => e.type),
+      ['pass_create', 'login', 'login', 'login', 'pass_revoke'])
+    for (const data of [records, await request(owner, passes)]) {
+      assert.ok(!JSON.stringify(data).includes(password))
+      assert.ok(!JSON.stringify(data).includes('password_hash'))
+    }
+  })
+
+  await t.test('expiry blocks new sign-ins and existing sessions before any cleanup runs', async () => {
+    const { pass, password } = await issue(false)
+    const cookie = await redeem(password)
+    // Move only this test pass into the past. The session itself remains unexpired.
+    const db = new DatabaseSync(join(dir, 'lab.sqlite'))
+    try {
+      const row = db.prepare('SELECT * FROM classroom_passes WHERE id=?').get(pass.id)
+      assert.match(row.password_hash, /^[a-f0-9]{64}$/)
+      assert.ok(!JSON.stringify(row).includes(password))
+      const session = db.prepare('SELECT expires FROM pass_sessions WHERE pass_id=?').get(pass.id)
+      assert.equal(session.expires, Date.parse(pass.expires))
+      db.prepare('UPDATE classroom_passes SET expires=? WHERE id=?').run(Date.now() - 10, pass.id)
+    } finally { db.close() }
+    await request(cookie, '/api/me', undefined, 401)
+    await redeem(password, '', 401)
+  })
+
+  await t.test('guest sign-ins require classroom headers and share the login rate limit', async () => {
+    const attempt = extra => fetch(new URL('/api/login', base), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...extra },
+      body: JSON.stringify({ password: 'invalid' })
+    })
+    for (const headers of [{}, { 'X-Classroom': '1', 'Sec-Fetch-Site': 'cross-site' }]) {
+      const response = await attempt(headers)
+      assert.equal(response.status, 403)
+      await response.json()
+    }
+    // Allow for a possible 10-minute window boundary during this test.
+    for (let i = 0; i < 52; i++) {
+      const response = await attempt({ 'X-Classroom': '1' })
+      await response.json()
+      if (response.status === 429) return
+      assert.equal(response.status, 401)
+    }
+    assert.fail('Invalid guest passwords did not trigger login throttling')
+  })
+})
+
+test('public login media support full and partial requests, other images require a session', async () => {
+  const data = Uint8Array.of(0, 1, 2, 3, 4, 5)
+  const auth = Object.fromEntries(['host', 'owner', 'student'].map(key => [key, id() + id()]))
+  const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
+  const get = (file, range) => handle(new Request('https://localhost/media/' + file,
+    { headers: range ? { Range: range } : {} }), env, () => data)
+  assert.equal((await get('orbit.jpg')).headers.get('Content-Type'), 'image/jpeg')
+  for (const name of ['careers.webp', 'other.mp4']) assert.equal((await get(name)).status, 401)
+  for (const [range, status, contentRange, bytes] of [
+    [null, 200, null, data], ['bytes=0-1', 206, 'bytes 0-1/6', data.slice(0, 2)],
+    ['bytes=2-', 206, 'bytes 2-5/6', data.slice(2)], ['bytes=-2', 206, 'bytes 4-5/6', data.slice(4)],
+    ['bytes=6-', 416, 'bytes */6', new Uint8Array()]
+  ]) {
+    const response = await get('orbit.mp4', range)
+    assert.equal(response.status, status)
+    assert.equal(response.headers.get('Content-Type'), 'video/mp4')
+    assert.equal(response.headers.get('Accept-Ranges'), 'bytes')
+    assert.equal(response.headers.get('Content-Range'), contentRange)
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes)
+  }
 })

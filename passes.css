@@ -1,0 +1,13 @@
+.password-desk{width:min(94vw,660px);max-height:90dvh;padding:clamp(16px,3vw,30px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.password-desk::backdrop{background:#020d19c9}
+.password-desk header,.password-desk form,.password-desk li,.password-desk #issued div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.password-desk h2{font-size:30px}
+.password-desk p,.password-desk ul{margin:10px 0;color:var(--ink2);font-size:15px}
+.password-desk ul{padding:0}
+.password-desk li{border-top:1px solid var(--line);padding:10px 0}
+.password-desk form{padding:14px 0 6px;align-items:end}
+.password-desk label{font-size:14px;font-weight:600;flex:1 1 155px}
+.password-desk select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:7px;display:block;margin-top:5px;padding:11px 5px;height:47px}
+.password-desk #issued{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:16px}
+.password-desk code{user-select:all;letter-spacing:.04em;font-size:clamp(16px,3vw,24px);color:var(--accent);margin-top:8px}
+.password-desk [role=status]{min-height:1.4em}

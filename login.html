@@ -142,10 +142,28 @@ dialog a{color:var(--accent)}
  .brand a{display:flex}.brand a span{font-size:0}.brand a span:before{content:"Sen";font-size:13px}.brand nav{gap:14px}
  .clean .foot{gap:4px}.foot{gap:9px}.foot>button .icon{display:none}
 }
-@media(max-width:365px){.brand a{display:none}.foot{gap:5px}.transport{gap:4px}.foot .circle{min-width:36px;padding:0 8px}}
+@media(max-width:430px){.brand a{display:none}.foot{gap:5px}.transport{gap:4px}.foot .circle{min-width:36px;padding:0 8px}}
+
+.solar #orbit{background:#030b15}
+.solar #orbit:after{display:none}
+.solar #passFilm{position:absolute;inset:0 auto 0 0;margin:auto;width:min(62%,calc(93% - 370px));height:auto;aspect-ratio:3/2;object-fit:contain;mask-image:linear-gradient(90deg,black 91%,transparent),linear-gradient(transparent,black 15%,black 80%,transparent);mask-composite:intersect}
+.solar #orbit{position:absolute}
+.solar .auth{justify-self:end;width:min(39vw,404px);border:1px solid #bdecff30;border-radius:26px;background:linear-gradient(145deg,#122236,#091523);padding:clamp(22px,2.6vw,40px);margin:24px 0}
+.solar .auth h1{font-size:clamp(29px,3.05vw,41px);margin:12px 0;letter-spacing:-.05em;white-space:normal}
+.solar h1 br{display:none}
+.solar .eyebrow{display:none}
+.solar .intro{font-size:15px}
+.solar form{margin-top:20px}
+@media(max-width:900px){
+ .solar .auth{min-width:0;justify-self:center;width:min(100%,405px);margin:0 0 20px}
+ .solar .access{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}
+ .solar .access:after{content:"";grid-row:2;width:min(100%,490px);aspect-ratio:1.54;justify-self:center}
+ .solar #passFilm{inset:calc(clamp(22px,4vh,54px) + 38px) 0 auto;width:min(100%,490px);mask-image:linear-gradient(transparent,black 14%,black 78%,transparent)}
+ .solar .auth h1{font-size:clamp(23px,7.1vw,36px)}
+}
 </style>
 </head>
-<body>
+<body class="solar">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -177,14 +195,14 @@ dialog a{color:var(--accent)}
     </header>
     <section class="auth" aria-labelledby="heading">
       <p class="eyebrow">Earth observation</p>
-      <h1 id="heading">Borrow a<br>satellite<span>.</span></h1>
+      <h1 id="heading">Borrow a <br>satellite<span>.</span></h1>
       <p class="intro" id="intro">Use the login details from your host.</p>
       <form method="post" autocomplete="off">
         <div class="field" id="userField">
           <label for="username">Username</label>
           <div class="input">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20c0-4 3-6 7.5-6s7.5 2 7.5 6"/></svg>
-            <input id="username" name="username" placeholder="Enter your username" autocapitalize="none" spellcheck="false" required disabled>
+            <input id="username" name="username" placeholder="Username" autocapitalize="none" spellcheck="false" required disabled>
           </div>
         </div>
         <div class="field">
@@ -218,7 +236,7 @@ dialog a{color:var(--accent)}
         <button id="swapFilm" title="Switch ISS film" aria-label="Switch to the sunrise film"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18M6 15a6 6 0 0 1 12 0M12 3v3M3 7l2 2M21 7l-2 2M6 21h12"/></svg><span>Sunrise</span></button>
         <button id="playFilm" class="circle" aria-label="Play video" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
         <div class="readout">
-          <span id="passName">Mediterranean at night</span>
+          <span id="passName">Solar scan · Mediterranean</span>
           <small>ISS &nbsp;·&nbsp; NASA Johnson Space Center</small>
         </div>
         <button id="clearView" class="circle" aria-label="View Earth without the sign-in form" aria-pressed="false" title="Hide sign-in form"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg><span>Back to sign in</span></button>
@@ -226,7 +244,7 @@ dialog a{color:var(--accent)}
     </footer>
   </div>
   <div id="orbit" aria-hidden="true">
-    <video id="passFilm" muted loop playsinline preload="none" poster="media/orbit.jpg"></video>
+    <video id="passFilm" muted loop playsinline preload="none" poster="media/solar-scan.jpg"></video>
   </div>
 </main>
 <dialog id="gallery" aria-labelledby="galleryTitle">
@@ -262,6 +280,7 @@ dialog a{color:var(--accent)}
     <p>Classmates can see the shared map labels and poll results. The activity log excludes passwords, free text and precise locations.</p>
   </div>
   <ul id="creditList">
+    <li>Solar scan · Illustrative beam over ISS Expedition 53 footage. Globe based on Natural Earth.</li>
     <li>ISS films · Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Cropped, slowed and edited from crew time-lapses. <a href="https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#BalearicSea-LakeTurkana_2018-03" target="_blank" rel="noopener noreferrer">Mediterranean at night · Expedition 53</a>. Sunrise uses  <a href="https://svs.gsfc.nasa.gov/30180/" target="_blank" rel="noopener noreferrer">Expedition 28</a> and <a href="https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#term3_iss_20130103" target="_blank" rel="noopener noreferrer">Expedition 34</a></li>
     <li>The Bahamas · NASA Blue Marble, via NASA GIBS.</li>
     <li>Wadi ad-Dawasir · Joshua Stevens, NASA Earth Observatory. ASTER data from NASA, METI, AIST, Japan Space Systems and the U.S./Japan ASTER Science Team. <a href="https://science.nasa.gov/earth/earth-observatory/desert-crops-thrive-as-the-aquifer-shrinks-145975/" target="_blank" rel="noopener noreferrer">View source</a></li>
@@ -288,31 +307,40 @@ dialog a{color:var(--accent)}
     playButton.setAttribute('aria-label',film.paused?'Play video':'Pause video')
     playButton.querySelector('path').setAttribute('d',film.paused?'M8 5v14l11-7z':'M6 5h3v14H6zm9 0h3v14h-3z')
   }
-  let night=true
-  $('#swapFilm').onclick=()=>{
-    night=!night
+  const films = [
+    ['solar-scan','Solar scan · Mediterranean','Solar scan'],
+    ['sunrise','Night into day','Sunrise'],
+    ['orbit','Mediterranean at night','Night']
+  ]
+  let current=0
+  function selectFilm(index){
+    current=index
+    const [name,label]=films[index]
+    const next=films[(index+1)%films.length][2]
+    document.body.classList.toggle('solar',index===0)
     film.pause()
     film.removeAttribute('src')
-    film.poster=night?'media/orbit.jpg':'media/sunrise.jpg'
+    film.poster='media/'+name+'.jpg'
     film.load()
     film.hidden=playButton.hidden=false
-    $('#passName').textContent=night?'Mediterranean at night':'Night into day'
-    $('#swapFilm span').textContent=night?'Sunrise':'Night'
-    $('#swapFilm').setAttribute('aria-label',night?'Switch to the sunrise film':'Switch to the night film')
+    $('#passName').textContent=label
+    $('#swapFilm span').textContent=next
+    $('#swapFilm').setAttribute('aria-label','Switch to '+next)
     playIfVisible()
   }
+  $('#swapFilm').onclick=()=>selectFilm((current+1)%films.length)
   function playIfVisible(){
     if(!wantsPlay || document.hidden || $('#gallery').open){film.pause(); return}
     if(!film.hasAttribute('src')){
-      film.src=night?'media/orbit.mp4':'media/sunrise.mp4'
-      if(!night)film.currentTime=1.2
+      film.src='media/'+films[current][0]+'.mp4'
+      if(current===1)film.currentTime=1.2
     }
     film.muted=true
-    film.defaultPlaybackRate=film.playbackRate=0.65
+    film.defaultPlaybackRate=film.playbackRate=current===0?1:0.65
     film.play().catch(syncButton)
   }
   film.onpause=film.onplay=syncButton
-  film.onerror=()=>{playButton.hidden=true;film.hidden=true}
+  film.onerror=()=>{playButton.hidden=true;film.hidden=current!==0}
   playButton.hidden=false
   playButton.onclick=()=>{wantsPlay=film.paused;playIfVisible()}
   document.addEventListener('visibilitychange',playIfVisible)
@@ -320,7 +348,10 @@ dialog a{color:var(--accent)}
   $('#showGallery').onclick=()=>{ $('#gallery').showModal(); playIfVisible() }
   $('#gallery').addEventListener('close',playIfVisible)
   const clearView=$('#clearView')
+  let restoreSolar=false
   const clean=on=>{
+    if(on && current===0){restoreSolar=true;selectFilm(2)}
+    else if(!on && restoreSolar){restoreSolar=false;selectFilm(0)}
     document.body.classList.toggle('clean',on)
     clearView.setAttribute('aria-pressed', String(on))
     clearView.title=on?'Back to sign in':'Hide sign-in form'
@@ -342,14 +373,14 @@ dialog a{color:var(--accent)}
   function switchMode(usePass,focus=true) {
     if(submit.disabled)return
     guest = usePass
-    $('#heading').innerHTML = guest ? 'Borrow a<br>satellite<span>.</span>' : 'Welcome<br>back<span>.</span>'
+    $('#heading').innerHTML = guest ? 'Borrow a <br>satellite<span>.</span>' : 'Welcome <br>back<span>.</span>'
     $('.auth').classList.toggle('registered',!guest)
     $('#intro').textContent = preview ? 'Design preview only. Use sample details.' : guest ? 'Enter the password your host shared with you.' : originalIntro
     $('#userField').hidden = username.disabled = guest
     $('#guestOption').hidden = guest
     $('#back').hidden = !guest
     $('#passwordLabel').textContent = guest ? 'Temporary password' : 'Password'
-    password.placeholder = guest ? 'Enter temporary password' : 'Enter your password'
+    password.placeholder = guest ? 'Class password' : 'Password'
     submit.firstElementChild.textContent = guest ? 'Join the lab' : 'Sign in'
     password.value = ''
     error.textContent = ''

@@ -16,7 +16,7 @@ const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.w
 const scripts=/^\/(?:qr|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes)\.js$/
 const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
-const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit|sunrise)\.jpg|(?:orbit|sunrise)\.mp4|DM-Sans-(?:400|700)\.woff)$/
+const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit|sunrise|solar-scan)\.jpg|(?:orbit|sunrise|solar-scan)\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){
  const bytes=file instanceof Uint8Array?file:new Uint8Array(file)
  const size=bytes.byteLength,headers={'Accept-Ranges':'bytes'}

@@ -339,7 +339,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="polls.css"><link rel="stylesheet" href="classroom-ui.css">
-<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="contributors.css"><link rel="stylesheet" href="forest.css"><link rel="stylesheet" href="prism.css"><link rel="stylesheet" href="drought.css"><link rel="stylesheet" href="hazards.css"><style>.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
+<link rel="stylesheet" href="careers.css"><link rel="stylesheet" href="passes.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="contributors.css"><link rel="stylesheet" href="forest.css"><link rel="stylesheet" href="prism.css"><link rel="stylesheet" href="drought.css"><link rel="stylesheet" href="hazards.css"><style>@media(max-width:900px){
+ body[data-step="4"] #lab .stage{position:static}
+}
+#kmBtn{scroll-margin-top:100px}
+.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
 <body>
 
 <header class="top">
@@ -677,7 +681,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <label>Use labels from <select id="baseline"></select></label>
 <details class="optional-lab"><summary>Model settings</summary>
 <div class="row"><label>Model <select id="gcAlg" aria-label="Algorithm"><option value="rf">Random forest</option><option value="lin">Logistic regression</option><option value="nn">Neural network</option></select></label><label><input type="checkbox" id="gcEqual"> Match sample sizes between models</label></div>
-<p class="small">For each category, both models use the smaller number of available examples. For example, if you marked 20 water pixels and the class marked 80, each model uses 20 water pixels.</p></details><button class="btn go" id="gcCompare">Train both models</button></div><p id="gcCompareStatus" class="small" role="status"></p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
+<p class="small">For each category, both models use the smaller number of available examples. For example, if you marked 20 water pixels and the class marked 80, each model uses 20 water pixels.</p></details><button class="btn go" id="gcCompare">Train both models</button><p id="gcCompareStatus" class="small" role="status"></p><div class="gc-maps" id="gcMaps" hidden><figure><canvas id="gcMapA" width="128" height="128"></canvas><figcaption id="gcCapA"></figcaption></figure><figure><canvas id="gcMapB" width="128" height="128"></canvas><figcaption id="gcCapB"></figcaption></figure></div>
 </div>
         <div class="box" id="learners" hidden>
           <h3>Same examples, three kinds of learner</h3>
@@ -2467,7 +2471,15 @@ function init(){
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };
   $("#zOut").onclick=zoomOut;
   document.addEventListener("keydown",e=>{ if(e.key==="Escape" && S.zoomPick){ S.zoomPick=false; syncZoom(); } });
-  $("#kmBtn").onclick=()=>{ S.groups=!S.groups; syncGroups(); render(); };
+  $("#kmBtn").onclick=()=>{
+    S.groups=!S.groups
+    syncGroups()
+    render()
+    const map=$("#view"), rect=map.getBoundingClientRect()
+    if(rect.bottom>innerHeight||rect.top<$(".top").getBoundingClientRect().bottom){
+      map.scrollIntoView({block:"center",behavior:"instant"})
+    }
+  };
   $("#eyeBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setEye(b.dataset.eye); });
 
   let painting=false, raf=0;

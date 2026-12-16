@@ -59,7 +59,7 @@ The first command generates three random passwords once in `~/.satellite-classro
 
 ## Link from a personal site
 
-Copy the entire [animated button](extras/satellite-lab-button.html) into your page and change `/satellite-lab/` to the HTTPS URL of the protected classroom. The animation is inline SVG and CSS. It needs no background video, credentials, or external scripts. It stops after three passes and respects reduced motion.
+Copy the entire [animated button](extras/satellite-lab-button.html) into your page and change `/satellite-lab/` to the HTTPS URL of the protected classroom. The animation is inline SVG and CSS. It needs no background video, credentials, or external scripts. It repeats every ten seconds and respects reduced motion.
 
 **Request a temporary password** opens a draft addressed to the contact listed on [Ehsan’s website](https://www.ehsanjalilvand.com/home). To change the recipient, edit the `mailto:` link in `login.html`. The organizer decides who receives a password and issues it in **Guest passwords**.
 

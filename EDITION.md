@@ -2,7 +2,7 @@
 
 **Try this opening with the room.** Let the Earth move for a few seconds with the login controls hidden. Ask “If I gave you this view for one orbit, what would you look for?” Follow the ray through the eye, the camera and the satellite. Then show the circles in Nebraska. Let someone pick a field before sliding the infrared image across it. Save the view. Come back to that prediction at the end.
 
-This guide follows the protected classroom on the `geoclub-spectral-iss` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The original public demo in `index.html` is unchanged.
+This guide follows the protected classroom on the `geoclub-spectral-iss` branch. [Run a rehearsal or set up a class](CLASSROOM.md). The public demo in `index.html` uses the same eye and Landsat 9 comparison.
 
 ## From the first orbit to a question
 
@@ -44,11 +44,17 @@ The seven short investigations go from a prediction to the relevant observation.
 | Your views | **Keep this view** saves one image per mission in the open page. Save again to replace it. Open **Advice → Your views** to remove a snapshot or print a PDF with the question and map credits. Save before reloading or closing the page. |
 | Privacy and access | The server can record which control was used. The question and saved images stay in the page. Shared labels and votes remain visible to signed-in participants. Only the owner manages passes and exports activity. [Read the retention and access details](CLASSROOM.md). |
 
+## Your eye vs. Landsat 9
+
+Start with band 5. Healthy leaves reflect strongly in the near infrared. Ask why plants look red when this band supplies the red channel. Select band 8 to compare its wide wavelength range with the narrower green and red bands. Try bands 10 and 11 to explore heat emitted by the surface.
+
+The three panels have separate linear wavelength scales. Use **All 11 bands** for wavelength ranges and native pixel sizes from [USGS, table 1](https://pubs.usgs.gov/fs/2019/3008/fs20193008.pdf#page=2). The rainbow marks the [typical range of human vision](https://science.nasa.gov/ems/09_visiblelight/). The map activities retain their original satellite data and credits.
+
 ## Opening film
 
 The background uses a single continuous portion of [Balearic Sea to Lake Turkana](https://eol.jsc.nasa.gov/videos/crewearthobservationsvideos/WesternEurope.htm#:~:text=Balearic%20Sea%20to%20Lake%20Turkana) from ISS Expedition 53, December 6, 2017. It is cropped, color adjusted, temporally filtered and motion-interpolated to 60 frames per second at 1600 × 900. It runs at a constant 0.19 times the source time-lapse speed for 30 seconds. The horizontal pan is also linear.
 
-The S separates into three bands. The double L deploys into angled solar arrays before the instrument draws a line across the ground. The colored swath follows the terrain using an estimated motion field. The palette encodes image brightness, with no measured spectral values or claim of an actual instrument footprint. The white wordmark holds for five seconds. After three passes it stays white until replay. Reduced motion starts with a still frame.
+The S separates into three bands. The double L deploys into angled solar arrays before the instrument draws a line across the ground. The colored swath follows the terrain using an estimated motion field. The palette encodes image brightness, with no measured spectral values or claim of an actual instrument footprint. The white wordmark holds for five seconds. The video and logo loop together after 30 seconds. The film fades through the dark sky at the cut. Pause freezes both layers and Replay restarts them. Reduced motion starts with a still frame.
 
 ### Gallery credits
 

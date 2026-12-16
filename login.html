@@ -215,7 +215,7 @@ main,#scene{overflow:clip}
 </defs></svg>
 <main>
  <div id="scene" aria-hidden="true">
-  <div class="film"><video id="pass" poster="media/orbit.jpg" src="media/orbit.mp4" muted playsinline preload="auto"></video></div>
+  <div class="film"><video id="pass" poster="media/orbit.jpg" src="media/orbit.mp4" muted loop playsinline preload="auto"></video></div>
   <svg id="stars"></svg><div class="shade"></div>
  </div>
  <header class="top">
@@ -259,7 +259,7 @@ main,#scene{overflow:clip}
   </button>
   <div class="controls">
    <div class="buttons">
-    <button id="replay" aria-label="Replay intro" title="Replay the three passes"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 8M4 4v6h6"/></svg>Replay</button>
+    <button id="replay" aria-label="Replay intro" title="Restart the video and logo"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 8M4 4v6h6"/></svg>Replay</button>
     <button class="circle" id="motion" aria-label="Pause motion" title="Pause motion"><svg class="icon"><use href="#pause"/></svg></button>
    </div>
   </div>
@@ -404,8 +404,13 @@ function stars(w,h){
  return `<defs>${radial('stardust',[[0,'#c2edff',.46],[1,'#6ab9ff',0]])}</defs>${shapes}`;
 }
 // Keep the video, motion field and camera pan on one constant timebase.
-const LIMIT=30, CYCLE=10;
+const FILM_LENGTH=30, CYCLE=10;
 const sourceTime=t=>.19*t;
+// Dip to the dark sky at the cut, with the logo and controls kept bright.
+// Never mix the city lights of two different places.
+function filmOpacity(t,wrapped) {
+ return (wrapped?ease(t,0,.52):1)*(1-ease(t,FILM_LENGTH-.52,FILM_LENGTH));
+}
 const pos=(x,y)=>`translate(${round(x)} ${round(y)})`;
 const clone=(id,transform='',opacity=1)=>`<use xlink:href="#${id}" transform="${transform||'translate(0 0)'}" opacity="${round(opacity)}"/>`;
 const glyph=(l,x)=>`<path transform="translate(${x} 0)" d="${lettering[l]}"/>`;
@@ -492,11 +497,11 @@ function word(g) {
   <g transform="${pos(right,0)}">${rightText}${letter(369)}<ellipse cx="426.45" cy="-106.25" rx="15.2" ry="14" fill="white" opacity="${round(1-d)}"/>${swipe("right",right)}</g></g>`;
  if(d>0) {
    // Fold the arrays about the truss, then pitch them toward the light.
-   // The dark edges, foreshortening and reflective faces give the wings depth.
+   // Each panel leans to the left at the top, with a level crossbar.
    const tilt=ease(p,1.13,1.78)*(1-ease(p,4.31,4.9));
-   const shift=18+16*d, f=.55+.45*d-.065*tilt;
+   const shift=18+16*d, f=.55+.45*d;
    const wingTransform=side=>pos(side*shift,-56)+
-     ' skewX('+round(-16.5*tilt)+') skewY('+round(6*tilt)+') scale('+round(f)+' '+round(1-.045*tilt)+') translate(0 56)';
+     ' skewX('+round(15*tilt)+') scale('+round(f)+' 1) translate(0 56)';
    art+=`<g transform="${pos(g.x,0)}">
     ${clone('core',`translate(0 -56) scale(${round(.13+.87*d)}) translate(0 56)`,d)}
     ${[-1,1].map(side=>clone('bank',wingTransform(side),ease(d,.04,.85))).join('')}
@@ -525,9 +530,9 @@ function filmBox(width,height,stacked,cinema){
  const fw=fh*ratio;
  return {fw,fh,top:height*limb-fh*.19,base:(width-fw+move)*.5,move};
 }
-function filmLeft(box,t){return box.base-box.move*t/LIMIT}
+function filmLeft(box,t){return box.base-box.move*t/FILM_LENGTH}
 function sequence(t,box){
- const p=t>=LIMIT?5:t%CYCLE, d=ease(p,.93,1.74)*(1-ease(p,4.31,5));
+ const p=t%CYCLE, d=ease(p,.93,1.74)*(1-ease(p,4.31,5));
  const beam=ease(p,1.79,2.04)*(1-ease(p,4.13,4.47));
  const alpha=ease(p,1.93,2.12)*(1-ease(p,4.38,4.99));
  const g={p,d,beam,alpha,x:368.825+3.5*d,globeX:431.45+27*d,globeY:-106.2-d*5,globeR:14.4+6.1*d};
@@ -597,7 +602,7 @@ const vid=$('#pass'), globe=$('#globe'), drawGlobe=createGlobe(globe), tile=$('#
 const ctx=tile.getContext('2d');
 const hero=$('#logo'), section=$('main'), motion=matchMedia('(prefers-reduced-motion: reduce)');
 const label=(b,t)=>{b.title=t;b.setAttribute('aria-label',t)};
-let run=!motion.matches, elapsed=run?0:30, last=0, request=0, box, cached=null, lastBeam='', failed=Boolean(vid.error), videoTick=false;
+let run=!motion.matches, elapsed=0, still=motion.matches, wrapped=false, last=0, request=0, box, cached=null, lastBeam='', failed=Boolean(vid.error), videoTick=false;
 const visible=()=>!document.hidden&&!$('dialog[open]');
 // Color just the observed patch. Keep texture sampling on the compositor,
  // without a synchronous pixel readback in the animation loop.
@@ -625,7 +630,8 @@ function paintStrip(g,left) {
 }
 function paint(){
  if(!box)return;
- const g=sequence(elapsed,box);
+ const g=sequence(still?5:elapsed,box);
+ filmNode.style.opacity=still||failed?1:filmOpacity(elapsed,wrapped);
  const left=filmLeft(box.film,elapsed);
  filmNode.style.transform=`translate3d(${left}px,${box.film.top}px,0)`;
  paintStrip(g,left);
@@ -660,10 +666,13 @@ function schedule(){
 }
 function tick(now,meta){
  if(!run||!visible())return;
- if(failed)elapsed=Math.min(LIMIT,elapsed+(last?(now-last)/1000:0));
- else elapsed=vid.ended?LIMIT:Math.min(LIMIT,meta?.mediaTime??vid.currentTime);
+ // Follow the decoded frame across the video's native loop. On a failed
+ // download the same 30-second clock still runs over the poster.
+ const time=failed?elapsed+(last?(now-last)/1000:0):(meta?.mediaTime??vid.currentTime);
+ const next=time%FILM_LENGTH;
+ if(next<elapsed-1)wrapped=true;
+ elapsed=next;
  last=now;paint();
- if(elapsed>=LIMIT-.001){run=false;sync();return}
  schedule();
 }
 function sync(){
@@ -672,8 +681,7 @@ function sync(){
    request=0;
  }
  last=0;
- const done=elapsed>=LIMIT-.001;
- label($('#motion'),done?'Play again':run?'Pause motion':'Play motion');
+ label($('#motion'),run?'Pause motion':'Play motion');
  $('#motion use').setAttribute('href',run?'#pause':'#play');
  if(!run||!visible()){vid.pause();return}
  vid.muted=true;vid.playbackRate=1;
@@ -684,11 +692,11 @@ function sync(){
  schedule();
 }
 function replay(){
- elapsed=0;run=true;
+ elapsed=0;still=false;wrapped=false;run=true;
  if(vid.readyState)vid.currentTime=0;
  paint();sync();
 }
-$('#motion').onclick=()=>{if(elapsed>=LIMIT-.001)return replay();run=!run;sync()};
+$('#motion').onclick=()=>{if(still)return replay();run=!run;sync()};
 $('#replay').onclick=replay;
 $('#expand').onclick=()=>{
  const on=section.classList.toggle('cinema');
@@ -699,7 +707,8 @@ $('#expand').onclick=()=>{
 vid.addEventListener('loadedmetadata',layout);
 vid.addEventListener('loadeddata',paint);
 vid.addEventListener('error',()=>{failed=true;sync()});
-vid.addEventListener('ended',()=>{elapsed=LIMIT;run=false;paint();sync()});
+// Some mobile players can still emit ended when returning from fullscreen.
+vid.addEventListener('ended',()=>{if(run){wrapped=true;elapsed=0;vid.currentTime=0;paint();sync()}});
 
 $('#clipLink').href=vid.src;
 const film=vid,form=$('#login'),username=$('#username'),password=$('#password');
@@ -792,7 +801,7 @@ for(const shot of all('.shot'))shot.onclick=()=>{
 };
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
-motion.addEventListener('change',()=>{if(motion.matches){run=false;elapsed=LIMIT;sync();paint()}else replay()});
+motion.addEventListener('change',()=>{if(motion.matches){run=false;still=true;wrapped=false;elapsed=0;sync();if(vid.readyState)vid.currentTime=0;paint()}else replay()});
 document.addEventListener('keydown',e=>{
  if(!visible()||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='Escape'&&section.classList.contains('cinema'))$('#expand').click();

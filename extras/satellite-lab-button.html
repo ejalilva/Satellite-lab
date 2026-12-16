@@ -27,7 +27,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .sl-lab-link .sl-lab-arrow { transition: transform .2s ease-out; }
     .sl-lab-link:is(:hover,:focus-visible) .sl-lab-arrow { transform: translate(2px,-2px); }
-    .sl-lab-link .sl-lab-word [class] { animation: 10s ease-in-out 3; }
+    .sl-lab-link .sl-lab-word [class] { animation: 10s ease-in-out infinite; }
     .sl-lab-link .sl-lab-word .sl-s { animation-name: sl-lab-s; }
     .sl-lab-link .sl-lab-word .sl-spectrum { animation-name: sl-lab-spectrum; }
     .sl-lab-link .sl-lab-word .sl-left { animation-name: sl-lab-left; }
@@ -49,7 +49,7 @@
   @keyframes sl-lab-station {
     0%,10%,50%,100% { opacity: 0; transform: scaleX(.56); }
     15% { opacity: 1; }
-    18%,43% { opacity: 1; transform: skewX(-15deg) scaleY(.94); }
+    18%,43% { opacity: 1; transform: skewX(15deg); }
   }
   @keyframes sl-lab-scan {
     0%,19%,44%,100% { opacity: 0; transform: scaleY(.05); }

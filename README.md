@@ -18,7 +18,8 @@ ends on careers.
 
 The files:
 
-- `index.html`: the lab.
+- `index.html` contains the demo.
+- `landsat9.js` draws the interactive eye and satellite comparison in both versions of the lab.
 - `photos/` (included): copies of the three opening photos, see "The opening photos" below.
 - `advice.html`: four pieces of career advice for students to read later, each with a
   picture or a video. The last screen of the lab links to it. Edit the wording directly in
@@ -31,12 +32,12 @@ There is nothing to build or install.
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `satellite-lab`.
-2. Upload `index.html`, `advice.html` and `nisar-data.js` (Add file, Upload files, Commit).
+2. Upload `index.html`, `landsat9.js`, `advice.html` and `nisar-data.js` (Add file, Upload files, Commit).
 3. Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
 
 After a minute the page is at `https://YOUR-USERNAME.github.io/satellite-lab/`.
 To put it on an existing site instead, copy `index.html` there under any name, for example
-`lab.html`.
+`lab.html`. Keep `landsat9.js` alongside it.
 
 You can also open `index.html` by double-clicking it. It needs an internet connection either way.
 

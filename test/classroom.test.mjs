@@ -75,10 +75,12 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
       assert.match(html, /id="userField" hidden/)
       assert.match(html, /id="password" name="password" type="password"/)
       assert.match(html, /Request a temporary password/)
+      assert.match(html, /<video id="pass"[^>]*\bloop\b/)
+      assert.doesNotMatch(html, /data-landsat9|landsat9\.js/)
       assert.equal(html.match(/class="shot"/g)?.length, 4)
       assert.doesNotMatch(html, /Continue as guest|sunrise|id="swath"|window\.classRole|lessons\.js/i)
     }
-    for (const path of ['/lessons.js','/api/me','/api/export','/lab.html','/lab.css','/media/careers.webp','/schema.sql','/classroom.mjs']) {
+    for (const path of ['/lessons.js','/landsat9.js','/api/me','/api/export','/lab.html','/lab.css','/media/careers.webp','/schema.sql','/classroom.mjs']) {
       assert.equal((await fetch(new URL(path, base))).status, 401, path)
     }
   })
@@ -211,7 +213,13 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     const a = await redeem(password.toLowerCase().replaceAll('-', ' '))
     const b = await redeem(password)
     const home = async cookie => (await fetch(new URL('/', base), {headers:{cookie}})).text()
-    assert.match(await home(b), /window\.classRole="student"/)
+    const classroom = await home(b)
+    assert.match(classroom, /window\.classRole="student"/)
+    assert.match(classroom, /<script src="landsat9\.js">/)
+    const spectrum = await fetch(new URL('/landsat9.js', base), {headers:{cookie:b}})
+    assert.equal(spectrum.status, 200)
+    assert.match(spectrum.headers.get('content-type'), /javascript/)
+    assert.match(await spectrum.text(), /Your eye vs\. Landsat 9/)
     const who = await request(a, '/api/me')
     assert.notEqual(who.id, (await request(b, '/api/me')).id)
     const again = await redeem(password, a)
@@ -306,7 +314,7 @@ test('public login media support full and partial requests, other images require
 test('classroom scripts and styles stay behind sign-in', async () => {
   const auth = Object.fromEntries(['host', 'owner', 'student'].map(key => [key, id() + id()]))
   const env = { DB: {}, CLASSROOM_AUTH: JSON.stringify(auth) }
-  for (const path of ['edition.css', 'edition.js', 'lessons.js', 'observations.js', 'hazards.js', 'drought.js', 'prism.js', 'contributors.js', 'presenter.js', 'forest.css']) {
+  for (const path of ['edition.css', 'edition.js', 'landsat9.js', 'lessons.js', 'observations.js', 'hazards.js', 'drought.js', 'prism.js', 'contributors.js', 'presenter.js', 'forest.css']) {
     const response = await handle(new Request('https://localhost/' + path), env, () => 'protected content')
     assert.equal(response.status, 401, path)
   }

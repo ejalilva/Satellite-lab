@@ -227,3 +227,22 @@ body[data-step="7"]>footer{display:none}
 #fieldPoll,#thresholdPoll{min-width:0;margin:10px 0}
 :is(#fieldPoll,#thresholdPoll) button{cursor:pointer;font-size:16px}
 :is(#fieldPoll,#thresholdPoll) button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--choice)}
+
+/* Short classroom demonstrations */
+.lightDemo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px 4px;margin:14px 0;font-size:clamp(13px,1.4vw,16px);font-variant-numeric:tabular-nums}
+.lightDemo strong{color:var(--accent)}
+.labSketch{margin:14px 0 8px}
+.labSketch svg{display:block;width:100%;max-width:490px;border-radius:12px;background:#f4f8fb;margin:10px auto;font:14px var(--body)}
+.labSketch svg text{font-family:var(--body)}
+.labSketch small{display:block;margin-top:8px;color:var(--ink2)}
+.labSketch button,#farmWater,#afterTraining,#toStorage{margin:10px 0}
+.patchBars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.patchBars p{margin:6px 0}
+.labTrack,.energyTrack{width:100%;background:var(--line);border-radius:4px;overflow:hidden}
+.labTrack i,.energyTrack i{display:block;height:12px;background:#209567}
+.etReveal .labTrack i,.energyTrack i{background:#2583cc}
+.energyTrack{background:#ed993d}
+.energyTrack i{height:20px}
+#fieldStage .obsCrops span{margin:auto}
+#fieldStage .etReveal{font-size:14px}
+#fieldStage details.etReveal summary{cursor:pointer}

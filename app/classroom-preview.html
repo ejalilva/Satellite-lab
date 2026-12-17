@@ -591,9 +591,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div class="panel">
       <div class="collectView" id="collectView" hidden>
         <button class="btn sm" id="collect" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg> Keep this view
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg> Save map to Advice
         </button>
-        <span id="captureMessage" role="status">For the final discussion</span>
+        <span id="captureMessage" role="status">This tab only · One map per mission</span>
       </div>
       <article data-step="1" hidden>
         <p class="kick" id="tag1"></p>
@@ -647,6 +647,18 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <p>Leaves absorb red light and scatter near infrared (NIR). NDVI measures that contrast. Dividing the difference by the sum lets us compare bright and dim views.</p>
         </details>
         <p id="measureText"></p>
+        <details class="optional-lab" id="whyDivide">
+ <summary>Why divide by the sum?</summary>
+ <p>Imagine the same leaf under dimmer light. What if both signals drop by half?</p>
+ <div class="lightDemo">
+ <b>Signal</b><b>Bright</b><b>Dim</b>
+ <span>Near infrared</span><span>50</span><span>25</span>
+ <span>Red</span><span>10</span><span>5</span>
+ <span>Difference</span><span>40</span><span>20</span>
+ <strong>NDVI</strong><strong>40/60 ≈ 0.67</strong><strong>20/30 ≈ 0.67</strong>
+ </div>
+ <p>The gap shrank, but it is still two thirds of the total. Dividing cancels a shared brightness change. Real shadows can change the two bands differently.</p>
+</details>
         <div id="farmScores" class="box" hidden>
           <h3>Two pixels from the original fields</h3>
           <div id="fieldScores"></div>
@@ -658,11 +670,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <span>&divide;</span><span>(</span>sum of the two<span>)</span>
         </div>
         <p class="small" id="idxSay" style="margin-top:8px"></p>
-        <details class="indexGuide"><summary>Why change the bands?</summary>
+        <details class="indexGuide"><summary>Same formula, different question</summary>
           <p><b>NDVI · vegetation</b> compares near infrared with red. A high score suggests green leaves. It cannot tell us who watered them.</p>
           <p><b>MNDWI · open water</b> compares green with shortwave infrared (SWIR 1). Water absorbs much of the infrared. Check shadows and wet soil too.</p>
           <p><b>NBR · fire</b> compares near infrared with SWIR 2. Look for a drop in NBR after a fire. A single low value can also mean bare soil.</p>
-          <p><b>NDCI · pigments</b> compares the red edge with red over likely water pixels. A higher value can be a chlorophyll clue. The PACE mission uses a separate ocean color product.</p>
+          <p><b>NDCI · pigments</b> compares the red edge with red over likely water pixels. A higher value can be a clue to chlorophyll a in water. The PACE mission uses a separate ocean color product.</p>
           <p class="small">Each score is the difference divided by the sum. We skip pixels with a near-zero sum because tiny errors would dominate the score.</p>
         </details>
         <div class="box">
@@ -690,6 +702,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <p class="small" id="thresholdTotal"></p><p class="small" id="thresholdStatus" role="status"></p>
           <details><summary>Where could your rule go wrong?</summary><p id="thresholdDiscussion"></p></details>
         </section>
+        <button type="button" class="btn sm" id="farmWater">Same green, different water use? · OpenET →</button>
         <p class="pnote">Let them move the line and disagree about where it belongs. That disagreement is why the next step exists.</p>
       </article>
 
@@ -721,7 +734,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <div class="gc-metrics"><div><b id="gcTotal">0</b>Combined pixels</div><div><b id="gcContributors">0</b>Contributors</div><div><b id="gcConflicts">0</b>Unresolved ties</div></div><div id="gcProgress" class="gc-progress"></div><p id="gcSaved" class="connection small" role="status">Local data only.</p>
 <div class="row"><button class="btn sm" id="gcExport" hidden>Export class labels</button><button class="btn sm" id="gcReset" hidden>Clear my labels</button></div><p class="small">Each student gets one label per pixel. The most common label wins. Ties stay out of training until someone breaks the tie.</p></div>
 
-                <p class="ask" id="teachHint"></p>
+                <button type="button" class="btn sm" id="afterTraining">How much water did the crops use? · OpenET →</button>
+        <p class="ask" id="teachHint"></p>
 <div class="gc-panel" id="gcCompareBox" hidden><h3>Does sharing labels change the map?</h3>
 <p class="small">Compare one person’s labels with everyone’s combined. Two people need to paint the same two categories.</p>
 <label>Use labels from <select id="baseline"></select></label>
@@ -736,6 +750,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
             <button class="btn sm" data-kind="rf" aria-pressed="false">Random forest</button>
             <button class="btn sm" data-kind="nn" aria-pressed="false">Neural network</button>
           </div>
+          <div id="modelSketch" class="labSketch"></div>
           <p class="small" id="kindSay" style="margin-top:8px"></p>
           <div class="row"><button class="btn sm" id="cmpBtn">Compare all three</button></div>
           <div class="thumbs" id="thumbs" hidden>
@@ -1426,6 +1441,7 @@ function indexShare(img){
 function updateIndex(){
   const img=curImg(), ix=S.ix; if(!img || !ix || S.step!==3) return;
   const farmNDVI=S.id==='farms' && ix.key==='ndvi'
+  $("#whyDivide").hidden=ix.key!=="ndvi"
   $("#farmScores").hidden=!farmNDVI
   $("#thresholdVote").hidden=!farmNDVI || ix.dir!=='above'
   if(farmNDVI && S.scene._after){
@@ -1698,9 +1714,9 @@ const LEARN={
   }
 };
 const KINDS={
-  lin:{name:"Linear model",  say:"One straight dividing rule per label, drawn through the nine colors. Quick, easy to explain, and it gets by on few examples. It can't learn a rule with a twist in it, such as bright in infrared unless also bright in blue."},
-  rf: {name:"Random forest", say:"Twenty decision trees, each asking yes-or-no questions about the colors, and then they vote. It can learn twisty rules, and a few wrong labels rarely swing the vote. It can also memorize: matching 100% of your examples does not mean the map is right."},
-  nn: {name:"Neural network",say:"A small neural network learns nonlinear relationships. In the classroom comparison it uses the same nine spectral bands as the other models; elsewhere this lab also provides neighboring-pixel statistics. It usually wants more examples, and wrong labels can mislead it."}
+  lin:{name:"Linear model",say:"In the lab, each class gets a weighted score from nine bands. The highest score wins. With two bands the boundary between two scores is a straight line."},
+  rf:{name:"Random forest",say:"The lab grows 20 trees. Each can ask up to nine questions along a path. The label with the most votes wins."},
+  nn:{name:"Neural network",say:"Our classroom model combines nine bands in 16 hidden units. Each unit passes on a signal when its weighted sum plus a bias is positive. Training adjusts the connections to improve predictions."}
 };
 function stamped(L,sm){ const m=L.model(); m.v=++MODEL_V; m.fit=Math.round(L.match()*100); m.n=sm.n; m.total=sm.total; return m; }
 function trainQuietly(kind,sm){ const L=LEARN[kind](sm); for(let r=0;r<L.rounds;r++) L.step(r); return stamped(L,sm); }
@@ -1809,6 +1825,10 @@ function syncCompare(){
   box.hidden=!any; if(!any) return;
   $$("#kindBtns button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.kind===S.kind)); b.disabled=S.training; });
   $("#kindSay").textContent=KINDS[S.kind].say;
+  if($("#modelSketch").dataset.kind!==S.kind){
+    $("#modelSketch").dataset.kind=S.kind
+    explainLearner(S.kind)
+  }
   const full=S.cmp && !S.dirty && Object.keys(KINDS).every(k=>S.models[k]);
   $("#thumbs").hidden=!full; $("#stressBox").hidden=!full; $("#cmpBtn").hidden=full; $("#cmpBtn").disabled=S.training;
   ["stFew","stBad","stOff"].forEach(id=>{ $("#"+id).disabled=S.training; });
@@ -2180,6 +2200,7 @@ function setStep(n, quiet){
   $("#missionActions").hidden=short||farm
   $("#standardVote").hidden=farm
   $("#fieldVote").hidden=!farm
+  $("#farmWater").hidden=$("#afterTraining").hidden=!farm
   $("#farmLight").hidden=$("#farmAI").hidden=!farm
   $("#lensTitle").textContent=farm?'What can the satellite see?':'Change the lens'
   if(farm && n===4){
@@ -2214,7 +2235,7 @@ function setStep(n, quiet){
   $('.stage .under').hidden=focusedStage
   S.step=n; S.zoomPick=false;
   $("#collectView").hidden=!(missions[S.id]&&n>0&&n<=4)
-  $("#captureMessage").textContent="For the final discussion"
+  $("#captureMessage").textContent="This tab only · One map per mission"
   document.body.dataset.route = n===0?'home':n>=6?'end':short?'observation':'optical'
   document.body.dataset.step = n
   $("#measureDemo").open=false
@@ -2550,6 +2571,7 @@ function init(){
   $("#cmpBtn").onclick=compareAll;
   $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
   $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; if(GC.maps[GC.who].size&&!confirm('Clear your own labels for this scene?'))return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#farmWater").onclick=$("#afterTraining").onclick=()=>start("et",1)
   $("#trainBtn").onclick=runTraining;
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };
   $("#zOut").onclick=zoomOut;

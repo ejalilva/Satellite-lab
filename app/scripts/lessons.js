@@ -90,13 +90,25 @@ mission('bloom','lake','Which end of Lake Erie had the stronger chlorophyll sign
 mission('et','july','A and B are almost equally green. From that alone, which lost more water in July?',
  ['A','B','We need another measurement'],
  'C · We need another measurement. Slide to OpenET. The deeper blue at A suggests more water loss per unit area. Evapotranspiration (ET) combines evaporation and water released by plants. Rain, irrigation and water already in the soil can all supply it.',
- `<h3>Could a larger field lose more water at half the depth?</h3>
+ `<h3>Why does a wet shirt feel cool?</h3>
+ <p>It takes energy to turn liquid water into vapor. As water evaporates, it cools your shirt. A field can cool the same way.</p>
+ <p>Roots take up water. Leaves release vapor through tiny pores. That’s <b>transpiration</b>. Add evaporation from soil, wet leaves and open water to get <b>evapotranspiration (ET)</b>.</p>
+ <div class="box"><h3>Where does the energy go?</h3>
+ <p class="small">Same sunlight and weather. Change the share of available energy used for ET.</p>
+ <label for="cooling">Energy for ET · <b id="latentShare"></b></label>
+ <input type="range" min="10" max="90" step="5" value="65" id="cooling">
+ <div class="energyTrack"><i></i></div><p id="heatShare" aria-live="polite"></p>
+ <p class="small">Simplified energy budget after ground heat. More evaporation usually means a cooler surface under similar conditions.</p></div>
+ <p>Thermal sensors measure emitted infrared radiation. Scientists estimate land surface temperature and use it with sunlight, weather and vegetation data in energy balance models to estimate ET.</p>
+ <p><b>Where did that water come from?</b> Rain, stored soil water and irrigation can all supply ET. How could we check whether a region is losing stored water?</p>
+ <button class="btn go" id="toStorage">Explore water storage · GRACE →</button>
+ <details class="optional-lab"><summary>Could a larger field lose more water at half the depth?</summary>
  <p>Start at 120 mm over 10 hectares. Halve the depth and double the area. Can you make a second field lose more water than the first?</p>
  <label>Monthly ET · <b id="depthValue"></b><input id="etDepth" type="range" min="30" max="190" value="120" step="5"></label>
  <label>Field size · <b id="areaValue"></b><input id="etArea" type="range" min="1" max="100" value="10"></label>
  <div class="gc-panel"><span class="gc-tag">Water returned to the air</span><p id="etVolume" role="status"></p>
  <small>1 mm over 1 m² equals 1 liter. A hectare covers 10,000 m².</small></div>
- <small>These example fields are hypothetical. The satellite maps are approximately aligned. ${link('https://science.nasa.gov/mission/landsat/news/satellites-reveal-the-thirst-of-fields-and-forests/','NASA / Ross Walter · OpenET')}</small>`,
+ <small>These example fields are hypothetical. The satellite maps are approximately aligned. ${link('https://science.nasa.gov/mission/landsat/news/satellites-reveal-the-thirst-of-fields-and-forests/','NASA / Ross Walter · OpenET')}</small></details>`,
  {instrument:'OpenET',q:'Which green field lost more water?',where:'Rayne, Louisiana · July 2026',tag:'Water use · OpenET',color:'#30b4be'})
 mission('rain','storm','The average rain rate is 20 mm per hour for 30 minutes. What would a rain gauge collect?',
  ['10 mm','20 mm','40 mm'],
@@ -125,8 +137,8 @@ mission('drought','drought','Maryland just had a week of near-normal rain. How m
 mission('gravity','planet','How can two spacecraft sense water hidden underground?',
  ['See through the soil','Track the distance between them','Measure the color of rivers'],
  'B · Track the distance. A region that gains water gains mass. Its gravity tugs first on the leading satellite, then on the one behind it. Scientists use the tiny changes in spacing to estimate how much water a region gained or lost.',
- `<h3>Is the water underground?</h3>
- <p>Pick a region. Compare the same month in 2020 and 2021. Could a change in snowpack, rivers or soil moisture explain the difference? Scientists subtract estimates of these and other water stores to isolate groundwater.</p>
+ `<h3>Is the water underground?</h3><p>GRACE tracks changes in total water storage across a region. To estimate groundwater change, subtract changes in surface water, snow, soil moisture and other stores. A single field is too small for GRACE.</p>
+ <p>Pick a region. Compare the same month in 2020 and 2021. Could a change in snowpack, rivers or soil moisture explain the difference? </p>
  <h3>Seasonal dip or lasting loss?</h3>
  ${video('https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004415/grace_anom_comp_v2_2x_1080p30.mp4','tws','NASA · GRACE water storage, 2002–2015')}
  <p>The movie uses its own colors. Brown means less water than usual and green means more. Watch northern India across several years. Does the same pattern return every year?</p>
@@ -182,6 +194,15 @@ function showLesson(id){
    t.oninput()
  }
  if(id==='et'){
+   $('#toStorage').onclick=()=>start('gravity',1)
+   const cooling=$('#cooling')
+   cooling.oninput=()=>{
+     const v=Number(cooling.value)
+     $('#latentShare').textContent=v+'%'
+     $('.energyTrack i').style.width=v+'%'
+     $('#heatShare').textContent=v+'% for ET · '+(100-v)+'% to heat the air'
+   }
+   cooling.oninput()
    const update=()=>{
      const depth=+$('#etDepth').value,ha=+$('#etArea').value
      const volume=depth*ha*10
@@ -192,4 +213,44 @@ function showLesson(id){
    $('#etDepth').oninput=$('#etArea').oninput=update
    update()
  }
+}
+
+// A two-band teaching example, separate from the models fitted to class labels.
+function explainLearner(kind,hard=false){
+ const root=$('#modelSketch')
+ const label=(x,y,t,size=14,color='#16334a')=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="600" text-anchor="middle">${t}</text>`
+ const line=(x,y,u,v,color='#99aebe',width=2)=>`<path d="M${x} ${y} L${u} ${v}" stroke="${color}" stroke-width="${width}"/>`
+ const box=(x,y,w,t,fill='#dce8ef')=>`<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="7" fill="${fill}"/>`+label(x,y+5,t,13)
+ let art='',question='',note='',control=''
+ if(kind==='lin'){
+   question='Can one straight line separate the two groups?'
+   const crop=hard?[[157,82],[189,112],[220,79],[183,73],[225,118]]:[[83,78],[114,56],[172,40],[111,95],[147,72]]
+   const other=hard?[[85,43],[315,42],[315,150],[85,150]]:[[175,141],[240,115],[276,150],[298,73],[307,120]]
+   art=line(49,16,49,178)+line(49,178,346,178)+label(200,198,'Red reflectance →',13)+'<g transform="translate(23 99) rotate(-90)">'+label(0,0,'Near infrared →',13)+'</g>'
+   art+='<path d="M65 161L309 19" stroke="#526d85" stroke-width="2.5" stroke-dasharray="6 4"/>'
+   for(const [x,y] of crop)art+=`<circle cx="${x}" cy="${y}" r="7" fill="#08785e"/>`
+   for(const [x,y] of other)art+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#bf561b"/>`
+   note=hard?'Squares surround the dots. Any straight cut leaves at least one example on the wrong side.':'Each mark is a pixel. Green dots are crops. Orange squares are other surfaces. Try the harder example.'
+   control=`<button class="btn sm" type="button" id="tricky">${hard?'Show the easy case':'Surround the dots'}</button>`
+ }else if(kind==='rf'){
+   question='How does one tree vote?'
+   art=line(188,29,87,83,'#08785e',3)+line(188,29,291,83)+line(87,83,48,144,'#08785e',3)+line(87,83,137,144)
+   art+=box(188,24,166,'Near infrared > 40%?')+label(113,53,'Yes',12)+label(264,53,'No',12)+box(87,84,128,'Red < 10%?')+box(291,84,120,'Other surface')+label(45,118,'Yes',12)+label(135,118,'No',12)+box(48,145,76,'Crops','#ace6c8')+box(146,145,96,'Other')
+   for(let i=0;i<20;i++)art+=`<circle cx="${26+i*17}" cy="187" r="6" fill="${i<16?'#08785e':'#bf561b'}"/>`
+   note='Follow the green field (57% near infrared, 4% red). This tree votes crops. In this example, 16 of 20 trees agree. Each tree learns its own cutoffs.'
+ }else{
+   question='How do small clues become one prediction?'
+   const a=hard?[31,22]:[57,4]
+   const h=[Math.max(0,a[0]-40),Math.max(0,12-a[1]),Math.max(0,a[1]-12)]
+   const crop=h[0]+h[1]>h[2]
+   for(const y of [63,139])for(const [j,v] of [45,107,169].entries())art+=line(83,y,151,v,h[j]?'#168172':'#c5d2d9',h[j]?3:1)
+   for(const [j,v] of [45,107,169].entries())for(const y of [63,139])art+=line(211,v,286,y,h[j]?'#168172':'#c5d2d9',h[j]?3:1)
+   art+=label(48,15,'Bands',13)+label(181,15,'Clues',13)+label(319,15,'Labels',13)+box(48,63,85,'NIR '+a[0]+'%')+box(48,139,85,'Red '+a[1]+'%')
+   ;['High NIR','Low red','High red'].forEach((t,j)=>art+=box(181,45+j*62,84,t,h[j]?'#ace6c8':'#e3eaf0'))
+   art+=box(319,63,78,'Crops',crop?'#ace6c8':'#e3eaf0')+box(319,139,78,'Other',crop?'#e3eaf0':'#ace6c8')
+   control=`<button class="btn sm" type="button" id="tricky">Try the ${hard?'green':'pale'} field</button>`
+   note='Green boxes show active clues and the winning label. In this simplified example we named the clues. The real network learns its own combinations from your labels.'
+ }
+ root.innerHTML=`<h3>${question}</h3><svg viewBox="0 0 368 208" role="img" aria-label="${question} ${note}">${art}</svg><p>${note}</p>${control}<small>Teaching example · two bands and two classes</small>`
+ if(control)$('#tricky').onclick=()=>explainLearner(kind,!hard)
 }

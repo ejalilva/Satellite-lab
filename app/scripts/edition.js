@@ -199,7 +199,7 @@
     try{
       if(key==='et'){
         stamp=drawET(canvas,c)
-        detail='A and B are sample patches. Blue on the ET map means more water returned to the air.'
+        detail=byId('fieldKey').textContent
         source='NASA / Ross Walter · OpenET and USGS Landsat'
       }else if(key==='drought'){
         const map=byId('droughtMap')

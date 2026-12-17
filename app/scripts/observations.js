@@ -45,16 +45,31 @@ function chooseTab(id,n,fn){
  return mark
 }
 function openET(){
+ // Pixel centers (488,548) and (408,758) in the 1060 x 940 map.
+ // Percent of JPEG pixels with G above the local 11x11 median (94 and 156).
+ // This summarizes the rendered palette only. It cannot recover ET depths.
+ const patches=[['A',46.04,58.3,66,78],['B',38.49,80.64,68,22]]
  $('#fieldStage').innerHTML=`<h2>Same green, different water use?</h2>
  <p class="obsInfo">Rayne and Crowley, Louisiana · July 2026. Pick a patch before you reveal the water loss.</p>
  ${observationTabs(['NDVI · July 22','Compare','OpenET · July'])}
  <div class="fields" id="compareET"><img src="media/ndvi.jpg" alt="Greenness from Landsat 8">
  <img id="etImage" src="media/july.jpg" alt="OpenET monthly evapotranspiration"><i></i>
- <b style="left:46.04%;top:58.3%">A</b><b style="left:38.49%;top:80.64%">B</b></div>
+ ${patches.map(([name,x,y])=>`<b style="left:${x}%;top:${y}%">${name}</b>`).join('')}</div>
  <label class="obsControl">OpenET coverage <input id="splitET" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
- <div class="obsCrops">${[['A',46.04,58.3,'0.66'],['B',38.49,80.64,'0.68']].map(([name,x,y,ndvi])=>
-   `<div><span style="background-position:${(x*10.6-24)/10.12}% ${(y*9.4-24)/8.92}%"></span><p><strong>Patch ${name}</strong><br>NDVI ≈ ${ndvi}</p></div>`).join('')}</div>
- <p id="fieldKey" aria-live="polite"></p><p class="obsInfo">Drag the divider or use the slider. These matching patches are approximate. The maps show one day of greenness and a month of estimated water loss.</p>`
+ <div class="obsCrops">${patches.map(([name,x,y])=>
+   `<div><span style="background-position:${(x*10.6-24)/10.12}% ${(y*9.4-24)/8.92}%"></span></div>`).join('')}</div>
+ <div class="patchBars" aria-label="Compare the two map patches">
+ ${patches.map(([name,x,y,green,rank])=>`
+   <div><strong>Patch ${name}</strong>
+   <p>NDVI ≈ ${(green/100).toFixed(2)}</p><div class="labTrack"><i style="width:${green}%"></i></div>
+   <div class="etReveal" hidden><p>ET color rank ≈ ${rank}/100</p><div class="labTrack"><i style="width:${rank}%"></i></div></div>
+   </div>`).join('')}
+ </div>
+ <p id="fieldKey" aria-live="polite"></p>
+ <details class="etReveal" hidden><summary>How to read these bars</summary>
+ <p>Compare A with B within each color. NDVI shows greenness on July 22. The blue bars rank July map colors from lower to higher ET. A rank of 78 means a darker shade than about 78% of the map pixels. Ranks do not give millimeters or a ratio of water use.</p>
+ <p>We used the median green-channel brightness of an 11 × 11 pixel window at each marker in the published JPEG. Darker blues have lower green-channel values. JPEG colors and map alignment are approximate.</p>
+ </details>`
  const r=$('#splitET')
  const update=v=>{
    r.value=v;$('#pctET').textContent=v+'%'
@@ -63,7 +78,8 @@ function openET(){
    // Switch both close-ups together only after the divider clears both markers.
    const revealed=v>=50
    $('.obsCrops').classList.toggle('showET',revealed)
-   const key=revealed?'OpenET · Bluer patches lost more water to the air in July. Which patch lost more per square meter?':'Landsat · Darker green means greener cover. A and B look almost alike. Slide halfway for the OpenET close-ups.'
+   for(const el of document.querySelectorAll('#fieldStage .etReveal')) el.hidden=!revealed
+   const key=revealed?'A is bluer than B. OpenET suggests greater July water loss per square meter at A. Compare bars of the same color.':'Landsat · Darker green means greener cover. A and B look almost alike. Slide halfway to reveal July ET.'
    if($('#fieldKey').textContent!==key)$('#fieldKey').textContent=key
  }
  const mark=chooseTab('layerTabs',0,i=>update(i*50))

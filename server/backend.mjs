@@ -1,5 +1,5 @@
 // Web-standard request handler shared by the local classroom and the hosted Worker.
-const classes={farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
+const classes={leaf:0,farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
 const roles=['student','host','owner']
 const lifetime=12*3600, month=30*86400000
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')

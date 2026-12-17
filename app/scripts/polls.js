@@ -13,7 +13,7 @@ window.renderClassPoll = (() => {
     if (el.textContent !== value) el.textContent = value
   }
 
-  function buildChart(root, totals, options, interactive) {
+  function buildChart(root, totals, options, interactive, identity = () => GC.who) {
     const dots = new Map()
     const rows = options.map((option, i) => {
       const row = node(interactive ? 'button' : 'div', 'poll-option')
@@ -61,12 +61,12 @@ window.renderClassPoll = (() => {
         const label = option + ', ' + n + (n === 1 ? ' vote' : ' votes') + ', ' + share
         row.setAttribute('aria-label', label)
         if (interactive) {
-          row.setAttribute('aria-pressed', String(votes.get(GC.who) === i))
+          row.setAttribute('aria-pressed', String(votes.get(identity()) === i))
         }
         summaries.push(label)
       })
       const total = votes.size + (votes.size === 1 ? ' response' : ' responses')
-      const note = interactive && votes.has(GC.who) ? ' · Change your vote anytime' : ''
+      const note = interactive && votes.has(identity()) ? ' · Change your vote anytime' : ''
       const summary = summaries.join('. ')
       if (totals.dataset.summary !== summary) {
         totals.replaceChildren(document.createTextNode(total + ' · One dot per vote'),
@@ -83,6 +83,68 @@ window.renderClassPoll = (() => {
       }
     }
   }
+
+  // The opening question has its own participants, independent of the active map.
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.getElementById('leafPoll')
+    if (!root) return
+    const status = document.getElementById('leafStatus')
+    const url = '/class?scene=leaf'
+    const live = typeof classroomAPI === 'function'
+    const votes = new Map()
+    let me = live ? null : 'local', cursor = 0, saving = false
+    const chart = buildChart(root, document.getElementById('leafTotal'), [
+      'Because it’s green. Next question!',
+      'It absorbs mostly green light.',
+      'It reflects more green light.'
+    ], true, () => me)
+    const draw = () => {
+      chart(votes)
+      for (const button of root.querySelectorAll('button')) button.disabled = !me || saving
+    }
+    draw()
+    root.onclick = async event => {
+      const button = event.target.closest('[data-vote]')
+      if (!button || !me || saving) return
+      const vote = Number(button.dataset.vote)
+      saving = true
+      draw()
+      try {
+        if (live) await submit(url, {action:'vote', vote})
+        votes.set(me, vote)
+        status.textContent = live ? '' : 'Practice vote on this device'
+      } catch {
+        status.textContent = 'Vote unconfirmed. Please try again.'
+      } finally {
+        saving = false
+        draw()
+      }
+    }
+    if (!live) return
+    async function refresh() {
+      if (!document.hidden && !document.getElementById('pick').hidden && !saving) {
+        try {
+          if (!me) {
+            const person = await submit(url, {action:'join'})
+            me = person.id
+            if (person.vote != null) votes.set(me, person.vote)
+            draw()
+          }
+          const patch = await classroomAPI(url+'&since='+cursor)
+          for (const person of patch.people) {
+            if (person.id !== me && person.vote != null) votes.set(person.id, person.vote)
+          }
+          cursor = patch.cursor
+          if (status.textContent.startsWith('Connecting')) status.textContent = ''
+          if (patch.people.length) draw()
+        } catch {
+          status.textContent = 'Connecting to the class…'
+        }
+      }
+      setTimeout(refresh, 2200)
+    }
+    refresh()
+  }, {once:true})
 
   function openPresentation(lesson) {
     if (presenter) return

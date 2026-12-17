@@ -2,16 +2,17 @@
 (() => {
   const id=name=>document.getElementById(name)
   if(!id('swipeMap'))return
+  // Compare three recipes on identical pixels and date.
   const pairs={
-    farms:['Natural color','Color infrared','Nebraska · 3 Jul 2026','Drag across a circle. The two images show the same field on the same day. The right side displays near infrared as red.'],
-    flood:['10 Jun 2022','28 Sep 2022','Sindh · Pakistan','Trace the river before the monsoon. Drag across the floodplain. Which farms disappeared under water?'],
-    fire:['28 Jun 2021','1 Sep 2022','Dixie Fire · California','Follow the western shore of Lake Almanor. Which patches were dark before the fire? Which changed color?']
+    farms:['cir','Near IR','Drag across a field. Healthy plants reflect near infrared, so they stand out in red.'],
+    swir:['swir','Shortwave IR','Look for green crops next to pink or tan soil. Water absorbs shortwave infrared, so wetter surfaces tend to reflect less of it.'],
+    edge:['edge','Red edge','Compare neighboring circles. The red edge catches a sharp rise in leaf reflectance just beyond red. Differences can reveal changes in leaf cover.']
   }
   const slider=id('swipeRange'), swipe=id('swipeMap')
   let selected='farms', version=0
   function split(){
     swipe.style.setProperty('--split',slider.value+'%')
-    const [a,b]=pairs[selected]
+    const a='Natural color', b=pairs[selected][1]
     slider.setAttribute('aria-valuetext',a+' '+slider.value+'%, '+b+' '+(Math.round((100-slider.value)*10)/10)+'%')
   }
   slider.oninput=split
@@ -60,7 +61,7 @@
   async function show(name){
     const token=++version
     selected=name
-    const sc=SCENES[name], [left,right,location,prompt]=pairs[name]
+    const sc=SCENES.farms, [lens,right,prompt]=pairs[name], left='Natural color', location='Nebraska · 3 Jul 2026'
     const status=id('swipeStatus')
     status.textContent='Loading the scene…'
     status.hidden=false
@@ -70,21 +71,21 @@
     id('rightLabel').textContent=right
     id('placeStamp').textContent='Sentinel-2 · '+location
     id('swipeQuestion').textContent=prompt
-    id('compareTitle').textContent=({farms:'Why do green fields turn red?',flood:'How far did the river spread?',fire:'Which dark patch is new?'})[name]
-    const channel=name==='farms'?['Near infrared','Red','Green']:['Shortwave IR','Near infrared','Red']
-    id('colorRecipe').innerHTML='<small>'+(name==='farms'?'False color on the right':'Both dates in false color')+'</small>'+channel.map((c,i)=>'<span><b>'+'RGB'[i]+'</b>'+c+'</span>').join('')
+    const bands=['Blue','Green','Red','Red edge',null,null,'Near IR',null,'Shortwave IR']
+    const channel=LENSES[lens].rgb.map(i=>bands[i])
+    id('colorRecipe').innerHTML='<small>Right side · screen color ← satellite band</small>'+channel.map((c,i)=>'<span><b>'+'RGB'[i]+'</b>'+c+'</span>').join('')
     slider.value=48
     split()
     try{
-      await Promise.all([ensureAfter(sc), sc.before?getImg(sc,null,'before'):Promise.resolve()])
+      await ensureAfter(sc)
       if(token!==version)return
       const draw=(key,image,lens)=>{
         const c=id(key).getContext('2d'), f=c.createImageData(SIZE,SIZE)
         paintComposite(image,LENSES[lens].rgb,false,f.data)
         c.putImageData(f,0,0)
       }
-      draw('baseShot',sc._after,name==='farms'?'cir':'swir')
-      draw('coverShot',sc._before||sc._after,name==='farms'?'nat':'swir')
+      draw('baseShot',sc._after,lens)
+      draw('coverShot',sc._after,'nat')
       status.hidden=true
       swipe.classList.remove('waiting')
     }catch{
@@ -97,7 +98,7 @@
     window.logActivity?.('choice',{control:'swipeScenes',index:Object.keys(pairs).indexOf(k)})
     show(k)
   }
-  id('studyView').onclick=()=>start(selected,1)
+  id('studyView').onclick=()=>start('farms',1)
   id('missionNav').onclick=()=>{
     if(S.step!==0)setStep(0)
     id('catalog').scrollIntoView()

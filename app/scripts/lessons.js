@@ -1,6 +1,9 @@
 const missions={}
+// Keep temporarily paused lessons out of the catalog, presenter menu and related links.
+const pausedMissions = new Set(['drought'])
 const link=(url,label)=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>'
 function mission(id,photo,prompt,options,answer,content='',extra={}){
+ if(pausedMissions.has(id))return
  missions[id]={photo,prompt,options,answer,content}
  if(extra.instrument){
    missions[id].focus=true
@@ -146,7 +149,7 @@ function showLesson(id){
  $('#reveal').open=false
  $('#fieldStage').replaceChildren()
  $('#evidence').innerHTML=m.content
- const water=['rain','lhasa','drought']
+ const water=['rain','lhasa','drought'].filter(k=>missions[k])
  if(water.includes(id)){
    const next=document.createElement('div')
    next.className='weatherLinks'

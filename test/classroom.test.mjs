@@ -375,7 +375,7 @@ test('phone rehearsal shares new polls and keeps presenter credentials off the g
   const html=await (await fetch(desk,{headers:{cookie:host}})).text()
   assert.ok(html.includes('window.rehearsalOrigin='+JSON.stringify(phone)))
   assert.ok(!html.includes('"'+pass+'"')&&!html.includes('"'+password+'"'))
-  for(const [name,vote] of [['lhasa',0],['drought',2]]){
+  for(const [name,vote] of [['lhasa',0],['drought',2],['farmFields',1],['farmNDVI',2]]){
     const path='class?scene='+name
     assert.equal((await post(phone+path,{id:id(),action:'vote',vote},student)).status,200)
     const state=await (await fetch(desk+path+'&since=0',{headers:{cookie:host}})).json()

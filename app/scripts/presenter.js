@@ -24,6 +24,7 @@ function openCodes(id=S.id,step=S.step){
   const entries=[
     ['start',0,'Welcome · Start here'],
     ...Object.entries(missions).map(([k])=>[k,1,'Poll · '+SCENES[k].q]),
+    ['farms',3,'Poll · Choose an NDVI threshold'],
     ...Object.keys(missions).filter(k=>!missions[k].focus).map(k=>[k,4,'Label · '+SCENES[k].q]),
     ['end',6,'Careers · Follow the loop'],['end',7,'Advice · Four things']
   ]
@@ -59,7 +60,7 @@ function openCodes(id=S.id,step=S.step){
     find('#codeHint').textContent=joiningHint()
     find('#copyLesson').textContent='Copy link'
     find('#codeTitle').textContent=n===1?missions[k].prompt:n===4?'Add your labels to the class map':entries[menu.selectedIndex][2]
-    find('#openVote').textContent=n===1?'Present poll':'Open activity'
+    find('#openVote').textContent=n===1||n===3?'Present poll':'Open activity'
   }
   menu.selectedIndex=Math.max(0,entries.findIndex(([k,n])=>n===step&&(n>=6||k===id)))
   menu.onchange=renderCode
@@ -84,9 +85,9 @@ function openCodes(id=S.id,step=S.step){
   find('#openVote').onclick=()=>{
     const [k,n]=entries[menu.selectedIndex]
     dialog.close()
-    if(n===1||n===4)start(k,n)
+    if(n===1||n===3||n===4)start(k,n)
     else setStep(n)
-    if(n===1)document.getElementById('presentPollResults').click()
+    if(n===1||n===3)document.getElementById(n===3?'thresholdResults':k==='farms'?'fieldResults':'presentPollResults').click()
   }
   document.body.append(dialog,deck)
   renderCode()

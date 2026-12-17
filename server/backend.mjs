@@ -1,5 +1,5 @@
 // Web-standard request handler shared by the local classroom and the hosted Worker.
-const classes={leaf:0,farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
+const classes={leaf:0,farmFields:0,farmNDVI:0,farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
 const roles=['student','host','owner']
 const lifetime=12*3600, month=30*86400000
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
@@ -331,7 +331,7 @@ export async function handle(request,env,asset,address='local'){
    type='join';step=null;detail={}
  }else if(b.action==='vote'){
    if(!Number.isInteger(b.vote)||b.vote<0||b.vote>2)fail(400)
-   type='vote';step=1;detail={option:b.vote}
+   type='vote';step=scene==='farmNDVI'?3:1;detail={option:b.vote}
    update=sql(`INSERT INTO classroom_state(scene,actor,vote,changed,touched)
      SELECT ?,?,?,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
      ON CONFLICT(scene,actor) DO UPDATE SET vote=excluded.vote,

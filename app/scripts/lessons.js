@@ -39,6 +39,9 @@ function pairContent(id){
  const images=id==='fire'
    ? marked('firebefore','June 28, 2021',[0,1],'0 0 512 512')+marked('fireafter','September 1, 2022',[0,1],'0 0 512 512')
    : points.map(([x,y,name],i)=>marked(id+'after',name,[i],[x-51,y-34,102,68].join(' '))).join('')
+ if(id==='farms')return `<h2>Can we spot irrigation from space?</h2>
+   <p>You manage groundwater in western Nebraska. Which fields might be drawing on it? A center-pivot sprinkler travels in a circle. Compare these two fields from July 3, 2026.</p>
+   <div class="pair">${images}</div>`
  return '<h3>'+heading+'</h3><div class="pair">'+images+'</div><p>'+ask+'</p><button class="btn sm" id="comparePixels" data-lens="'+lens+'">Compare the two light curves →</button>'
 }
 function compareLessonPixels(){
@@ -51,10 +54,15 @@ function compareLessonPixels(){
  setStep(2)
  setLens(lens)
 }
-mission('farms','farmsafter','You see a bright green circle in Nebraska in July. What can you tell?',
- ['A sprinkler ran today','The crop may be growing well','How much water the crop used'],
- 'B · The crop may be growing well. The shape suggests a rotating sprinkler. Green leaves absorb red light and scatter near infrared. Recent rain could have helped the crop grow too.',
+mission('farms','farmsafter','Which field would you investigate first for signs of active irrigation?',
+ ['The dark green field','The pale brown field','Both fields equally'],
+ 'Green leaves suggest active growth. Rain could explain that growth, and a newly planted field can look pale even after watering. What would you check next?',
  pairContent('farms'))
+const thresholdLesson={
+ prompt:'What NDVI threshold worked best for you?',
+ options:['Below 0.40','0.40 to 0.60, including both','Above 0.60'],
+ answer:'Compare the maps. A low cutoff can include green grass. A high cutoff can miss young crops. What would a rainy week do to your rule?'
+}
 mission('flood','floodafter','Muddy water and wet soil look alike. Which band would you try first?',
  ['Blue','Green alone','Shortwave infrared'],
  'C · Shortwave infrared. Open water absorbs most of it, so even muddy water can look dark. Compare with green light to map water. Then check the June image to see which areas were already wet.',
@@ -148,7 +156,8 @@ function showLesson(id){
  $('#answer').textContent=m.answer
  $('#reveal').open=false
  $('#fieldStage').replaceChildren()
- $('#evidence').innerHTML=m.content
+ $('#farmIntro').innerHTML=id==='farms'?m.content:''
+ $('#evidence').innerHTML=id==='farms'?'':m.content
  const water=['rain','lhasa','drought'].filter(k=>missions[k])
  if(water.includes(id)){
    const next=document.createElement('div')
@@ -157,7 +166,7 @@ function showLesson(id){
    next.onclick=e=>{const k=e.target.closest('[data-visit]')?.dataset.visit;if(k)start(k,1)}
    $('#evidence').prepend(next)
  }
- if(lessonPairs[id])$('#comparePixels').onclick=compareLessonPixels
+ if(lessonPairs[id] && id!=='farms')$('#comparePixels').onclick=compareLessonPixels
  codeFor($('#joinPoll'),id,1);if(!m.focus)codeFor($('#joinLabels'),id,4)
  gcPoll()
  if(id==='trees'){

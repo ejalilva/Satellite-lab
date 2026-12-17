@@ -84,22 +84,38 @@ window.renderClassPoll = (() => {
     }
   }
 
-  // The opening question has its own participants, independent of the active map.
+  // Keep each question independent of map labels and earlier poll versions.
   document.addEventListener('DOMContentLoaded', () => {
-    const root = document.getElementById('leafPoll')
-    if (!root) return
-    const status = document.getElementById('leafStatus')
-    const url = '/class?scene=leaf'
-    const live = typeof classroomAPI === 'function'
-    const votes = new Map()
-    let me = live ? null : 'local', cursor = 0, saving = false
-    const chart = buildChart(root, document.getElementById('leafTotal'), [
+    mountPoll('leaf', 'leaf', {options:[
       'Because it’s green. Next question!',
       'It absorbs mostly green light.',
       'It reflects more green light.'
-    ], true, () => me)
+    ]})
+    mountPoll('field', 'farmFields', missions.farms)
+    mountPoll('threshold', 'farmNDVI', thresholdLesson)
+    document.getElementById('thresholdPrompt').textContent=thresholdLesson.prompt
+    document.getElementById('thresholdDiscussion').textContent=thresholdLesson.answer
+  }, {once:true})
+
+  function mountPoll(prefix, scene, lesson) {
+    const root = document.getElementById(prefix+'Poll')
+    const status = document.getElementById(prefix+'Status')
+    const url = '/class?scene='+scene
+    const live = typeof classroomAPI === 'function'
+    const votes = new Map()
+    let me = live ? null : 'local', cursor = 0, saving = false
+    const chart = buildChart(root, document.getElementById(prefix+'Total'), lesson.options, true, () => me)
+    if (prefix!=='leaf' && window.classHost === true) {
+      const button=node('button','btn sm poll-present','Present results')
+      button.id=prefix+'Results'
+      button.type='button'
+      button.setAttribute('aria-haspopup','dialog')
+      button.onclick=()=>openPresentation(lesson,votes)
+      root.before(button)
+    }
     const draw = () => {
       chart(votes)
+      if (presenter?.lesson===lesson) presenter.update(votes)
       for (const button of root.querySelectorAll('button')) button.disabled = !me || saving
     }
     draw()
@@ -121,8 +137,12 @@ window.renderClassPoll = (() => {
       }
     }
     if (!live) return
+    let refreshing=false, timer
     async function refresh() {
-      if (!document.hidden && !document.getElementById('pick').hidden && !saving) {
+      if (refreshing) return
+      refreshing=true
+      clearTimeout(timer)
+      if (!document.hidden && !root.closest('[hidden]') && !saving) {
         try {
           if (!me) {
             const person = await submit(url, {action:'join'})
@@ -141,12 +161,14 @@ window.renderClassPoll = (() => {
           status.textContent = 'Connecting to the class…'
         }
       }
-      setTimeout(refresh, 2200)
+      refreshing=false
+      timer=setTimeout(refresh, 2200)
     }
+    new IntersectionObserver(entries=>{ if(entries[0].isIntersecting) refresh() }).observe(root)
     refresh()
-  }, {once:true})
+  }
 
-  function openPresentation(lesson) {
+  function openPresentation(lesson, independentVotes) {
     if (presenter) return
     const dialog = node('dialog', 'poll-screen')
     const bar = node('div', 'poll-top')
@@ -166,7 +188,7 @@ window.renderClassPoll = (() => {
     photo.src = document.querySelector('#cards [data-scene="'+S.id+'"] img').src
     art.append(photo)
     body.append(art)
-    const code = document.querySelector('#joinPoll svg, #joinPoll img, #joinPoll canvas')
+    const code = lesson===thresholdLesson ? (window.classHost && typeof activityCode==='function' ? activityCode('farms',3).querySelector('svg') : null) : document.querySelector('#joinPoll svg, #joinPoll img, #joinPoll canvas')
     if (code) {
       const qr = node('div', 'poll-qr')
       const copy = code.cloneNode(true)
@@ -179,13 +201,14 @@ window.renderClassPoll = (() => {
     const content=node('div','poll-stage')
     const row=node('div','poll-bottom')
     const show=node('button','btn sm','Reveal answer')
+    if (independentVotes) show.textContent='Discuss'
     show.type='button'
     const answer=node('p','poll-explanation',lesson.answer)
     answer.hidden=true
     show.setAttribute('aria-expanded','false')
     show.onclick=()=>{
       answer.hidden=!answer.hidden
-      show.textContent=answer.hidden?'Reveal answer':'Hide answer'
+      show.textContent=answer.hidden?(independentVotes?'Discuss':'Reveal answer'):(independentVotes?'Hide discussion':'Hide answer')
       show.setAttribute('aria-expanded',String(!answer.hidden))
       if(!answer.hidden)answer.scrollIntoView({block:'nearest'})
       window.logActivity?.('panel',{target:'explanation',open:!answer.hidden})
@@ -200,18 +223,19 @@ window.renderClassPoll = (() => {
       dialog.remove()
       if (presenter?.dialog === dialog) presenter = null
     }
-    presenter = {dialog, update: buildChart(chart, totals, lesson.options, false)}
-    window.renderClassPoll()
+    presenter = {dialog, lesson, update: buildChart(chart, totals, lesson.options, false)}
+    if(independentVotes) presenter.update(independentVotes)
+    else window.renderClassPoll()
     dialog.showModal()
   }
 
   return function renderClassPoll() {
     const lesson = missions[S.id]
-    if (presenter && (!lesson || mission !== lesson || window.classHost !== true)) {
+    if (presenter && (!lesson || (presenter.lesson===thresholdLesson ? S.id!=='farms' : presenter.lesson!==lesson) || window.classHost !== true)) {
       presenter.dialog.close()
       presenter = null
     }
-    if (!lesson) return
+    if (!lesson || S.id==='farms') return
     const root = document.getElementById('gcPoll')
     const totals = document.getElementById('voteCount')
     if (mission !== lesson) {

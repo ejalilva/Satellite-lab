@@ -219,3 +219,11 @@ body[data-step="7"]>footer{display:none}
  .sight+.openingScene .openingCopy .row{margin:4px 0}
  .sight+.openingScene .lead{min-height:0}
 }
+
+#farmIntro .pair{margin:12px 0;font-weight:600}
+#farmIntro p,#farmAI p,#farmLight p,#farmScores p{margin:10px 0}
+#fieldScores{display:grid;gap:8px;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+#fieldScores div{border-left:4px solid var(--accent);padding-left:10px}
+#fieldPoll,#thresholdPoll{min-width:0;margin:10px 0}
+:is(#fieldPoll,#thresholdPoll) button{cursor:pointer;font-size:16px}
+:is(#fieldPoll,#thresholdPoll) button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--choice)}

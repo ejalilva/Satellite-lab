@@ -597,8 +597,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       </div>
       <article data-step="1" hidden>
         <p class="kick" id="tag1"></p>
-<div id="opening"><div id="gcPollBox" class="gc-panel"><p class="gc-tag">Make a prediction</p><h2 id="challenge"></h2><div class="join" id="joinPoll"></div>
-<div class="gc-poll" id="gcPoll"></div><p id="voteCount" class="small"></p><p class="connection small"></p>
+<div id="opening"><div id="farmIntro"></div><div id="gcPollBox" class="gc-panel"><p class="gc-tag">Make a prediction</p><h2 id="challenge"></h2><div class="join" id="joinPoll"></div>
+<div id="fieldVote" hidden><div class="poll-chart" id="fieldPoll"></div><p class="small" id="fieldTotal"></p><p class="small" id="fieldStatus" role="status"></p></div>
+<div id="standardVote"><div class="gc-poll" id="gcPoll"></div><p id="voteCount" class="small"></p><p class="connection small"></p></div>
 <button class="btn go" id="toEvidence" onclick="setStep(1)">Explore the data →</button><details id="reveal"><summary>Reveal the science</summary><p id="answer"></p></details></div>
 <div id="missionActions" class="row"><button class="btn" onclick="setStep(3)">Explore indices</button><button class="btn" id="together">Train AI together</button></div><div id="evidence"></div></div>
 <div id="opticalNotes"><h3>Read the Sentinel-2 image</h3>
@@ -615,7 +616,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 
       <article data-step="2" hidden>
         <p class="kick">Seeing beyond the visible</p>
-        <h2>Change the lens</h2>
+        <h2 id="lensTitle">Change the lens</h2>
+        <div id="farmLight" hidden><p>Compare the two marked pixels. Which returns more near-infrared light and less red light? Healthy leaves absorb red and scatter near infrared.</p>
+        <button class="btn sm" id="resetFields" onclick="compareLessonPixels()">Restore the two samples</button></div>
         <p>Sentinel-2 records thirteen colors of light, most of them invisible. This page loads nine. Your screen shows three at a time, so choose which.</p>
         <div class="row" id="lensBtns"></div>
         <p class="small" id="lensSay" style="margin-top:8px"></p>
@@ -644,6 +647,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <p>Leaves absorb red light and scatter near infrared (NIR). NDVI measures that contrast. Dividing the difference by the sum lets us compare bright and dim views.</p>
         </details>
         <p id="measureText"></p>
+        <div id="farmScores" class="box" hidden>
+          <h3>Two pixels from the original fields</h3>
+          <div id="fieldScores"></div>
+          <p class="small">Start at 0.60. Select “Your map” and move the slider. Can you keep the green fields and leave out the grass?</p>
+        </div>
         <div class="row" id="idxBtns"></div>
         <div class="formula">
           <span>(</span><select id="ixA" aria-label="First color"></select><span>&minus;</span><select id="ixB" aria-label="Second color"></select><span>)</span>
@@ -675,12 +683,21 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           </div>
         </div>
         <p class="read" id="idxRead"></p>
+        <section id="thresholdVote" class="gc-panel" hidden>
+          <p class="gc-tag">Compare your rules</p>
+          <h3 id="thresholdPrompt"></h3>
+          <div id="thresholdPoll" class="poll-chart"></div>
+          <p class="small" id="thresholdTotal"></p><p class="small" id="thresholdStatus" role="status"></p>
+          <details><summary>Where could your rule go wrong?</summary><p id="thresholdDiscussion"></p></details>
+        </section>
         <p class="pnote">Let them move the line and disagree about where it belongs. That disagreement is why the next step exists.</p>
       </article>
 
       <article data-step="4" hidden>
         <p class="kick">Machine learning</p>
         <h2>Train AI</h2>
+        <div id="farmAI" hidden><p>Can a computer learn from your examples? Label green crops, water, towns and dry ground. The model uses nine bands to map land cover.</p>
+        <p class="ask">After training, check the rightmost quarter. Find a mistake and add better examples on the left. Can you improve the map?</p></div>
 <div class="box" id="trainingTools">
           <h3>Teach with examples</h3>
           <ol class="todo">
@@ -953,10 +970,10 @@ const SCENES = {
     look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. Each circle is one field under a turning sprinkler, fed by groundwater that refills very slowly.",
     ask:"Find the lake, the town, the grassland and the fields. Which fields look likely to be irrigated? Can one image establish the timing?",
     lens:"cir", lensHint:"Try Color infrared. Green leaves show up red, dry grass looks dull and the lake goes dark.",
-    index:"ndvi", thr:0.6, measure:"Leaves soak up red light and bounce back near infrared. Compare the two and each pixel gets a greenness score from -1 to 1. High greenness can suggest irrigation but rain, crop type and growth stage also affect it.",
-    classes:["Irrigated crops","Water","Town and roads","Grass and dry fields"],
-    teachHint:"The town is the hard one: roofs, roads and bare soil look alike. Where is the map wrong? Paint the right label there and train again.",
-    each:{km2:0.5, name:"sprinkler circles"},
+    index:"ndvi", thr:0.6, measure:"NDVI turns the contrast between near infrared and red into a score from −1 to 1. Higher values usually mean more green vegetation. Rainfed crops can score high too.",
+    classes:["Green crops","Water","Town and roads","Grass and dry fields"],
+    teachHint:"Green crops can be irrigated or rainfed. What could rainfall records and images from a dry spell tell you about these fields?",
+
     heat:"The lake is coolest, and watered fields run cooler than dry ones, because evaporating water carries heat away. Cooling is a clue; quantifying evapotranspiration requires more data and modeling.",
     radarSay:"Tall wet crops and bare soil echo differently, day or night. The calm lake looks black.",
     why:"If you had to plan next summer’s water supply, would you need to know how green a field is, how much water it loses, or both? Try the OpenET mission."
@@ -1316,9 +1333,11 @@ function render(){
   else paintComposite(img,[2,1,0]);
   ctx.putImageData(frame,0,0);
   if(S.step===2) drawPins();
+  if(S.id==="farms" && !S.view && (S.step===1||S.step===3))
+    drawPins(lessonPairs.farms.points.map(([x,y],c)=>({p:y*SIZE+x,c})));
 }
-function drawPins(){
-  S.pins.forEach(pn=>{
+function drawPins(pins=S.pins){
+  pins.forEach(pn=>{
     const x=pn.p%SIZE+.5, y=(pn.p/SIZE|0)+.5;
     ctx.lineWidth=5; ctx.strokeStyle="#fff"; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
     ctx.lineWidth=3; ctx.strokeStyle=PIN_COLORS[pn.c]; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
@@ -1369,7 +1388,8 @@ function drawSpectrum(){
     const line=document.createElement('div')
     line.style.setProperty('--pin',PIN_COLORS[pin.c])
     const fmt=i=>Math.round(100*refl(img,i,pin.p))+'%'
-    line.textContent=BANDS[ix.a].name+' '+fmt(ix.a)+'  ·  '+BANDS[ix.b].name+' '+fmt(ix.b)+'  ·  '+ix.label.split(' ')[0]+' '+(Number.isFinite(value)?value.toFixed(2):'—')
+    const point=S.id==="farms"&&!S.view&&lessonPairs.farms.points.find(([x,y])=>pin.p===y*SIZE+x)
+    line.textContent=(point?point[2]+" · ":"")+BANDS[ix.a].name+' '+fmt(ix.a)+'  ·  '+BANDS[ix.b].name+' '+fmt(ix.b)+(S.id==='farms'?'':'  ·  '+ix.label.split(' ')[0]+' '+(Number.isFinite(value)?value.toFixed(2):'—'))
     return line
   }))
 }
@@ -1405,6 +1425,18 @@ function indexShare(img){
 }
 function updateIndex(){
   const img=curImg(), ix=S.ix; if(!img || !ix || S.step!==3) return;
+  const farmNDVI=S.id==='farms' && ix.key==='ndvi'
+  $("#farmScores").hidden=!farmNDVI
+  $("#thresholdVote").hidden=!farmNDVI || ix.dir!=='above'
+  if(farmNDVI && S.scene._after){
+    const base=S.scene._after, values=getIndex(base,ix.a,ix.b)
+    $("#fieldScores").replaceChildren(...lessonPairs.farms.points.map(([x,y,name])=>{
+      const line=document.createElement("div"), p=y*SIZE+x
+      const pct=b=>Math.round(100*refl(base,b,p))+"%"
+      line.textContent=name+" · Red "+pct(ix.b)+" · NIR "+pct(ix.a)+" · NDVI "+values[p].toFixed(2)
+      return line
+    }))
+  }
   const r=indexShare(img), sc=S.scene;
   $("#thrVal").textContent=ix.thr.toFixed(2);
   $("#idxRead").innerHTML=`${Math.round(r.share*100)}% of this view<small>About ${fmtArea(r.n*pxKm2())} scoring ${ix.dir} ${ix.thr.toFixed(2)}. Move the line and the answer changes. Who decides where it goes?</small>`;
@@ -2143,8 +2175,20 @@ function setStep(n, quiet){
     if(n!==7)frame.removeAttribute("src")
   }
   $("#generalCredits").hidden=(short&&n!==0)||n>=6
-  $("#opticalNotes").hidden=short
-  $("#missionActions").hidden=short
+  const farm=S.id==='farms'
+  $("#opticalNotes").hidden=short||farm
+  $("#missionActions").hidden=short||farm
+  $("#standardVote").hidden=farm
+  $("#fieldVote").hidden=!farm
+  $("#farmLight").hidden=$("#farmAI").hidden=!farm
+  $("#lensTitle").textContent=farm?'What can the satellite see?':'Change the lens'
+  if(farm && n===4){
+    S.lens="nat"; S.single=null; S.rgb=LENSES.nat.rgb.slice()
+  }
+  if(farm && n===2 && !S.view && !S.pins.length){
+    S.pins=lessonPairs.farms.points.map(([x,y],c)=>({p:y*SIZE+x,c}))
+    S.lens="cir"; S.single=null; S.rgb=LENSES.cir.rgb.slice()
+  }
   $(".steps [data-go='1'] span").textContent=short&&n?S.scene.instrument:"Look"
 
   if(n===1&&short&&!observation){
@@ -2192,7 +2236,7 @@ function setStep(n, quiet){
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
-    $("#next").textContent=short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
+    $("#next").textContent=farm&&n===1?"Compare the two fields →":farm&&n===2?"How green is green? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
     $("#when").hidden = !S.scene.before || n===5;
     hideFail();
     if(n===2) syncLens();
@@ -2478,7 +2522,7 @@ function init(){
   $("#checkBtn").onclick=preflight;
   $("#stageJump").onchange=e=>setStep(+e.target.value);
   $("#home").onclick=()=>setStep(0); $("#again").onclick=()=>{setStep(0);$("#catalog").scrollIntoView()};
-  $("#next").onclick=()=>setStep(missions[S.id]?.focus?6:S.step+1); $("#back").onclick=()=>{const pick=S.step===1;setStep(S.step-1);if(pick)$("#catalog").scrollIntoView()};
+  $("#next").onclick=()=>S.id==='farms'&&S.step===1?compareLessonPixels():setStep(missions[S.id]?.focus?6:S.step+1); $("#back").onclick=()=>{const pick=S.step===1;setStep(S.step-1);if(pick)$("#catalog").scrollIntoView()};
   $("#retry").onclick=()=>{ hideFail(); if(retryFn) retryFn(); };
   $("#when").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setWhich(b.dataset.w); });
 

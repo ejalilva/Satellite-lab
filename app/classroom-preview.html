@@ -558,6 +558,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div class="cards" id="cards"></div></section>
   </section>
 
+  <section class="wrap" id="missionBrief" aria-labelledby="problemTitle" hidden></section>
   <div class="wrap" id="waterReturn" hidden>
     <button type="button" class="btn sm" id="backToFarm">← Back to Agriculture</button>
     <button type="button" class="btn sm" id="backToET" hidden>← Back to OpenET</button>
@@ -622,8 +623,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <article data-step="2" hidden>
         <p class="kick">Seeing beyond the visible</p>
         <h2 id="lensTitle">Change the lens</h2>
-        <div id="farmLight" hidden><p>Compare the two marked pixels. Which returns more near-infrared light and less red light? Healthy leaves absorb red and scatter near infrared.</p>
-        <button class="btn sm" id="resetFields" onclick="compareLessonPixels()">Restore the two samples</button></div>
+        <div id="farmLight" hidden><p>A and C both look green. Switch to <b>Color infrared</b>. Which turns brighter red? Compare their near-infrared (NIR) and red reflectance below. Green leaves absorb red light and scatter near infrared.</p>
+        <button class="btn sm" id="resetFields" onclick="compareLessonPixels()">Restore A, B and C</button></div>
         <p>Sentinel-2 records thirteen colors of light, most of them invisible. This page loads nine. Your screen shows three at a time, so choose which.</p>
         <div class="row" id="lensBtns"></div>
         <p class="small" id="lensSay" style="margin-top:8px"></p>
@@ -633,7 +634,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <label style="--k:#2C7BE5">Show as blue<select id="chB"></select></label>
         </div>
         <div class="box">
-          <h3>Compare the light from two places</h3>
+          <h3>Compare reflected light</h3>
           <p class="small">Tap up to three different surfaces. A fourth tap replaces the oldest sample.</p>
           <svg class="spec" id="spec" viewBox="0 0 560 190" role="img" aria-label="How much light the tapped pixels reflect at each wavelength"></svg>
           <div id="samples" aria-live="polite"></div>
@@ -665,7 +666,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
  <p>The gap shrank, but it is still two thirds of the total. Dividing cancels a shared brightness change. Real shadows can change the two bands differently.</p>
 </details>
         <div id="farmScores" class="box" hidden>
-          <h3>Two pixels from the original fields</h3>
+          <h3>Compare three pixels</h3>
           <div id="fieldScores"></div>
           <p class="small">Start at 0.60. Select “Your map” and move the slider. Can you keep the green fields and leave out the grass?</p>
         </div>
@@ -819,6 +820,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <button class="btn" id="back">Back</button>
         <button class="btn go" id="next">Next</button>
       </div>
+      <button class="btn sm" id="anotherMission" onclick="document.getElementById('missionNav').click()">Choose another mission</button>
     </div>
   </section>
 
@@ -987,7 +989,7 @@ const SCENES = {
     place:"Ogallala, Nebraska", lat:41.16, lon:-101.72, km:26,
     after:{item:"S2B_MSIL2A_20260703T172859_R055_T14TKL_20260703T211158", date:"2026-07-03"},
     thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
-    look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. Each circle is one field under a turning sprinkler, fed by groundwater that refills very slowly.",
+    look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. A circular field tells us a sprinkler can reach it. Can we tell if it ran this week?",
     ask:"Find the lake, the town, the grassland and the fields. Which fields look likely to be irrigated? Can one image establish the timing?",
     lens:"cir", lensHint:"Try Color infrared. Green leaves show up red, dry grass looks dull and the lake goes dark.",
     index:"ndvi", thr:0.6, measure:"NDVI turns the contrast between near infrared and red into a score from −1 to 1. Higher values usually mean more green vegetation. Rainfed crops can score high too.",
@@ -1354,13 +1356,22 @@ function render(){
   ctx.putImageData(frame,0,0);
   if(S.step===2) drawPins();
   if(S.id==="farms" && !S.view && (S.step===1||S.step===3))
-    drawPins(lessonPairs.farms.points.map(([x,y],c)=>({p:y*SIZE+x,c})));
+    drawPins(lessonPairs.farms.points.slice(0,S.step===1?2:3).map(([x,y],c)=>({p:y*SIZE+x,c})));
 }
 function drawPins(pins=S.pins){
   pins.forEach(pn=>{
     const x=pn.p%SIZE+.5, y=(pn.p/SIZE|0)+.5;
     ctx.lineWidth=5; ctx.strokeStyle="#fff"; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
     ctx.lineWidth=3; ctx.strokeStyle=PIN_COLORS[pn.c]; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.stroke();
+    if(S.id==="farms"&&!S.view){
+      const i=lessonPairs.farms.points.findIndex(([u,v])=>v*SIZE+u===pn.p)
+      if(i<0)return
+      ctx.save()
+      ctx.fillStyle=PIN_COLORS[pn.c]; ctx.beginPath(); ctx.arc(x+15,y-14,10,0,7); ctx.fill()
+      ctx.textAlign="center"; ctx.font="bold 14px sans-serif"; ctx.fillStyle="#0a192b"
+      ctx.fillText("ABC"[i],x+15,y-9)
+      ctx.restore()
+    }
   });
 }
 
@@ -1678,7 +1689,7 @@ const LEARN={
     return {
       rounds:ADD.length,
       step(r){ for(let i=0;i<ADD[r];i++) grow(); },
-      note:()=>`It has grown ${trees.length} of ${T} decision trees. Each asks yes-or-no questions about the colors, then the trees vote.`,
+      note:()=>`Each decision starts with a question about one band. Which cutoff best separates your labels?`,
       match(){ let ok=0; for(let i=0;i<n;i++) if(vote(d=>Xb[i*D+d])===y[i]) ok++; return ok/n; },
       model(){ return {kind:"rf",trees:trees.slice(),K,has:nk.map(v=>v>0)}; }
     };
@@ -1712,16 +1723,16 @@ const LEARN={
     return {
       rounds:EP.length,
       step(r){ for(let i=0;i<EP[r];i++) epoch(); },
-      note:()=>`It has gone through your examples ${done} of 40 times, adjusting ${H*F+H+K*H+K} connections whenever it was wrong.`,
+      note:()=>`The network checks its predictions against your labels and adjusts its connections.`,
       match(){ let ok=0; for(let i=0;i<n;i++){ fwd(i); let best=-1, bs=-1e18; for(let k=0;k<K;k++) if(nk[k] && z[k]>bs){ bs=z[k]; best=k; } if(best===y[i]) ok++; } return ok/n; },
       model(){ return {kind:"nn",W1:W1.slice(),b1:b1.slice(),W2:W2.slice(),b2:b2.slice(),mu,sg,K,H,F,has:nk.map(v=>v>0)}; }
     };
   }
 };
 const KINDS={
-  lin:{name:"Linear model",say:"In the lab, each class gets a weighted score from nine bands. The highest score wins. With two bands the boundary between two scores is a straight line."},
-  rf:{name:"Random forest",say:"The lab grows 20 trees. Each can ask up to nine questions along a path. The label with the most votes wins."},
-  nn:{name:"Neural network",say:"Our classroom model combines nine bands in 16 hidden units. Each unit passes on a signal when its weighted sum plus a bias is positive. Training adjusts the connections to improve predictions."}
+  lin:{name:"Linear model",say:"The model gives each label a score using the nine bands. The highest score wins. With just two bands, the boundary between any two scores is a straight line."},
+  rf:{name:"Random forest",say:"A decision tree learns which band to check and where to put each cutoff. It is the building block of a random forest."},
+  nn:{name:"Neural network",say:"Remember how your brain combines signals from your eyes? Our network learns which combinations of satellite signals help it recognize a crop in a new field."}
 };
 function stamped(L,sm){ const m=L.model(); m.v=++MODEL_V; m.fit=Math.round(L.match()*100); m.n=sm.n; m.total=sm.total; return m; }
 function trainQuietly(kind,sm){ const L=LEARN[kind](sm); for(let r=0;r<L.rounds;r++) L.step(r); return stamped(L,sm); }
@@ -1899,9 +1910,7 @@ function syncModel(){
   const nEx=m.total.toLocaleString("en-US");
   how.textContent = S.dirty ? "You changed the examples. Press Train again so the computer uses them."
     : S.stress ? (S.stress.type==="few" ? `This map comes from only ${m.n.toLocaleString("en-US")} of your example pixels.` : "This map comes from examples where 1 in 5 was given a wrong label on purpose.")
-    : m.kind==="rf" ? `What just happened: the computer grew 20 decision trees from your ${nEx} example pixels. Each tree asks yes-or-no questions about the colors, and the trees vote on every pixel in view. Together they match ${m.fit}% of your examples.`
-    : m.kind==="nn" ? `What just happened: the network went through your ${nEx} example pixels 40 times, adjusting its connections whenever it was wrong. It matches ${m.fit}% of your examples and now colors every pixel in view.`
-    : `What just happened: the computer guessed, checked the guess against your ${nEx} example pixels, adjusted its rule, and repeated that 300 times. The rule matches ${m.fit}% of your examples and now colors every pixel in view.`;
+    : `The model learned from ${nEx} labeled pixels and matched ${m.fit}% of them. Try a place you didn’t label. Does the prediction still look right?`;
   render();
 }
 
@@ -2201,7 +2210,10 @@ function setStep(n, quiet){
     if(n!==7)frame.removeAttribute("src")
   }
   $("#generalCredits").hidden=(short&&n!==0)||n>=6
+  showBrief(n===1 ? S.id : null)
+  if(n!==1 || S.id!=="gravity")stopGravityDemo()
   $("#waterReturn").hidden=n!==1 || !["et","gravity"].includes(S.id)
+  $("#anotherMission").hidden=n<=1
   $("#backToET").hidden=S.id!=="gravity"
   const farm=S.id==='farms'
   $("#opticalNotes").hidden=short||farm
@@ -2216,7 +2228,7 @@ function setStep(n, quiet){
   }
   if(farm && n===2 && !S.view && !S.pins.length){
     S.pins=lessonPairs.farms.points.map(([x,y],c)=>({p:y*SIZE+x,c}))
-    S.lens="cir"; S.single=null; S.rgb=LENSES.cir.rgb.slice()
+    S.lens="nat"; S.single=null; S.rgb=LENSES.nat.rgb.slice()
   }
   $(".steps [data-go='1'] span").textContent=short&&n?S.scene.instrument:"Look"
 
@@ -2265,7 +2277,7 @@ function setStep(n, quiet){
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
-    $("#next").textContent=farm&&n===1?"Compare the two fields →":farm&&n===2?"How green is green? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Pick another problem" : "Back";
+    $("#next").textContent=farm&&n===1?"Compare a third field →":farm&&n===2?"How green is green? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Choose another mission" : "Back";
     $("#when").hidden = !S.scene.before || n===5;
     hideFail();
     if(n===2) syncLens();
@@ -2303,6 +2315,7 @@ async function ensureAfter(sc){
 let farmReturn=null
 async function start(id, step, resume=null){
   const sc=SCENES[id]; if(!sc) return setStep(0);
+  if(id==="et" && S.id!=="gravity")savedET=null
   if(id==="et" || id==="gravity"){
     if(S.id==="farms" && [3,4].includes(S.step) && S.scene._after){
       farmReturn={state:{...S,training:false},lastShown:GC.lastShown,source:GC.source}

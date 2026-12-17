@@ -168,23 +168,12 @@
     byId('seeViews').textContent='Your views ('+views.size+') ↓'
   }
   function drawET(canvas,c){
-    const a=byId('compareET').querySelector('img'),b=byId('etImage')
-    if(!a.naturalWidth||!b.naturalWidth)throw Error()
-    const w=canvas.width=700, h=canvas.height=Math.round(w*a.naturalHeight/a.naturalWidth)
-    const k=Math.round(w*Number(byId('splitET').value)/100)
-    c.drawImage(a,0,0,w,h)
-    c.save()
-    c.beginPath(); c.rect(0,0,k,h); c.clip()
-    c.drawImage(b,0,0,w,h)
-    c.restore()
-    if(k&&k<w){c.fillStyle='#fff';c.fillRect(k-1,0,2,h)}
-    c.textAlign='center';c.font='bold 20px sans-serif'
-    for(const [letter,x,y] of [['A',.4604,.583],['B',.3849,.8064]]){
-      c.beginPath();c.arc(w*x,h*y,16,0,2*Math.PI)
-      c.fillStyle='#06121f';c.fill()
-      c.fillStyle='white';c.fillText(letter,w*x,h*y+7)
-    }
-    return (k===0?'Landsat NDVI · July 22':k===w?'OpenET · July':'OpenET (left) / NDVI (right)')+' · Louisiana, 2026'
+    const map=byId('compareET'),source=map.querySelector('canvas')
+    if(!map.etSummary())throw Error()
+    canvas.width=source.width;canvas.height=source.height
+    c.drawImage(source,0,0)
+    const split=Number(byId('splitET').value)
+    return (split===0?'Landsat NDVI':split===100?'OpenET SSEBop':'ET (left) / NDVI (right)')+' · Sacramento Valley · July 2018 overpass mean'
   }
   function copyCanvas(canvas,c,source){
     canvas.width=source.width;canvas.height=source.height
@@ -199,8 +188,8 @@
     try{
       if(key==='et'){
         stamp=drawET(canvas,c)
-        detail=byId('fieldKey').textContent
-        source='NASA / Ross Walter · OpenET and USGS Landsat'
+        detail=byId('compareET').etSummary()
+        source='Landsat 7/8 · OpenET SSEBop · gridMET'
       }else if(key==='drought'){
         const map=byId('droughtMap')
         if(!map?.naturalWidth||!map.complete)throw Error()
@@ -223,7 +212,10 @@
         const sample=byId('sample').textContent
         if(sample.includes(' · '))detail=sample
         if(key==='trees')stamp+=(byId('forestTracks')?.getAttribute('aria-pressed')==='true'?' · mapped pixels':' · '+byId('amount').value+' m cutoff')+' · 2019–2023'
-        if(key==='gravity')stamp+=' · total storage anomaly'
+        if(key==='gravity'){
+          stamp+=' · total water storage anomaly relative to the 2004–09 mean'
+          detail=[detail,'Red = below average · Blue = above average · cm of equivalent water'].filter(Boolean).join(' · ')
+        }
         if(key==='rain')stamp+=' · 30-minute rate'
         if(key==='bloom')stamp+=' · Lake Erie, 2024'
         source='NASA GIBS · '+S.scene.instrument

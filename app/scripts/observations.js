@@ -1,7 +1,7 @@
 // Each atlas preserves the exact GIBS palette. Read the unblended pixel to report the source interval.
 let observation=null
 const datasets={
- gravity:{k:'g',title:'Does the Amazon fill and drain each year?',w:720,h:360,cols:4,unit:'cm',legend:['−30','−15','0','+15','+30'],note:'Each bar shows how far water storage sits above or below the 2004–09 average, as a depth of water. Blue means less, red means more. Snow and ice count too. The scale stops at ±30 cm. Two years can show seasons, but a trend takes longer.',hint:'Tap land to chart two years. Drag or use the arrow keys to rotate. Does the Amazon’s seasonal pattern repeat in California?',length:24,start:5},
+ gravity:{k:'g',title:'Is water storage above or below average?',w:720,h:360,cols:4,unit:'cm',legend:['−30','−15','0','+15','+30'],note:'Imagine spreading the extra or missing water across the region. Its depth in centimeters is the storage anomaly. Snow, ice, rivers, lakes, soil water and groundwater all count. The scale clips at ±30 cm. Two years can show seasons. Long-term trends need a longer record.',hint:'Start near Ogallala, Nebraska, in the High Plains aquifer region. A reading represents a region hundreds of kilometers across. Drag to rotate or tap land to compare places.',length:24,start:5},
  rain:{k:'r',title:'When did Helene bring the most rain?',w:440,h:440,cols:5,unit:'mm/h',legend:['0.1','0.5','2','10','53+'],note:'Each bar shows a half-hour rate, sampled every two hours. A dash means no mapped rate at or above 0.1 mm/h. Values above 53 mm/h share one color. The missing intervals rule out a storm total.',hint:'Follow Helene north. Select a place or tap the map, then choose a bar to see that moment in the storm.',length:19,start:10},
  trees:{k:'t',title:'Which forests clear the cutoff?',w:480,h:480,cols:3,unit:'m',legend:['0','10','20','30','35','45+'],note:'Each 1 km cell averages canopy-top heights (RH100) sampled from April 2019 to March 2023. A cell can include many trees. Pale yellow marks the tallest canopies.',hint:'Where does the forest average at least 35 m? Pick a region, then slide the cutoff or tap the map.'},
  bloom:{k:'p',title:'Follow the Lake Erie bloom',w:768,h:384,cols:1,unit:'mg/m³',legend:['0.01','0.1','1','5','20+'],note:'PACE OCI · chlorophyll a, logarithmic scale. Deep red groups values at or above 20 mg/m³. A dash means no usable estimate, often because of clouds. Chlorophyll alone cannot tell us whether a bloom is toxic.',hint:'Try the west and east on August 13. Switch to true color. Can your eyes spot the same difference?',length:3,start:1}
@@ -44,53 +44,140 @@ function chooseTab(id,n,fn){
  }
  return mark
 }
+// Adapted from OpenET SSEBop's July 2018 California example. See licenses/openet-ssebop.txt.
+// et-pair.png holds the nearest rendered palette indices (R = NDVI, G = ET)
+// and max RGB residual (B). No raw pixel precision is implied.
+// Carry the selected patches and reveal position back from the storage activity.
+let savedET=null
 function openET(){
- // Pixel centers (488,548) and (408,758) in the 1060 x 940 map.
- // Percent of JPEG pixels with G above the local 11x11 median (94 and 156).
- // This summarizes the rendered palette only. It cannot recover ET depths.
- const patches=[['A',46.04,58.3,66,78],['B',38.49,80.64,68,22]]
- $('#fieldStage').innerHTML=`<h2>Same green, different water use?</h2>
- <p class="obsInfo">Rayne and Crowley, Louisiana · July 2026. Pick a patch before you reveal the water loss.</p>
- ${observationTabs(['NDVI · July 22','Compare','OpenET · July'])}
- <div class="fields" id="compareET"><img src="media/ndvi.jpg" alt="Greenness from Landsat 8">
- <img id="etImage" src="media/july.jpg" alt="OpenET monthly evapotranspiration"><i></i>
- ${patches.map(([name,x,y])=>`<b style="left:${x}%;top:${y}%">${name}</b>`).join('')}</div>
- <label class="obsControl">OpenET coverage <input id="splitET" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
- <div class="obsCrops">${patches.map(([name,x,y])=>
-   `<div><span style="background-position:${(x*10.6-24)/10.12}% ${(y*9.4-24)/8.92}%"></span></div>`).join('')}</div>
- <div class="patchBars" aria-label="Compare the two map patches">
- ${patches.map(([name,x,y,green,rank])=>`
-   <div><strong>Patch ${name}</strong>
-   <p>NDVI ≈ ${(green/100).toFixed(2)}</p><div class="labTrack"><i style="width:${green}%"></i></div>
-   <div class="etReveal" hidden><p>ET color rank ≈ ${rank}/100</p><div class="labTrack"><i style="width:${rank}%"></i></div></div>
-   </div>`).join('')}
- </div>
- <p id="fieldKey" aria-live="polite"></p>
- <details class="etReveal" hidden><summary>How to read these bars</summary>
- <p>Compare A with B within each color. NDVI shows greenness on July 22. The blue bars rank July map colors from lower to higher ET. A rank of 78 means a darker shade than about 78% of the map pixels. Ranks do not give millimeters or a ratio of water use.</p>
- <p>We used the median green-channel brightness of an 11 × 11 pixel window at each marker in the published JPEG. Darker blues have lower green-channel values. JPEG colors and map alignment are approximate.</p>
- </details>`
- const r=$('#splitET')
- const update=v=>{
-   r.value=v;$('#pctET').textContent=v+'%'
-   $('#etImage').style.clipPath='inset(0 '+(100-v)+'% 0 0)'
-   const edge=$('#compareET i');edge.style.left=v+'%';edge.hidden=v===0||v===100
-   // Switch both close-ups together only after the divider clears both markers.
-   const revealed=v>=50
-   $('.obsCrops').classList.toggle('showET',revealed)
-   for(const el of document.querySelectorAll('#fieldStage .etReveal')) el.hidden=!revealed
-   const key=revealed?'A is bluer than B. OpenET suggests greater July water loss per square meter at A. Compare bars of the same color.':'Landsat · Darker green means greener cover. A and B look almost alike. Slide halfway to reveal July ET.'
-   if($('#fieldKey').textContent!==key)$('#fieldKey').textContent=key
+ const stage=$('#fieldStage'), w=768,h=385
+ const presets=[[417,255],[265,168],[154,206],[62,211]]
+ let points=savedET?.points.slice()||presets.slice(0,2),slot=savedET?.slot??2,source=null,split=0
+ stage.innerHTML=`<h2>Greenness and water use</h2>
+ <p class="obsInfo">Sacramento Valley, California · July 2018. Compare A and B, then select OpenET. Tap for a new sample or drag to compare maps.</p>
+ ${observationTabs(['NDVI','Compare','OpenET'])}
+ <div id="compareET" class="fields"><canvas width="768" height="385" tabindex="0" aria-label="Compare California land cover and water use. Move with arrow keys and press Enter to sample."></canvas></div>
+ <label class="obsControl">Show ET <input id="splitET" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
+ <div class="row"><button class="btn sm" id="etFour">Compare four green patches</button><button class="btn sm" id="etReset">Reset A and B</button></div>
+ <div class="etSamples" aria-live="polite"></div>
+ <p id="fieldKey" aria-live="polite">Loading satellite layers…</p>
+ <details class="etMethod"><summary>What do the numbers mean?</summary>
+ <p>Green bars show NDVI on a 0 to 1 scale. Negative values have no green bar. Blue bars show estimated daily ET from 0 to 12 mm/day. Compare bars of the same color. One millimeter equals one liter per square meter.</p>
+ <p>The maps average available Landsat 7 and 8 observations on July 3, 11, 19 and 27. The values are approximate medians over 5 × 5 map pixels, read from the published color scales. They describe small patches, not individual farms or July totals. The colors saturate near NDVI 0.9 and ET 12 mm/day.</p>
+ <p><a href="https://github.com/Open-ET/openet-ssebop/blob/3e03b05765e0d49c692f0901977be6989fdf98bd/examples/collection_overpass.ipynb" target="_blank" rel="noopener">OpenET SSEBop example · Landsat and gridMET ↗</a> · Adapted map colors · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></p></details>`
+ const box=$('#compareET'),cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),slider=$('#splitET')
+ const out=stage.querySelector('.etSamples'),key=$('#fieldKey'), cursor=[w>>1,h>>1]
+ let cross=false,down=null
+ const makeLayer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+ const layers=[makeLayer(),makeLayer()]
+ function draw(){
+   if(!source)return
+   const d=Math.round(w*split/100)
+   ctx.drawImage(layers[0],0,0)
+   if(d>0)ctx.drawImage(layers[1],0,0,d,h,0,0,d,h)
+   if(d>0&&d<w){ctx.fillStyle='#fff';ctx.fillRect(d-2,0,4,h)}
+   ctx.textAlign='center'
+   const r=Math.min(21,Math.max(14,9*w/(cv.clientWidth||500)))
+   ctx.font='bold '+Math.round(r*1.25)+'px sans-serif'
+   points.forEach(([x,y],i)=>{
+     const dy=y>r*2+6?-1:1,xx=Math.max(r+2,Math.min(w-r-2,x)),yy=y+dy*(r+5)
+     ctx.strokeStyle='white';ctx.lineWidth=3;ctx.fillStyle='#092336'
+     ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();ctx.stroke()
+     ctx.fillStyle='#fff';ctx.fillText('ABCD'[i],xx,yy+r*.42);ctx.fillRect(x-2,y-2,5,5)
+   })
+   if(cross){ctx.strokeStyle='#ffdb48';ctx.lineWidth=3;ctx.strokeRect(cursor[0]-8,cursor[1]-8,16,16)}
+ }
+ function sample([x,y]){
+   const a=[],b=[]
+   for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){
+     const k=(j*w+i)*4
+     if(source[k+2]>40)continue
+     a.push(source[k]);b.push(source[k+1])
+   }
+   if(a.length<13)return null
+   const median=t=>t.sort((u,v)=>u-v)[t.length>>1]
+   return [median(a)/255-.1,median(b)*12/255]
+ }
+ function renderBars(){
+   if(!source)return
+   savedET={points:points.slice(),slot,split}
+   const reveal=split>0
+   const values=points.map(sample)
+   out.innerHTML=values.map((v,i)=>{
+     if(!v)return '<div>Patch '+'ABCD'[i]+' · Try a more uniform area.</div>'
+     const [n,e]=v
+     return `<div><strong>Patch ${'ABCD'[i]}</strong>
+       <div>NDVI ≈ ${n.toFixed(2)}</div><div class="labTrack"><i style="width:${Math.max(0,n*100)}%"></i></div>
+       <div class="etReveal" ${reveal?'':'hidden'}><div>ET ≈ ${e.toFixed(1)} mm/day</div><div class="labTrack"><i style="width:${e/12*100}%"></i></div></div></div>`
+   }).join('')
+   const question=!reveal?'Darker green means more green cover. Can you predict which patch lost more water?':presets.slice(0,2).every(([x,y],i)=>points[i][0]===x&&points[i][1]===y)?'A and B have the same NDVI to two decimals. A returned about 3 more liters per square meter per day to the air on the sampled dates.':'Bluer areas have higher ET. Compare the green bars with one another, then the blue bars.'
+   key.textContent=question+' Tap to '+(points.length===4?'replace ':'add ')+'ABCD'[slot]+'.'
+ }
+ function update(v){
+   const changed=!!split!==!!v
+   split=v;slider.value=v;$('#pctET').textContent=v+'%'
+   draw();if(changed)renderBars()
+   if(savedET)savedET.split=split
  }
  const mark=chooseTab('layerTabs',0,i=>update(i*50))
  const set=v=>{mark(v===0?0:v===100?2:1);update(v)}
- r.oninput=()=>set(+r.value)
- const box=$('#compareET')
- const drag=e=>{const b=box.getBoundingClientRect();set(Math.max(0,Math.min(100,Math.round(100*(e.clientX-b.left)/b.width))))}
- box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);drag(e)}
- box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))drag(e)}
- update(0)
+ slider.oninput=()=>set(+slider.value)
+ function reset(n){
+   points=presets.slice(0,n);slot=n%4;cross=false;draw();renderBars()
+ }
+ $('#etFour').onclick=()=>reset(4)
+ $('#etReset').onclick=()=>{set(0);reset(2)}
+ function pick(x,y){
+   if(!source)return
+   points[slot]=[Math.max(2,Math.min(w-3,x)),Math.max(2,Math.min(h-3,y))]
+   slot=(slot+1)%4
+   draw();renderBars()
+ }
+ cv.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();cross=false;pick(...cursor);return}
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+   e.preventDefault();const i=e.key==='ArrowLeft'||e.key==='ArrowRight'?0:1
+   cursor[i]=Math.min((i?h:w)-3,Math.max(2,cursor[i]+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-6:6)))
+   cross=true;draw()
+ }
+ box.onpointerdown=e=>{if(e.isPrimary&&e.button===0){down=e.clientX;box.setPointerCapture(e.pointerId)}}
+ box.onpointermove=e=>{
+   if(!box.hasPointerCapture(e.pointerId)||down===null)return
+   if(Number.isNaN(down)||Math.abs(e.clientX-down)>6){
+     down=NaN;const r=cv.getBoundingClientRect();set(Math.max(0,Math.min(100,Math.round((e.clientX-r.left)*100/r.width))))
+   }
+ }
+ box.onpointerup=e=>{
+   if(!e.isPrimary||down===null)return
+   if(Number.isFinite(down)){
+     const r=cv.getBoundingClientRect();cross=false;pick(Math.floor((e.clientX-r.left)*w/r.width),Math.floor((e.clientY-r.top)*h/r.height))
+   }
+   down=null
+ }
+ box.onpointercancel=()=>down=null
+ box.etSummary=()=>source?points.map((p,i)=>{const v=sample(p);return v?'ABCD'[i]+' · NDVI ≈ '+v[0].toFixed(2)+(split?' · ET ≈ '+v[1].toFixed(1)+' mm/day':''):''}).filter(Boolean).join(' / '):''
+ const img=new Image()
+ img.onerror=()=>{key.textContent='The ET maps did not load. Reopen the activity to retry.'}
+ img.onload=()=>{
+   if(!cv.isConnected)return
+   source=bitmap(img,w,h).data
+   const palettes=[['EFE7E1','003300'],['DEC29B','E6CDA1','EDD9A6','F5E4A9','FFF4AD','C3E683','6BCC5C','3BB369','20998F','1C8691','16678A','114982','0B2C7A']]
+   layers.forEach((layer,k)=>{
+     const c=layer.getContext('2d'),im=c.createImageData(w,h)
+     const colors=palettes[k].map(v=>v.match(/../g).map(s=>parseInt(s,16)))
+     for(let j=0;j<source.length;j+=4){
+       const z=source[j+k]/255*(colors.length-1),i=Math.min(colors.length-2,Math.floor(z))
+       for(let b=0;b<3;b++)im.data[j+b]=colors[i][b]*(1-z+i)+colors[i+1][b]*(z-i)
+       im.data[j+3]=255
+     }
+     c.putImageData(im,0,0)
+   })
+   draw();renderBars()
+ }
+ set(savedET?.split??0)
+ img.src='media/et-pair.png'
 }
+
 // The pictures show representative landscapes, not individual laser shots.
 // Pixel coordinates are on the bundled 480 × 480 GIBS views.
 const forestStops=[
@@ -137,7 +224,7 @@ async function openObservation(id){
  const d=datasets[id],{k,w,h,cols,unit}=d
  const globe=k==='g',trees=k==='t',pace=k==='p',rain=k==='r'
  let index=d.start||0,opacity=globe?76:100,cutoff=trees?20:0,mode=0,lat=-5,lon=-62,pin=null
- const places=globe?[['Amazon',-5,-62],['N. India',28,79],['California',37,-120],['Greenland',68,-44]]:
+ const places=globe?[['Ogallala, NE',41.16,-101.72],['Amazon',-5,-62],['N. India',28,79],['California',37,-120],['Greenland',68,-44]]:
    rain?[['Gulf',25.02,-86.08],['Tallahassee',30.44,-84.28],['Atlanta',33.75,-84.39]]:
    pace?[['West',41.785,-83.074],['Central',41.691,-81.855],['East',42.48,-79.8]]:[]
  const tabs=trees?['Chesapeake','Pacific coast','Amazon']:pace?['Chlorophyll a','True color','Blend']:places.map(p=>p[0])
@@ -153,21 +240,31 @@ async function openObservation(id){
  <span id="forestName"></span><strong id="forestTitle"></strong>
  <p id="forestText"></p><button type="button" class="btn sm" id="forestExample"></button>
  </div></aside></div>`:''}
+ ${globe?`<div id="storageKey"><span>Below average</span><span>2004–09 mean</span><span>Above average</span></div>`:''}
  <div class="obsKey"><div id="obsColors"></div><div class="obsTicks">${d.legend.map(s=>'<span>'+s+'</span>').join('')}<strong>${unit}</strong></div></div>
  ${trees?`<div class="forestKey"><span><i></i>Below cutoff</span><span><i></i>No data</span>
  <button type="button" class="btn sm" id="forestTracks" aria-pressed="false">Show coverage</button></div>`:''}
  ${pace?observationTabs(places.map(p=>p[0]),'obsLocations'):''}
  <output id="sample" aria-live="off">Select a location on the map</output>
  ${trees?'':'<div id="obsTrace"></div>'}
+ ${globe?'<p class="obsInfo" id="storageDelta" hidden></p>':''}
  ${d.length?`<div class="obsControl"><button id="runFrames" class="btn sm">Play</button><input id="frameIndex" type="range" min="0" max="${d.length-1}" value="${index}" aria-label="Observation date"><output id="frameDate"></output></div>`:''}
  ${trees||globe?`<label class="obsControl">${trees?'Minimum height':'Overlay'}<input id="amount" type="range" min="0" max="${trees?45:100}" value="${trees?cutoff:opacity}"><output id="amountLabel"></output></label>`:''}
  ${trees?'<div id="obsShares"></div>':''}
  ${trees?forestCredits():''}
- <p class="obsInfo">${d.note}</p><small>Source · NASA GIBS ${globe?' / JPL Tellus GRACE-FO':trees?' / GEDI':pace?' / PACE':' / GPM IMERG'}</small>`
+ <p class="obsInfo">${d.note}</p>
+ ${globe?`<details class="optional-lab"><summary>How much groundwater is left?</summary>
+ <p>This map alone can’t tell us. We need to separate groundwater from other water stores, then use well records and aquifer properties to estimate how much remains. The pin near Ogallala samples one region, not the entire aquifer.</p>
+ <p><a href="https://ne.water.usgs.gov/projects/HPA/index.html" target="_blank" rel="noopener noreferrer">USGS well records for the High Plains ↗</a> · <a href="https://grace.jpl.nasa.gov/data/get-data/" target="_blank" rel="noopener noreferrer">JPL GRACE long-term data and trends ↗</a></p></details>`:''}
+ <small>Source · NASA GIBS ${globe?' / JPL Tellus GRACE-FO':trees?' / GEDI':pace?' / PACE':' / GPM IMERG'}</small>`
  const canvas=$('#obsCanvas'),ctx=canvas.getContext('2d')
  const palette=colorScales[k].slice(rain?2:1,rain?112:undefined)
  const code=(a,i=0)=>(a[i]<<16)|(a[i+1]<<8)|a[i+2]
  const values=new Map(palette.map(([rgb,str])=>[code(rgb),str.replace('>= ','≥ ')]))
+ // Preserve the original GIBS lookup for all readings. Reverse the rendered
+ // colors only, so the globe and key agree with the negative/positive bars.
+ const displayPalette=globe?palette.slice().reverse():palette
+ const globeColors=globe?new Map(palette.map(([rgb],i)=>[code(rgb),displayPalette[i][0]])):null
  const dates=[9,13,26]
  const date=(i=index)=>globe?monthName(i):rain?stormTime(i):pace?'Aug '+dates[i]+', 2024':tabs[i]
  const progress=()=>{if(d.length){
@@ -177,7 +274,7 @@ async function openObservation(id){
  progress()
  const labelAmount=()=>{if(trees||globe)$('#amountLabel').textContent=trees?cutoff+' m':opacity+'%'}
  labelAmount()
- $('#obsColors').style.background='linear-gradient(to right,'+palette.map(([c])=>'rgb('+c+')').join(',')+')'
+ $('#obsColors').style.background='linear-gradient(to right,'+displayPalette.map(([c])=>'rgb('+c+')').join(',')+')'
  const stops=d.legend.map(v=>parseFloat(v.replace('−','-')))
  const ticks=$$('.obsTicks span')
  ticks.forEach((el,i)=>{
@@ -190,7 +287,7 @@ async function openObservation(id){
  const [atlas,...images]=await Promise.all([k+'-grid.png',...(globe?['b0.jpg','continents.png']:rain?['b1.jpg']:pace?['b2.jpg','c9.jpg','c13.jpg','c26.jpg']:[])].map(loadLayer))
  if(state!==observation)return
  panel.inert=false;$('#obsLoad').hidden=true
- let data,selected=-1
+ let data,globeData,selected=-1
  const layer=document.createElement('canvas');layer.width=w;layer.height=h
  const paint=layer.getContext('2d')
  const base=globe?bitmap(images[0]).data:null,land=globe?bitmap(images[1]).data:null
@@ -207,14 +304,35 @@ async function openObservation(id){
  const cell=(i,x,y)=>lookup(src.getImageData(i%cols*w+x,Math.floor(i/cols)*h+y,1,1).data,0)
  const trace=$('#obsTrace'),shares=$('#obsShares')
  const unavailable=rain?'No mapped rate':'No retrieval'
- let tracePin=null
+ let tracePin=null,storageSamples=[]
+ function compareStorage(){
+   const note=$('#storageDelta')
+   const now=storageSamples[index],last=storageSamples[index-1]
+   const interval=s=>s?.split(' – ').map(Number)
+   const a=interval(now),b=interval(last)
+   note.hidden=false
+   const comparison=now?'Storage is '+(now.startsWith('-')||now.startsWith('<')?'below':'above')+' the 2004–09 mean.':'No reading for this location.'
+   if(!a||!b||a.length!==2||b.length!==2||![...a,...b].every(Number.isFinite)){
+     note.textContent=comparison+' A month-to-month change needs two consecutive readings within the scale.'
+     return
+   }
+   // Preserve the source intervals. No midpoint estimate for saturated pixels.
+   const lo=a[0]-b[1],hi=a[1]-b[0]
+   const movement=lo>=0?'rose':hi<=0?'fell':null
+   const amount=[Math.abs(lo),Math.abs(hi)].sort((x,y)=>x-y)
+   const range=amount.map(n=>n.toFixed(2)).join('–')
+   note.textContent=movement?
+     'Since '+date(index-1)+', total storage '+movement+' by about '+range+' cm of water. '+comparison:
+     'Storage stayed in the same map range as '+date(index-1)+'. '+comparison
+ }
  function showTrace(){
    if(trees)return
-   if(!pin){trace.hidden=true;return}
+   if(!pin){trace.hidden=true;if(globe)$('#storageDelta').hidden=true;return}
    trace.hidden=false
    if(pin!==tracePin){
      tracePin=pin
      const samples=Array.from({length:d.length},(_,i)=>cell(i,pin.x,pin.y))
+     if(globe)storageSamples=samples
      // Use midpoints only to draw bars. Labels retain the source intervals.
      const mid=samples.map(s=>{
        if(!s)return null
@@ -222,7 +340,7 @@ async function openObservation(id){
        return (ends[0]+ends.at(-1))/2
      })
      const top=globe?30:Math.max(20,Math.ceil(Math.max(...mid)/20)*20)
-     const caption=globe?'Monthly water storage':'Rain rate every two hours'
+     const caption=globe?'Storage anomaly':'Rain rate every two hours'
      const scale=globe?'−30 to +30 cm':'0–'+top+' mm/h'
      trace.className=globe?'signed':pace?'snapshot':''
      trace.innerHTML='<div class="obsStrip"></div>'
@@ -269,6 +387,7 @@ async function openObservation(id){
      if(!pace)labels.innerHTML=globe?'<span>Jan 2020</span><span>Jan 2021</span><span>Dec 2021</span>':'<span>Sep 26 · 00 UTC</span><span>Sep 27 · 12 UTC</span>'
      strip.after(labels)
    }
+   if(globe)compareStorage()
    const buttons=trace.querySelectorAll('button')
    buttons.forEach((btn,i)=>{
      btn.setAttribute('aria-pressed',i===index)
@@ -316,6 +435,16 @@ async function openObservation(id){
    selected=index
    const frame=src.getImageData(index%cols*w,Math.floor(index/cols)*h,w,h)
    data=frame.data
+   if(globe){
+     globeData=new Uint8ClampedArray(data.length)
+     for(let i=0;i<data.length;i+=4){
+       if(!data[i+3])continue
+       const rgb=globeColors.get(code(data,i))
+       if(!rgb)continue
+       globeData[i]=rgb[0]; globeData[i+1]=rgb[1]; globeData[i+2]=rgb[2]; globeData[i+3]=255
+     }
+     return
+   }
    if(trees){
      showShares()
      const filtered=paint.createImageData(w,h),out=filtered.data
@@ -342,8 +471,8 @@ async function openObservation(id){
        const gx=((lon+540+Math.atan2(u,cos*z-sin*v)/rad)%360)*4|0
        const gy=Math.min(719,Math.max(0,(90-Math.asin(Math.max(-1,Math.min(1,cos*v+sin*z)))/rad)*4|0))
        const a=(gy*1440+gx)*4,b=((gy>>1)*720+(gx>>1))*4,o=(y*size+x)*4
-       const mix=land[a]&&data[b+3]?opacity/100:0,shade=.66+.34*Math.sqrt(z)
-       for(let j=0;j<3;j++)pixels[o+j]=shade*((1-mix)*base[a+j]+mix*data[b+j])
+       const mix=land[a]&&globeData[b+3]?opacity/100:0,shade=.66+.34*Math.sqrt(z)
+       for(let j=0;j<3;j++)pixels[o+j]=shade*((1-mix)*base[a+j]+mix*globeData[b+j])
        pixels[o+3]=255
      }
    }
@@ -363,7 +492,7 @@ async function openObservation(id){
    ctx.lineWidth=5;ctx.strokeStyle='#031526';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke()
    const coord=(v,pos,neg)=>Math.abs(v).toFixed(1)+'°'+(v>=0?pos:neg)
    const site=pin.name||coord(pin.lat,'N','S')+' '+coord(pin.lon,'E','W')
-   $('#sample').textContent=site+' · '+(reading?reading+' '+unit:unavailable)+(trees&&!coverage&&reading&&heightOf(reading)<cutoff?' · below cutoff':'')
+   $('#sample').textContent=site+' · '+(reading?(globe?reading.replace(' – ',' to '):reading)+' '+unit:unavailable)+(trees&&!coverage&&reading&&heightOf(reading)<cutoff?' · below cutoff':'')
    if(globe&&px===-50)$('#sample').textContent+=' · pin on far side'
  }
  function draw(){

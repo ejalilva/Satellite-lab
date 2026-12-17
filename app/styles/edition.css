@@ -236,13 +236,47 @@ body[data-step="7"]>footer{display:none}
 .labSketch svg text{font-family:var(--body)}
 .labSketch small{display:block;margin-top:8px;color:var(--ink2)}
 .labSketch button,#farmWater,#afterTraining,#toStorage{margin:10px 0}
-.patchBars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
-.patchBars p{margin:6px 0}
 .labTrack,.energyTrack{width:100%;background:var(--line);border-radius:4px;overflow:hidden}
 .labTrack i,.energyTrack i{display:block;height:12px;background:#209567}
 .etReveal .labTrack i,.energyTrack i{background:#2583cc}
 .energyTrack{background:#ed993d}
 .energyTrack i{height:20px}
-#fieldStage .obsCrops span{margin:auto}
-#fieldStage .etReveal{font-size:14px}
-#fieldStage details.etReveal summary{cursor:pointer}
+#fieldStage #compareET{max-width:100%;cursor:crosshair}
+#compareET canvas{display:block;width:100%;height:auto;border-radius:var(--r);touch-action:pan-y}
+#compareET canvas:focus-visible{outline:3px solid var(--accent)}
+.etSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:clamp(13px,1.12vw,17px);line-height:1.45;font-variant-numeric:tabular-nums}
+.etSamples>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px}
+.etSamples .labTrack{margin:3px 0 7px}
+.etSamples .etReveal{font-size:inherit}
+.etMethod{margin:10px 0;font-size:14px;line-height:1.5}
+.etMethod p{margin:8px 0}
+.etMethod summary{cursor:pointer;font-weight:600}
+
+/* The question stays above the interactive work area, including on phones. */
+#missionBrief{padding-top:clamp(14px,2vw,26px)}
+.briefBody{display:grid;grid-template-columns:clamp(208px,24vw,310px) 1fr;gap:clamp(18px,3vw,42px);align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.briefPhoto{position:relative;overflow:hidden;border-radius:var(--r);background:#061728}
+.briefPhoto img{display:block;width:100%;height:158px;object-fit:cover}
+#missionBrief[data-mission=flood] img{object-fit:contain}
+.briefPhoto a{position:absolute;bottom:0;left:0;right:0;display:block;color:white;background:linear-gradient(transparent,#031225de 55%);font-size:11px;line-height:1.35;padding:20px 10px 7px;text-decoration:underline;text-underline-offset:2px}
+.briefPhoto a:focus-visible{outline:3px solid white;outline-offset:-3px}
+.briefBody h2{font-size:clamp(23px,2.35vw,34px);line-height:1.12;letter-spacing:-.028em;margin:6px 0 10px}
+.briefBody p{font-size:clamp(15px,1.3vw,18px);max-width:74ch;line-height:1.48;margin:0;color:var(--ink2)}
+#anotherMission{display:block;margin:12px auto 0}
+body.voteOnly :is(#missionBrief,#anotherMission){display:none!important}
+@media(max-width:670px){
+ .briefBody{grid-template-columns:1fr;gap:12px;padding-bottom:15px}
+ .briefPhoto img{height:clamp(115px,32vw,164px)}
+ .briefPhoto{grid-row:2}
+ .briefBody h2{margin:4px 0 7px}
+}
+
+
+#evidence .highPlains{display:grid;grid-template-columns:42% 1fr;gap:16px;align-items:center}
+#evidence .highPlains img{max-width:300px;margin:12px auto}
+#missionBrief[data-mission=lhasa] img{object-fit:contain}
+#missionBrief[data-mission=flood] .briefPhoto{background:#0b1e2c}
+#missionBrief[data-mission=flood] a{text-align:center}
+#farmIntro h2{font-size:clamp(30px,3.1vw,42px)}
+#anotherMission{min-height:40px}
+@media(max-width:580px){#evidence .highPlains{grid-template-columns:1fr;gap:0}}

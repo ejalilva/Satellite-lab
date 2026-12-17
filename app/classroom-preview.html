@@ -558,6 +558,11 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div class="cards" id="cards"></div></section>
   </section>
 
+  <div class="wrap" id="waterReturn" hidden>
+    <button type="button" class="btn sm" id="backToFarm">← Back to Agriculture</button>
+    <button type="button" class="btn sm" id="backToET" hidden>← Back to OpenET</button>
+  </div>
+
   <!-- steps 1 to 5 -->
   <section class="lab wrap" id="lab" hidden>
     <div class="stage"><div id="fieldStage" hidden></div>
@@ -2181,6 +2186,7 @@ function setStep(n, quiet){
   }
   if(n===0){
     ++S.token
+    farmReturn=null
     S.id=S.scene=S.view=null
     dropModels()
     stream?.close();stream=null;session++
@@ -2195,6 +2201,8 @@ function setStep(n, quiet){
     if(n!==7)frame.removeAttribute("src")
   }
   $("#generalCredits").hidden=(short&&n!==0)||n>=6
+  $("#waterReturn").hidden=n!==1 || !["et","gravity"].includes(S.id)
+  $("#backToET").hidden=S.id!=="gravity"
   const farm=S.id==='farms'
   $("#opticalNotes").hidden=short||farm
   $("#missionActions").hidden=short||farm
@@ -2291,8 +2299,15 @@ async function ensureAfter(sc){
   sc._after=best.img; sc.after={item:best.f.id, date:best.f.properties.datetime.slice(0,10)};
   sc.where=niceDate(sc.after.date);
 }
-async function start(id, step){
+// Keep one return point while visiting the two water lessons.
+let farmReturn=null
+async function start(id, step, resume=null){
   const sc=SCENES[id]; if(!sc) return setStep(0);
+  if(id==="et" || id==="gravity"){
+    if(S.id==="farms" && [3,4].includes(S.step) && S.scene._after){
+      farmReturn={state:{...S,training:false},lastShown:GC.lastShown,source:GC.source}
+    }else if(S.id!=="et" && S.id!=="gravity")farmReturn=null
+  }else farmReturn=null
   const tok=++S.token;
   busy(false)
   GC.busy=false
@@ -2310,7 +2325,14 @@ async function start(id, step){
     setStep(step||1)
     return
   }
-  fillScene(); setStep(step||1);
+  if(resume){
+    Object.assign(S,resume.state,{token:tok})
+    GC.lastShown=resume.lastShown
+    GC.source=$("#gcSource").value=resume.source
+  }
+  fillScene()
+  if(resume)for(const b of $$("#clsBtns button"))b.setAttribute("aria-pressed",String(+b.dataset.c===S.cls))
+  setStep(step||1);
   if(!sc._after){
     busy(sc.after && sc.after.item ? "Downloading nine colors of light from Sentinel-2…" : "Searching the last four months for a clear day…");
     try{ await ensureAfter(sc); }
@@ -2571,6 +2593,8 @@ function init(){
   $("#cmpBtn").onclick=compareAll;
   $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
   $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; if(GC.maps[GC.who].size&&!confirm('Clear your own labels for this scene?'))return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#backToFarm").onclick=()=>start("farms",farmReturn?.state.step||1,farmReturn)
+  $("#backToET").onclick=()=>start("et",1)
   $("#farmWater").onclick=$("#afterTraining").onclick=()=>start("et",1)
   $("#trainBtn").onclick=runTraining;
   $("#zIn").onclick=()=>{ S.zoomPick=!S.zoomPick; syncZoom(); };

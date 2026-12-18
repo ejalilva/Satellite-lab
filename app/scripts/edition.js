@@ -168,12 +168,21 @@
     byId('seeViews').textContent='Your views ('+views.size+') ↓'
   }
   function drawET(canvas,c){
-    const map=byId('compareET'),source=map.querySelector('canvas')
+    const map=byId('compareET'),panels=map.querySelectorAll('canvas')
     if(!map.etSummary())throw Error()
-    canvas.width=source.width;canvas.height=source.height
-    c.drawImage(source,0,0)
     const split=Number(byId('splitET').value)
-    return (split===0?'Landsat NDVI':split===100?'OpenET SSEBop':'ET (left) / NDVI (right)')+' · Sacramento Valley · July 2018 overpass mean'
+    const period=byId('etPeriod').selectedOptions[0].textContent
+    const w=panels[0].width,h=panels[0].height
+    canvas.width=w;canvas.height=(h+54)*2
+    c.fillStyle='#06121f';c.fillRect(0,0,canvas.width,canvas.height)
+    c.fillStyle='#fff';c.font='bold 23px sans-serif'
+    const names=['OpenET · mm/day','Surface temperature · °C · '+period]
+    panels.forEach((p,i)=>{
+      const y=i*(h+54)
+      c.fillText(split===0?'NDVI':names[i]+(split===100?'':' (left) / NDVI (right)'),12,y+36)
+      c.drawImage(p,0,y+54)
+    })
+    return 'Sacramento Valley · July 2018 · '+(split===0?'NDVI':split+'% revealed · '+period)
   }
   function copyCanvas(canvas,c,source){
     canvas.width=source.width;canvas.height=source.height
@@ -189,7 +198,7 @@
       if(key==='et'){
         stamp=drawET(canvas,c)
         detail=byId('compareET').etSummary()
-        source='Landsat 7/8 · OpenET SSEBop · gridMET'
+        source='USGS Landsat 7/8 · OpenET SSEBop · gridMET'
       }else if(key==='drought'){
         const map=byId('droughtMap')
         if(!map?.naturalWidth||!map.complete)throw Error()

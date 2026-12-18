@@ -44,138 +44,236 @@ function chooseTab(id,n,fn){
  }
  return mark
 }
-// Adapted from OpenET SSEBop's July 2018 California example. See licenses/openet-ssebop.txt.
-// et-pair.png holds the nearest rendered palette indices (R = NDVI, G = ET)
-// and max RGB residual (B). No raw pixel precision is implied.
-// Carry the selected patches and reveal position back from the storage activity.
+// The OpenET example and the Landsat temperature rasters share one display grid.
+// See tools/build-et-pair.py, tools/build-et-temperature.py and licenses/openet-ssebop.txt.
 let savedET=null
 function openET(){
- const stage=$('#fieldStage'), w=768,h=385
- const presets=[[417,255],[265,168],[154,206],[62,211]]
- let points=savedET?.points.slice()||presets.slice(0,2),slot=savedET?.slot??2,source=null,split=0
- stage.innerHTML=`<h2>Greenness and water use</h2>
- <p class="obsInfo">Sacramento Valley, California · July 2018. Compare A and B, then select OpenET. Tap for a new sample or drag to compare maps.</p>
- ${observationTabs(['NDVI','Compare','OpenET'])}
- <div id="compareET" class="fields"><canvas width="768" height="385" tabindex="0" aria-label="Compare California land cover and water use. Move with arrow keys and press Enter to sample."></canvas></div>
- <label class="obsControl">Show ET <input id="splitET" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
- <div class="row"><button class="btn sm" id="etFour">Compare four green patches</button><button class="btn sm" id="etReset">Reset A and B</button></div>
- <div class="etSamples" aria-live="polite"></div>
- <p id="fieldKey" aria-live="polite">Loading satellite layers…</p>
- <details class="etMethod"><summary>What do the numbers mean?</summary>
- <p>Green bars show NDVI on a 0 to 1 scale. Negative values have no green bar. Blue bars show estimated daily ET from 0 to 12 mm/day. Compare bars of the same color. One millimeter equals one liter per square meter.</p>
- <p>The maps average available Landsat 7 and 8 observations on July 3, 11, 19 and 27. The values are approximate medians over 5 × 5 map pixels, read from the published color scales. They describe small patches, not individual farms or July totals. The colors saturate near NDVI 0.9 and ET 12 mm/day.</p>
- <p><a href="https://github.com/Open-ET/openet-ssebop/blob/3e03b05765e0d49c692f0901977be6989fdf98bd/examples/collection_overpass.ipynb" target="_blank" rel="noopener">OpenET SSEBop example · Landsat and gridMET ↗</a> · Adapted map colors · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></p></details>`
- const box=$('#compareET'),cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),slider=$('#splitET')
- const out=stage.querySelector('.etSamples'),key=$('#fieldKey'), cursor=[w>>1,h>>1]
- let cross=false,down=null
- const makeLayer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
- const layers=[makeLayer(),makeLayer()]
- function draw(){
-   if(!source)return
-   const d=Math.round(w*split/100)
-   ctx.drawImage(layers[0],0,0)
-   if(d>0)ctx.drawImage(layers[1],0,0,d,h,0,0,d,h)
-   if(d>0&&d<w){ctx.fillStyle='#fff';ctx.fillRect(d-2,0,4,h)}
-   ctx.textAlign='center'
-   const r=Math.min(21,Math.max(14,9*w/(cv.clientWidth||500)))
-   ctx.font='bold '+Math.round(r*1.25)+'px sans-serif'
-   points.forEach(([x,y],i)=>{
-     const dy=y>r*2+6?-1:1,xx=Math.max(r+2,Math.min(w-r-2,x)),yy=y+dy*(r+5)
-     ctx.strokeStyle='white';ctx.lineWidth=3;ctx.fillStyle='#092336'
-     ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();ctx.stroke()
-     ctx.fillStyle='#fff';ctx.fillText('ABCD'[i],xx,yy+r*.42);ctx.fillRect(x-2,y-2,5,5)
+ const stage=$('#fieldStage'), w=768, h=385
+ const presets=[[417,255],[72,59],[151,214],[599,128]]
+ const letters='ABCD', dates=['Four-date mean','Jul 3 · Landsat 8','Jul 19 · Landsat 8']
+ let points=savedET?.points.slice()||presets.slice(),slot=savedET?.slot??0
+ let split=savedET?.split??0,period=savedET?.period??0
+ let pair,thermal
+ stage.innerHTML=`<div id="compareET">
+   <h2>Four patches, the same greenness</h2>
+   <p class="obsInfo">Sacramento Valley, California · July 2018</p>
+   <p class="etTask">Compare the green bars. Drag either map or the slider to reveal both measurements.</p>
+   <div class="etMaps">
+     <div class="etPane">
+       <div class="etHeading"><strong>Water use</strong><span>OpenET</span></div>
+       <canvas width="768" height="385" tabindex="0" aria-label="NDVI and OpenET. Drag to reveal, or use arrow keys and Enter to sample."></canvas>
+       <div class="etLegend"><span>0</span><i></i><span>12 mm/day</span></div>
+     </div>
+     <div class="etPane">
+       <div class="etHeading"><strong>Surface temperature</strong><span>Landsat</span></div>
+       <canvas width="768" height="385" tabindex="0" aria-label="NDVI and surface temperature. Drag to reveal, or use arrow keys and Enter to sample."></canvas>
+       <div class="etLegend"><span>25°C</span><i></i><span>50°C</span></div>
+     </div>
+   </div>
+   <label class="obsControl" for="splitET">NDVI<input id="splitET" aria-label="Reveal ET and temperature on both NDVI maps" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
+   <div class="etTools">${observationTabs(['NDVI','Compare','Reveal both'])}
+     <button class="btn sm" type="button" id="etReset">Reset points</button>
+   </div>
+   <div class="etReadings">
+     <div class="etColumns"><span>Patch</span><span>NDVI</span><span>ET <small>mm/day</small></span><span>Temp. <small>°C</small></span></div>
+     <div class="etSamples" aria-live="polite"></div>
+   </div>
+   <p id="fieldKey" role="status">Loading satellite layers…</p>
+   <div class="etDates"><label for="etPeriod">Temperature view</label>
+     <select id="etPeriod">${dates.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+   </div>
+   <p class="obsInfo" id="etWindow"></p>
+   <details class="etMethod"><summary>How to read the maps and bars</summary>
+     <p>Compare bars of the same color. The green scale runs from 0 to 1. Negative NDVI values have no green bar. Blue bars run from 0 to 12 mm/day. Each millimeter represents one liter of water per square meter.</p>
+     <p>Each marker summarizes a 5 × 5 patch of map pixels. Values are approximate medians. The four starting patches have the same NDVI to two decimals. Select a letter, then tap either map to move that point.</p>
+     <p>NDVI and daily ET come from the color scales of a published OpenET SSEBop example. The maps average available observations on July 3, 11, 19 and 27, 2018. The scales saturate at NDVI 0.9 and ET 12 mm/day. These are sample days, not a monthly total.</p>
+     <p>Surface temperature comes from Landsat 8 on July 3 and 19 and Landsat 7 on July 11 and 27. We masked clouds, shadows, snow and missing data, then averaged available readings per pixel. Temperature colors span 25–50°C. Gray means no reading. Changing the temperature date leaves NDVI and ET unchanged.</p>
+     <p>Temperature helps the model estimate ET. The two maps are related, so one cannot independently verify the other.</p>
+     <p>${link('https://github.com/Open-ET/openet-ssebop/blob/3e03b05765e0d49c692f0901977be6989fdf98bd/examples/collection_overpass.ipynb','OpenET SSEBop · Landsat and gridMET')} · Adapted colors · ${link('https://www.apache.org/licenses/LICENSE-2.0','Apache 2.0')}</p>
+     <p>${link('https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature','USGS Landsat Collection 2 surface temperature')} · ${link('https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2','Microsoft Planetary Computer')} · Path 044, row 033</p>
+   </details>
+ </div>`
+ const box=$('#compareET'),maps=[...box.querySelectorAll('canvas')]
+ const out=box.querySelector('.etSamples'),key=$('#fieldKey'),slider=$('#splitET')
+ const cursor=[w>>1,h>>1]
+ let cross=false
+ const palettes=[
+   ['EFE7E1','003300'],
+   ['DEC29B','E6CDA1','EDD9A6','F5E4A9','FFF4AD','C3E683','6BCC5C','3BB369','20998F','1C8691','16678A','114982','0B2C7A'],
+   ['282779','3158B4','56BCD4','F4E7B9','F79E50','D65534','8A183A']
+ ]
+ const scales=[1,2].map(index=>`linear-gradient(to right,${palettes[index].map(c=>'#'+c).join(',')})`)
+ const greens='linear-gradient(to right,#EFE7E1,#003300)'
+ // Render the stationary rasters once. A drag needs only a clipped redraw.
+ function makeLayer(layer){
+   const canvas=document.createElement('canvas')
+   canvas.width=w;canvas.height=h
+   const c=canvas.getContext('2d'),im=c.createImageData(w,h)
+   const colors=palettes[layer].map(v=>v.match(/../g).map(s=>parseInt(s,16)))
+   const ramp=Array.from({length:256},(_,v)=>{
+     if(layer===2&&!v)return [124,130,140,255]
+     const f=layer===2?Math.min(1,Math.max(0,(v/5+15-25)/25)):v/255
+     const z=f*(colors.length-1),i=Math.min(colors.length-2,Math.floor(z))
+     return colors[i].map((val,b)=>val*(1-z+i)+colors[i+1][b]*(z-i)).concat(255)
    })
-   if(cross){ctx.strokeStyle='#ffdb48';ctx.lineWidth=3;ctx.strokeRect(cursor[0]-8,cursor[1]-8,16,16)}
+   for(let j=0;j<pair.length;j+=4){
+     const v=layer===2?thermal[j+period]:pair[j+layer]
+     im.data.set(ramp[v],j)
+   }
+   c.putImageData(im,0,0)
+   return canvas
+ }
+ let layers
+ function draw(){
+   if(!layers)return
+   const d=Math.round(w*split/100)
+   for(const [k,cv] of maps.entries()){
+     const ctx=cv.getContext('2d')
+     ctx.drawImage(layers[0],0,0)
+     if(d>0)ctx.drawImage(layers[k+1],0,0,d,h,0,0,d,h)
+     if(d>0&&d<w){
+       ctx.fillStyle='#06162699';ctx.fillRect(d-5,0,10,h)
+       ctx.fillStyle='#fff';ctx.fillRect(d-2,0,4,h)
+     }
+     ctx.textAlign='center'
+     const r=Math.min(29,Math.max(16,10*w/(cv.clientWidth||380)))
+     ctx.font='bold '+Math.round(r*1.28)+'px sans-serif'
+     // Repeat the same sample markers in both panels, with the active one on top.
+     for(let j=1;j<=4;j++){
+       const i=(slot+j)%4,[x,y]=points[i],dy=y>r*2+9?-1:1
+       const xx=Math.max(r+3,Math.min(w-r-3,x)),yy=y+dy*(r+8)
+       ctx.strokeStyle='white';ctx.lineWidth=3;ctx.fillStyle=i===slot?'#ffda70':'#092336'
+       ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();ctx.stroke()
+       ctx.fillStyle=i===slot?'#092336':'white';ctx.fillText(letters[i],xx,yy+r*.43)
+       ctx.fillStyle='#fff';ctx.fillRect(x-4,y-4,8,8)
+       ctx.strokeStyle='#092336';ctx.lineWidth=2;ctx.strokeRect(x-4,y-4,8,8)
+     }
+     if(cross){ctx.strokeStyle='#ffdb48';ctx.lineWidth=4;ctx.strokeRect(cursor[0]-10,cursor[1]-10,20,20)}
+   }
  }
  function sample([x,y]){
-   const a=[],b=[]
+   const n=[],e=[],t=[]
    for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){
      const k=(j*w+i)*4
-     if(source[k+2]>40)continue
-     a.push(source[k]);b.push(source[k+1])
+     if(pair[k+2]<=40){n.push(pair[k]/255-.1);e.push(pair[k+1]*12/255)}
+     if(thermal[k+period])t.push(thermal[k+period]/5+15)
    }
-   if(a.length<13)return null
-   const median=t=>t.sort((u,v)=>u-v)[t.length>>1]
-   return [median(a)/255-.1,median(b)*12/255]
+   const median=a=>{
+     if(a.length<13)return null
+     a.sort((u,v)=>u-v)
+     const m=a.length>>1
+     return a.length%2?a[m]:(a[m-1]+a[m])/2
+   }
+   return {n:median(n),e:median(e),t:median(t)}
+ }
+ const rows=points.map((_,i)=>{
+   const row=document.createElement('div')
+   row.className='etColumns'
+   row.innerHTML=`<button type="button" aria-label="Move patch ${letters[i]}">${letters[i]}</button><div></div><div class="etReveal"></div><strong class="etReveal"></strong>`
+   row.firstChild.onclick=()=>{slot=i;cross=false;refresh()}
+   out.append(row)
+   return row
+ })
+ function record(){
+   savedET={points:points.slice(),slot,split,period}
  }
  function renderBars(){
-   if(!source)return
-   savedET={points:points.slice(),slot,split}
-   const reveal=split>0
+   if(!layers)return
+   const bar=(v,d,max)=>v==null?'—':`<span>${v.toFixed(d)}</span><div class="labTrack"><i style="width:${Math.max(0,v/max*100)}%"></i></div>`
    const values=points.map(sample)
-   out.innerHTML=values.map((v,i)=>{
-     if(!v)return '<div>Patch '+'ABCD'[i]+' · Try a more uniform area.</div>'
-     const [n,e]=v
-     return `<div><strong>Patch ${'ABCD'[i]}</strong>
-       <div>NDVI ≈ ${n.toFixed(2)}</div><div class="labTrack"><i style="width:${Math.max(0,n*100)}%"></i></div>
-       <div class="etReveal" ${reveal?'':'hidden'}><div>ET ≈ ${e.toFixed(1)} mm/day</div><div class="labTrack"><i style="width:${e/12*100}%"></i></div></div></div>`
-   }).join('')
-   const question=!reveal?'Darker green means more green cover. Can you predict which patch lost more water?':presets.slice(0,2).every(([x,y],i)=>points[i][0]===x&&points[i][1]===y)?'A and B have the same NDVI to two decimals. A returned about 3 more liters per square meter per day to the air on the sampled dates.':'Bluer areas have higher ET. Compare the green bars with one another, then the blue bars.'
-   key.textContent=question+' Tap to '+(points.length===4?'replace ':'add ')+'ABCD'[slot]+'.'
- }
- function update(v){
-   const changed=!!split!==!!v
-   split=v;slider.value=v;$('#pctET').textContent=v+'%'
-   draw();if(changed)renderBars()
-   if(savedET)savedET.split=split
- }
- const mark=chooseTab('layerTabs',0,i=>update(i*50))
- const set=v=>{mark(v===0?0:v===100?2:1);update(v)}
- slider.oninput=()=>set(+slider.value)
- function reset(n){
-   points=presets.slice(0,n);slot=n%4;cross=false;draw();renderBars()
- }
- $('#etFour').onclick=()=>reset(4)
- $('#etReset').onclick=()=>{set(0);reset(2)}
- function pick(x,y){
-   if(!source)return
-   points[slot]=[Math.max(2,Math.min(w-3,x)),Math.max(2,Math.min(h-3,y))]
-   slot=(slot+1)%4
-   draw();renderBars()
- }
- cv.onkeydown=e=>{
-   if(e.key==='Enter'||e.key===' '){e.preventDefault();cross=false;pick(...cursor);return}
-   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
-   e.preventDefault();const i=e.key==='ArrowLeft'||e.key==='ArrowRight'?0:1
-   cursor[i]=Math.min((i?h:w)-3,Math.max(2,cursor[i]+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-6:6)))
-   cross=true;draw()
- }
- box.onpointerdown=e=>{if(e.isPrimary&&e.button===0){down=e.clientX;box.setPointerCapture(e.pointerId)}}
- box.onpointermove=e=>{
-   if(!box.hasPointerCapture(e.pointerId)||down===null)return
-   if(Number.isNaN(down)||Math.abs(e.clientX-down)>6){
-     down=NaN;const r=cv.getBoundingClientRect();set(Math.max(0,Math.min(100,Math.round((e.clientX-r.left)*100/r.width))))
-   }
- }
- box.onpointerup=e=>{
-   if(!e.isPrimary||down===null)return
-   if(Number.isFinite(down)){
-     const r=cv.getBoundingClientRect();cross=false;pick(Math.floor((e.clientX-r.left)*w/r.width),Math.floor((e.clientY-r.top)*h/r.height))
-   }
-   down=null
- }
- box.onpointercancel=()=>down=null
- box.etSummary=()=>source?points.map((p,i)=>{const v=sample(p);return v?'ABCD'[i]+' · NDVI ≈ '+v[0].toFixed(2)+(split?' · ET ≈ '+v[1].toFixed(1)+' mm/day':''):''}).filter(Boolean).join(' / '):''
- const img=new Image()
- img.onerror=()=>{key.textContent='The ET maps did not load. Reopen the activity to retry.'}
- img.onload=()=>{
-   if(!cv.isConnected)return
-   source=bitmap(img,w,h).data
-   const palettes=[['EFE7E1','003300'],['DEC29B','E6CDA1','EDD9A6','F5E4A9','FFF4AD','C3E683','6BCC5C','3BB369','20998F','1C8691','16678A','114982','0B2C7A']]
-   layers.forEach((layer,k)=>{
-     const c=layer.getContext('2d'),im=c.createImageData(w,h)
-     const colors=palettes[k].map(v=>v.match(/../g).map(s=>parseInt(s,16)))
-     for(let j=0;j<source.length;j+=4){
-       const z=source[j+k]/255*(colors.length-1),i=Math.min(colors.length-2,Math.floor(z))
-       for(let b=0;b<3;b++)im.data[j+b]=colors[i][b]*(1-z+i)+colors[i+1][b]*(z-i)
-       im.data[j+3]=255
-     }
-     c.putImageData(im,0,0)
+   rows.forEach((row,i)=>{
+     const [button,green,blue,temp]=row.children,{n,e,t}=values[i]
+     button.setAttribute('aria-pressed',i===slot)
+     green.innerHTML=bar(n,2,1)
+     blue.innerHTML=split?bar(e,1,12):'· · ·'
+     temp.textContent=split?(t===null?'—':Math.round(t)+'°'):'· · ·'
    })
-   draw();renderBars()
+   const initial=points.every(([x,y],i)=>x===presets[i][0]&&y===presets[i][1])
+   box.querySelector('h2').textContent=initial?'Four patches, the same greenness':'Compare your four patches'
+   let message='Select a letter to choose which patch to move.'
+   if(values.some(v=>v.n==null||v.e==null||(split&&v.t==null)))message='A dash means too few valid pixels. Try another spot.'
+   else if(initial&&split&&period===0)message='A was about 6°C cooler than B and returned about 2.6 more liters per square meter per day to the air.'
+   else if(initial&&split)message='Only the temperature date has changed. Is A still cooler than B?'
+   else if(initial)message='All four read 0.68. Which one do you expect to be coolest?'
+   key.textContent=message+' Tap either map to move '+letters[slot]+'.'
  }
- set(savedET?.split??0)
- img.src='media/et-pair.png'
+ function refresh(){record();draw();renderBars()}
+ function changePeriod(){
+   $('#etPeriod').value=String(period)
+   $('#etWindow').textContent=period?'Only temperature shows a single day. ET and NDVI still use the four overpasses.':'All three layers use available readings from July 3, 11, 19 and 27.'
+   if(layers)layers[2]=makeLayer(2)
+ }
+ const mark=chooseTab('layerTabs',0,i=>set(i*50))
+ function set(v,force=false){
+   const changed=force||(!split!==!v)
+   const legend=changed||((split===100)!==(v===100))
+   split=v;slider.value=v;$('#pctET').textContent=v+'% revealed'
+   mark(v===0?0:v===100?2:1)
+   if(legend){
+     box.querySelectorAll('.etLegend').forEach((el,i)=>{
+       el.firstChild.textContent=v?(i?'25°C':'0'):'−0.1'
+       el.lastChild.textContent=v?(i?'50°C':'12 mm/day'):'0.9 NDVI'
+       el.querySelector('i').style.background=v?scales[i]:greens
+     })
+     box.querySelectorAll('.etHeading span').forEach((el,i)=>{
+       el.textContent=v===0?'NDVI':v===100?['OpenET','Landsat'][i]:['ET | NDVI','°C | NDVI'][i]
+     })
+   }
+   if(changed)renderBars()
+   record();draw()
+ }
+ slider.oninput=()=>set(+slider.value)
+ $('#etPeriod').onchange=e=>{period=+e.target.value;changePeriod();set(split||100,true)}
+ $('#etReset').onclick=()=>{points=presets.slice();slot=period=0;cross=false;changePeriod();set(0,true)}
+ function pick(x,y){
+   if(!layers)return
+   points[slot]=[Math.max(2,Math.min(w-3,x)),Math.max(2,Math.min(h-3,y))]
+   slot=(slot+1)%4;cross=false
+   refresh()
+ }
+ for(const cv of maps){
+   cv.onkeydown=e=>{
+     if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(...cursor);return}
+     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+     e.preventDefault();const i=e.key==='ArrowLeft'||e.key==='ArrowRight'?0:1
+     cursor[i]=Math.min((i?h:w)-3,Math.max(2,cursor[i]+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-6:6)))
+     cross=true;draw()
+   }
+   let start=null,dragging=false
+   cv.onpointerdown=e=>{
+     if(!e.isPrimary||e.button!==0)return
+     start=e.clientX;dragging=false;cv.setPointerCapture(e.pointerId)
+   }
+   cv.onpointermove=e=>{
+     if(!cv.hasPointerCapture(e.pointerId)||start===null)return
+     if(dragging||Math.abs(e.clientX-start)>5){
+       dragging=true;const r=cv.getBoundingClientRect()
+       set(Math.max(0,Math.min(100,Math.round(100*(e.clientX-r.left)/r.width))))
+     }
+   }
+   cv.onpointerup=e=>{
+     if(!e.isPrimary||start===null)return
+     if(!dragging){
+       const r=cv.getBoundingClientRect()
+       pick(Math.floor((e.clientX-r.left)*w/r.width),Math.floor((e.clientY-r.top)*h/r.height))
+     }
+     start=null
+   }
+   cv.onpointercancel=()=>{start=null}
+ }
+ box.etSummary=()=>!layers?'':points.map((p,i)=>{
+   const {n,e,t}=sample(p)
+   const text=(v,d,u='')=>v==null?'—':v.toFixed(d)+u
+   return letters[i]+' · NDVI ≈ '+text(n,2)+(split?' · ET ≈ '+text(e,1,' mm/day')+' · '+text(t,0,'°C'):'')
+ }).join(' / ')
+ changePeriod()
+ set(split,true)
+ Promise.all(['et-pair.png','et-temperature.png'].map(loadLayer)).then(images=>{
+   if(!box.isConnected)return
+   ;[pair,thermal]=images.map(img=>bitmap(img,w,h).data)
+   layers=[0,1,2].map(makeLayer)
+   refresh()
+ }).catch(()=>{key.textContent='The satellite maps did not load. Reopen the activity to retry.'})
 }
 
 // The pictures show representative landscapes, not individual laser shots.

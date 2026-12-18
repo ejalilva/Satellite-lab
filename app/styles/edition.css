@@ -241,16 +241,68 @@ body[data-step="7"]>footer{display:none}
 .etReveal .labTrack i,.energyTrack i{background:#2583cc}
 .energyTrack{background:#ed993d}
 .energyTrack i{height:20px}
-#fieldStage #compareET{max-width:100%;cursor:crosshair}
-#compareET canvas{display:block;width:100%;height:auto;border-radius:var(--r);touch-action:pan-y}
-#compareET canvas:focus-visible{outline:3px solid var(--accent)}
-.etSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:clamp(13px,1.12vw,17px);line-height:1.45;font-variant-numeric:tabular-nums}
-.etSamples>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px}
-.etSamples .labTrack{margin:3px 0 7px}
-.etSamples .etReveal{font-size:inherit}
+/* Give the paired maps more room while keeping the poll beside them. */
+@media(min-width:960px){
+ #lab:has(#compareET){grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:clamp(22px,2.5vw,38px)}
+}
+#lab:has(#compareET) #challenge{font-size:clamp(24px,2vw,34px);line-height:1.17}
+#fieldStage #compareET{max-width:100%;container-type:inline-size}
+#compareET .etTask{margin:8px 0 16px;line-height:1.42}
+#compareET canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+#compareET canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.etMaps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.etPane{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.etHeading,.etLegend,.etDates,.etTools{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.etHeading,.etLegend{padding:8px 10px}
+.etHeading strong{font-size:clamp(14px,2.3cqw,18px);letter-spacing:-.02em}
+.etHeading span{font-size:12px;color:var(--accent);font-weight:700}
+.etLegend{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.etLegend i{flex:1;height:8px;border-radius:5px}
+#compareET .obsControl{margin:14px 0 5px}
+#compareET .obsControl output{width:104px;text-align:right}
+#compareET .obsControl input{cursor:ew-resize;height:28px}
+.etTools{flex-wrap:wrap;margin:4px 0 16px}
+#compareET .obsTabs{margin:0}
+#compareET .btn{font-size:14px;padding:8px 12px;min-height:36px}
+.etReadings{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.etColumns{display:grid;grid-template-columns:55px 1fr 1fr 72px;align-items:center;gap:14px;padding:7px 12px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.etReadings>.etColumns{background:var(--soft);font-weight:bold;font-size:14px}
+#compareET .etColumns small{color:inherit;font-size:12px;line-height:1.15}
+.etSamples .etColumns{border-top:1px solid var(--line)}
+.etSamples button{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:bold;border-radius:100%;font-size:15px;cursor:pointer;width:34px;height:34px;justify-self:center}
+.etSamples button[aria-pressed=true]{background:#ffda70;color:#112238}
+.etSamples button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.etSamples .etColumns>div{display:flex;gap:8px;align-items:center;text-align:right;justify-content:center;min-width:0}
+.etSamples .etColumns>div>span{min-width:4.5ch}
+.etSamples .labTrack{flex:1}
+.etSamples .labTrack i{background:#31b881}
+.etSamples .etReveal .labTrack i{background:#369ae0}
+#compareET #fieldKey{font-size:15px;line-height:1.5;margin:10px 0 14px}
+.etDates{flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.etDates select{font-size:14px;max-width:100%;width:auto}
 .etMethod{margin:10px 0;font-size:14px;line-height:1.5}
 .etMethod p{margin:8px 0}
 .etMethod summary{cursor:pointer;font-weight:600}
+#evidence .waterCase{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+#evidence .waterCase h3{font-size:clamp(22px,2vw,29px);line-height:1.13;margin:8px 0 12px}
+#evidence .waterCase small{color:var(--ink2);line-height:1.4;font-size:12px}
+#evidence .waterCase img{margin:10px 0 6px}
+@container(max-width:560px){
+ .etMaps{grid-template-columns:1fr;gap:8px}
+ .etHeading,.etLegend{padding:6px 9px}
+ .etColumns{grid-template-columns:40px 1fr 1fr 47px;padding:7px 5px;gap:7px;font-size:14px}
+ .etReadings>.etColumns{font-size:13px;line-height:1.15}
+ .etColumns small{display:block}
+ .etSamples .etColumns>div{flex-direction:column;gap:3px;align-items:stretch;text-align:center}
+ .etSamples .labTrack{flex:none}
+ .etSamples .labTrack i{height:7px}
+ #compareET .btn{padding:6px 8px;font-size:13px}
+ .etTools{gap:6px}
+}
+@container(max-width:365px){
+ #compareET .btn{font-size:12px;padding:6px}
+ #compareET .obsTabs{gap:3px}
+}
 
 /* The question stays above the interactive work area, including on phones. */
 #missionBrief{padding-top:clamp(14px,2vw,26px)}

@@ -36,7 +36,7 @@ ee, e = decode(imgs[3], "DEC29B E6CDA1 EDD9A6 F5E4A9 FFF4AD C3E683 6BCC5C 3BB369
 # the larger distance from a color ramp. Report only approximate local medians.
 pair = np.stack([n, e, np.minimum(255, np.maximum(en, ee).round())], axis=2).astype("uint8")
 Image.fromarray(pair).save(Path(__file__).resolve().parents[1]/"media"/"et-pair.png", optimize=True)
-for x,y in [(417,255), (265,168), (154,206), (62,211)]:
+for x,y in [(417,255), (72,59), (151,214), (599,128)]:
     patch = pair[y-2:y+3, x-2:x+3]
     retained = patch[patch[:,:,2] <= 40]
     assert len(retained) >= 13

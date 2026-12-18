@@ -87,27 +87,29 @@ mission('bloom','lake','Which end of Lake Erie had the stronger chlorophyll sign
  ${video('https://assets.science.nasa.gov/content/dam/science/cds/svs/a030000/a031300/a031345/PACE_running_monthly_chlorophyll_1920x960.mp4','oci','NASA · a year of PACE chlorophyll')}
  <p>Watch the North Atlantic. In which season does the patch of high chlorophyll spread?</p>`,
  {instrument:'PACE',q:'Where is Lake Erie blooming?',where:'Lake Erie · August 2024',tag:'Phytoplankton · PACE',color:'#ab83ef'})
-mission('et','intro-et','A and B are almost equally green. Can NDVI alone tell us which returned more water to the air?',
- ['A','B','We need another measurement'],
- 'C · We need another measurement. Select OpenET. In the starting pair, both patches have an NDVI near 0.68, yet A returns about 9.0 mm of water per day to the air and B about 6.2 mm on the days sampled.',
- `<h3>Why does a wet shirt feel cool?</h3>
- <p>It takes energy to turn liquid water into vapor. As water evaporates, it cools your shirt. A field can cool the same way.</p>
- <p>Roots take up water. Leaves release vapor through tiny pores. That’s <b>transpiration</b>. Add evaporation from soil, wet leaves and open water to get <b>evapotranspiration (ET)</b>.</p>
- <div class="box"><h3>Where does the energy go?</h3>
- <p class="small">Same sunlight and weather. Change the share of available energy used for ET.</p>
+mission('et','intro-et','Look at A and B before you slide. Which returned more water to the air?',
+ ['Patch A','Patch B','We need another measurement'],
+ 'C · NDVI alone can’t tell us. Choose Reveal both. In the starting set, A returned about 9.0 mm/day and B about 6.4 mm/day. Which one was cooler?',
+ `<h3>What keeps a field cool?</h3>
+ <p>Think of a wet shirt drying in the sun. Turning water into vapor takes energy, so the shirt cools. A field can cool the same way.</p>
+ <p>Roots take up water and leaves release water vapor. That’s <b>transpiration</b>. Add evaporation from soil and wet surfaces and you get <b>evapotranspiration (ET)</b>.</p>
+ <p>Landsat senses thermal infrared radiation. Scientists use it to estimate surface temperature, then combine it with weather and vegetation data to estimate ET.</p>
+ <details class="optional-lab"><summary>Try it · Where does the energy go?</summary>
+ <p>Keep sunlight and weather the same. Send more energy into evaporation. How much is left to warm the air?</p>
  <label for="cooling">Energy for ET · <b id="latentShare"></b></label>
  <input type="range" min="10" max="90" step="5" value="65" id="cooling">
  <div class="energyTrack"><i></i></div><p id="heatShare" aria-live="polite"></p>
- <p class="small">Simplified energy budget after ground heat. More evaporation usually means a cooler surface under similar conditions.</p></div>
- <p>Thermal sensors detect infrared energy leaving the surface. Scientists estimate its temperature, then combine it with sunlight, vegetation and weather data to estimate ET.</p>
- <details class="optional-lab"><summary>Spot the cooler fields in Oregon</summary>
- <p>Compare the same circles in the NDVI map (top) and the temperature map (bottom). Which green fields turn cool blue? Where is the ground warm pink or yellow?</p>
- <img src="media/oregon-thermal.jpg" alt="ASTER views of irrigated Oregon fields. Several green circles in the upper image line up with cooler blue circles in the lower temperature map.">
- <small>Oregon · August 27, 2006 · ${link('https://science.nasa.gov/earth/earth-observatory/irrigation-and-land-surface-temperature-in-oregon-7199/','NASA Earth Observatory / Jesse Allen')} · NASA/GSFC/METI/ERSDAC/JAROS and U.S./Japan ASTER Science Team</small></details>
- <details class="optional-lab"><summary>Did switching crops save water in Utah?</summary>
- <p>A farmer near the Price River switched crops on 150 acres. How much water would the original crop have used?</p>
- <p>In 2023, water managers used OpenET to compare the farm with a nearby field growing the original crop. They used nonirrigated land to account for rain. Their estimate was <b>85 acre-feet</b>, about 105 million liters saved. The agreement had projected 114 acre-feet.</p>
- <small>${link('https://www.ucrcommission.com/wp-content/uploads/2024/06/2023_SCPP_Report_June2024.pdf#page=17','Upper Colorado River Commission · 2023 pilot, Table 7')}</small></details>
+ <p class="small">Simplified energy budget after ground heat. Under similar conditions, more evaporation usually means a cooler surface.</p></details>
+ <section class="waterCase" aria-labelledby="utahTitle">
+   <span class="gc-tag">Price River, Utah · 2023</span>
+   <h3 id="utahTitle">Switching crops saved an estimated 105 million liters of water</h3>
+   <img src="media/price-river.png" alt="The Price River watershed in east-central Utah, from Scofield Reservoir past the town of Price to the Green River.">
+   <small>Watershed map · ${link('https://www.usgs.gov/national-hydrography/watershed-boundary-dataset','USGS and USDA NRCS')} · U.S. Census Bureau</small>
+   <p>One project switched crops on <b>150 acres</b>. How much water would the original crop have used?</p>
+   <p>Water managers used OpenET to compare the project with a nearby field growing the original crop. They used nonirrigated land to account for rainfall.</p>
+   <p>The project aimed to save 114 acre-feet. At season’s end, managers estimated the new crop had consumed <b>85 acre-feet less irrigation water</b>, about 105 million liters.</p>
+   <small>${link('https://www.ucrcommission.com/wp-content/uploads/2024/06/2023_SCPP_Report_June2024.pdf#page=19','Upper Colorado River Commission · 2023 pilot report, Table 7')}</small>
+ </section>
  <h3>How much water is left?</h3>
  <p>ET tells us how much water went back into the air. Some came from rain or soil moisture. Some may have been pumped from wells. Back in Nebraska, is the region gaining or losing stored water?</p>
  <button class="btn go" id="toStorage">Explore water storage · GRACE →</button>
@@ -347,7 +349,7 @@ const problems={
  farms:['Western Nebraska · Irrigation','How long can groundwater support these farms?',
    'Farmers pump water from the Ogallala aquifer. When pumping outpaces recharge, less water remains for future crops. First, can we find signs of irrigation from space?'],
  et:['California · Water use','Do equally green fields use the same amount of water?',
-   'A water district needs to track summer water use. Try two patches with almost identical NDVI. Can you predict which returned more water to the air?'],
+   'A water district needs to track summer water use. These four patches all have an NDVI of 0.68. Can you tell which one returned the most water to the air?'],
  gravity:['High Plains · Water storage','Is the region around Ogallala losing stored water?',
    'To plan for another dry summer, a water manager needs to know how much is left underground. What can gravity tell us about the water stored across the High Plains?'],
  trees:['Forests · Canopy height','Where would you look for the tallest trees?',

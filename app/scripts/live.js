@@ -158,7 +158,7 @@ function codeFor(el,id,step){
  const action=document.createElement('button')
  action.className='textLink'
  action.type='button'
- action.textContent=step===4?'Show map QR ↗':'Show poll QR ↗'
+ action.textContent='Show map QR ↗'
  action.onclick=()=>openCodes(id,step)
  const info=document.createElement('div')
  info.textContent=joiningHint()

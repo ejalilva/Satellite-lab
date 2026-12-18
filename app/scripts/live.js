@@ -41,6 +41,30 @@ function receive(person,force=false){
  GC.versions[id]=person.version
  return changed
 }
+async function moderateLabels(target){
+ if(!window.classHost||!gcActive()||!GC.who||S.training||GC.moderating)return
+ const all=target==='all'
+ const who=all?'everyone':GC.names[target]
+ if(!who)return
+ const message='Clear all labels from '+who+' on the '+S.id+' map? This cannot be undone. Poll votes and other maps will stay unchanged.'
+ if(!confirm(message))return
+ const serial=session
+ GC.moderating=true
+ try{
+   await submit(GC.url,{action:'moderate_labels',target})
+   if(serial===session)GC.failure=''
+ }catch{
+   if(serial===session)alert('Could not confirm the change. Check the map before trying again.')
+ }finally{GC.moderating=false}
+}
+if(window.classHost){
+ const clear=document.createElement('button')
+ clear.type='button'
+ clear.className='btn sm'
+ clear.textContent='Clear all class labels'
+ clear.onclick=()=>moderateLabels('all')
+ document.getElementById('clearLab').after(clear)
+}
 function updateClass(changed=true){
  gcPoll()
  if(changed)GC.stale=true
@@ -95,7 +119,7 @@ function gcSave(){
    }catch(e){
      if(serial===session){
        GC.failure=e.status===409?'Another tab changed this map. Reload before painting again.':'Labels not confirmed. Make another stroke to retry.'
-       if(e.status===409){GC.who=null;gcPoll();syncModel()}
+       if(e.status===409){GC.failure='Class labels changed. Refreshing the map…';versions[id]=-1;GC.resync=true}
      }
    }finally{if(serial===session){GC.pending--;reportConnection()}}
  })
@@ -123,11 +147,13 @@ async function joinScene(id){
        GC.who=me.id;receive(me,true);joined=true
        updateClass()
      }
+     if(GC.resync&&!GC.pending&&!GC.drawing){cursor=0;GC.resync=false;GC.failure=''}
      const patch=await classroomAPI(url+'&since='+cursor)
      if(serial!==session)return
      let changed=false
      for(const person of patch.people)changed=receive(person)||changed
-     cursor=patch.cursor
+     // Re-read any updates deferred while a stroke was in progress.
+     if(!GC.pending&&!GC.drawing)cursor=patch.cursor
      if(patch.people.length)updateClass(changed)
      GC.disconnected=false;retries=0
    }catch{

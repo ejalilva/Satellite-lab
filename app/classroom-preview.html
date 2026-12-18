@@ -1955,7 +1955,7 @@ function syncModel(){
   out.innerHTML=`${esc(sc.classes[0])}: ${Math.round(share*100)}% of this view<small>About ${fmtArea(km2)}.${extra}${others?` The rest: ${others}.`:""}</small>`;
   how.hidden=false;
   const nEx=m.total.toLocaleString("en-US");
-  how.textContent = S.dirty ? "You changed the examples. Press Train again so the computer uses them."
+  how.textContent = S.dirty ? "Labels changed. Predictions use the earlier labels. Train again to update."
     : S.stress ? (S.stress.type==="few" ? `This map comes from only ${m.n.toLocaleString("en-US")} of your example pixels.` : "This map comes from examples where 1 in 5 was given a wrong label on purpose.")
     : `The model learned from ${nEx} labeled pixels and matched ${m.fit}% of them. Try a place you didn’t label. Does the prediction still look right?`;
   render();
@@ -2507,16 +2507,15 @@ function gcSync(changed){
   }
   $("#gcTiles").hidden=!GC.grid||!!S.view;
   if(changed){
-    if(different){dropModels();S.showPred=false;}
-    if(!$("#gcMaps").hidden)$("#gcCompareStatus").textContent="Class labels changed. Train both models again.";
-    $("#gcMaps").hidden=true;
+    if(different && (S.model || Object.keys(S.models || {}).length)) S.dirty=true;
+    if(!$("#gcMaps").hidden)$("#gcCompareStatus").textContent="Showing the last comparison. Class labels changed since training. Train both models again to update.";
   }
 const baseline=$("#baseline")
 const contributors=GC_NAMES.filter(k=>GC.maps[k].size)
 const chosen=contributors.includes(baseline.value)?baseline.value:contributors.includes(GC.who)?GC.who:contributors[0]
 baseline.replaceChildren(...contributors.map(k=>new Option(k===GC.who?'My labels':GC.names[k],k)))
 if(chosen)baseline.value=chosen
-$("#gcCompareBox").hidden=contributors.length<2
+$("#gcCompareBox").hidden=contributors.length<2 && $("#gcMaps").hidden
 $("#gcTotal").textContent=a.out.size.toLocaleString();$("#gcConflicts").textContent=a.ties;$("#gcContributors").textContent=GC_NAMES.filter(k=>GC.maps[k].size>0).length;
 renderContributions(a)
 if(changed)syncModel();gcPoll();render();}

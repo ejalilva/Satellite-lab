@@ -188,16 +188,6 @@ window.renderClassPoll = (() => {
     photo.src = document.querySelector('#cards [data-scene="'+S.id+'"] img').src
     art.append(photo)
     body.append(art)
-    const code = lesson===thresholdLesson ? (window.classHost && typeof activityCode==='function' ? activityCode('farms',3).querySelector('svg') : null) : document.querySelector('#joinPoll svg, #joinPoll img, #joinPoll canvas')
-    if (code) {
-      const qr = node('div', 'poll-qr')
-      const copy = code.cloneNode(true)
-      if (code.tagName === 'CANVAS') copy.getContext('2d').drawImage(code, 0, 0)
-      copy.setAttribute('aria-hidden', 'true')
-      qr.append(copy, node('strong', '', 'Scan to vote'))
-      qr.append(node('small','',joiningHint()))
-      art.append(qr)
-    } else art.append(node('strong','poll-local','Individual preview · Live QR codes are in the classroom'))
     const content=node('div','poll-stage')
     const row=node('div','poll-bottom')
     const show=node('button','btn sm','Reveal answer')

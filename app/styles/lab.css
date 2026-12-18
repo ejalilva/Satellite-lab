@@ -14,7 +14,6 @@
 .join svg{width:clamp(145px,17vw,215px);height:auto;display:block}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
 .fields{position:relative}
-.fields b{position:absolute;transform:translate(-50%,-50%);border:3px solid white;border-radius:50%;width:23px;height:23px;box-shadow:0 0 0 2px #111;color:white;text-shadow:1px 1px 2px black;font:bold 17px/1 sans-serif;text-indent:28px}
 #bars{display:flex;align-items:end;height:165px;border-bottom:1px solid var(--ink)}
 #bars button{position:relative;height:100%;flex:1;padding:0;background:none;border:0}
 #bars i,#bars b{position:absolute;left:0;bottom:0;width:90%}
@@ -55,11 +54,6 @@
 .obsTicks span,.obsTicks strong{position:absolute;top:2px}
 .obsTicks strong{left:calc(100% + 8px);top:-8px}
 #sample{display:block;background:var(--card);font-size:15px;padding:7px 11px;border-left:3px solid var(--accent);font-variant-numeric:tabular-nums}
-#compareET{max-width:min(100%,57vh);margin:auto;cursor:ew-resize;touch-action:pan-y}
-#etImage,#compareET i{position:absolute;inset:0}
-#compareET i{border-left:2px solid white;pointer-events:none}
-#compareET img{pointer-events:none;user-select:none}
-#compareET b{padding-left:0;text-indent:0;display:flex;align-items:center;justify-content:center;font-size:13px}
 #lab:has(#fieldStage:not([hidden])) .stage{position:relative;top:0}
 #evidence h3{margin:22px 0 10px}
 #advice{max-width:800px;padding:44px 22px 65px}
@@ -92,8 +86,12 @@
 #obsTrace .obsStrip button[aria-pressed=true],#obsTrace .obsStrip button:hover{outline:2px solid var(--accent);outline-offset:1px;background:var(--soft);color:var(--ink)}
 #obsTrace .obsStrip button:focus-visible{outline:3px solid var(--ink);z-index:1}
 #obsTrace .obsStrip i{position:absolute;left:15%;right:15%;bottom:0;background:#3cb3e2;border-radius:2px}
-#obsTrace .obsStrip .surplus{bottom:50%;background:#ff8768}
-#obsTrace .obsStrip .deficit{top:50%;bottom:auto;background:#5787ff}
+#storageKey{display:flex;justify-content:space-between;gap:6px;font-size:clamp(11px,1.1vw,14px);line-height:1.25;font-weight:600;margin:10px 56px 0 0;text-align:center}
+#storageKey span:first-child{text-align:left}
+#storageKey span:last-child{text-align:right}
+#storageKey+.obsKey{margin-top:5px}
+#obsTrace .obsStrip .surplus{bottom:50%;background:#347fe2}
+#obsTrace .obsStrip .deficit{top:50%;bottom:auto;background:#e84c45}
 #obsTrace .obsLabels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px}
 #obsTrace.snapshot .obsStrip{height:auto;gap:8px}
 #obsTrace.snapshot .obsStrip button{padding:8px 2px;font-weight:400}
@@ -107,18 +105,11 @@
 #obsShares .chosen i b{background:var(--accent)}
 #obsShares .chosen{font-weight:bold;color:var(--accent)}
 #fieldStage #obsShares small{font-size:13px}
-#fieldStage .obsCrops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#fieldStage .obsCrops>div{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--card);border-radius:12px;padding:8px}
-#fieldStage .obsCrops span{display:block;flex:0 0 60px;height:60px;border-radius:8px;background-image:url('media/ndvi.jpg');background-size:1325px 1175px;position:relative}
-#fieldStage .obsCrops span:before{content:"";position:absolute;inset:37.5%;outline:1px solid #fff;box-shadow:0 0 0 2px #101f30}
-#fieldStage .obsCrops.showET span{background-image:url('media/july.jpg')}
-#fieldStage #compareET img{height:auto}
 #fieldStage #obsCanvas:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
 @media(max-width:480px){
- #fieldStage .obsCrops>div{font-size:12px;gap:6px;flex-wrap:wrap}
  #fieldStage .obsControl:has(#frameIndex){display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px}
  #fieldStage #frameDate{grid-column:2;grid-row:1;justify-self:end}
- #fieldStage #frameIndex{width:100%;grid-column:1/-1}
+ #fieldStage #frameIndex{width:100%;margin-inline:0;grid-column:1/-1}
  #obsTrace .obsStrip{gap:2px}
  #obsTrace.snapshot .obsStrip button{font-size:11px}
 }

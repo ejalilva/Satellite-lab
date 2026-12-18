@@ -96,6 +96,9 @@ def script(m):
     path=m[1]
     if path in {'qr.js','classroom-ui.js','activity.js','passes.js','presenter.js','join.js','share.js'}:return ''
     code=local_live() if path=='live.js' else read(path)
+    if path=='polls.js':
+        # Keep local voting available without a classroom endpoint.
+        code=code.replace("const url = '/class?scene='+scene", "const url = null").replace("const live = typeof classroomAPI === 'function'","const live = false")
     return '<script>\n'+code.replace('</script>',r'<\/script>')+'\n</script>'
 def watch(m):
     q=m[0]
@@ -172,7 +175,7 @@ def classroom():
     dynamic={}
     for folder in ('media','photos','scenes'):
         for f in sorted((LAB/folder).iterdir()):
-            if not f.is_file():continue
+            if not f.is_file() or f.suffix=='.txt':continue
             if folder=='media' and f.name in {'orbit.mp4','orbit.jpg','wadi.jpg','power.json'}:continue
             if folder=='scenes' and not f.name.startswith(('fire','farms','flood')):continue
             key=folder+'/'+f.name
@@ -191,7 +194,9 @@ def build():
     event.preventDefault()
     if(submit.disabled)return
     submit.disabled=true
-    film.pause()
+    run=false
+    sync()
+    previewSize.disconnect()
     const assets=JSON.parse(document.getElementById('tourAssetStore').textContent)
     // Short blob URLs keep the embedded photographs and fonts out of repeated innerHTML updates.
     for(const [name,url] of Object.entries(assets)){
@@ -222,10 +227,18 @@ def build():
 
 ''' + s[s.index("  for (const surface of document.querySelectorAll('dialog'))"):]
     s=re.sub(r'''(?<=["'(])media/[\w.-]+\.(?:png|jpe?g|webp|mp4|woff2?)(?=["')])''',lambda m:encode(m[0]),s)
+    # document.write reuses the window. Scope the login scripts and retire
+    # their animation and resize observer before loading the classroom.
+    s=s.replace('new ResizeObserver(layout).observe(section);','const previewSize=new ResizeObserver(layout);previewSize.observe(section);')
+    s=s.replace('function layout(){','function layout(){if(!section.isConnected)return;')
+    s=s.replace('function sync(){','function sync(){if(!section.isConnected)return;')
+    s=s.replace("motion.addEventListener('change',()=>{","motion.addEventListener('change',()=>{if(!section.isConnected)return;")
+    s=s.replace('<script>', '<script>\n(()=>{\n',1).replace('</script>\n<script>','\n').replace('</script>', '\n})();\n</script>',1)
     scene=classroom()
     count=len(re.findall(r'''^mission\(['"]''',scene,flags=re.M))
-    s=s.replace('Explore the missions.','Explore '+str(count)+' missions.')
+    s=s.replace('Explore the missions.','Explore the satellite missions.')
     extra='<script type="text/plain" id="font-license">'+read('DM-Sans-OFL.txt')+'</script><script type="application/json" id="tourAssetStore">'+dump(assets)+'</script><script id="classPreview" type="application/json">'+dump(scene)+'</script>'
+    extra+='<script type="text/plain" id="openet-license">'+read('openet-ssebop.txt')+'</script>'
     s=s.replace('</body>',extra+'</body>')
     assert '/api/login' not in s and '/class?scene=' not in s
     assert 'window.standalonePreview=true' in s and 'qrcode(' not in s

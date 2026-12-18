@@ -20,6 +20,11 @@
   };
   var q=new URLSearchParams(location.search).get("look"), look=FONTS[q]?q:DEFAULT_LOOK;
   document.documentElement.setAttribute("data-look",look);
+  // Set the palette before first paint, including in the offline tour.
+  var theme;
+  try { theme=localStorage.getItem("satellite-lab-theme"); } catch {}
+  if(theme!=="light" && theme!=="dark") theme=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+  document.documentElement.dataset.theme=theme;
   FONTS[look].forEach(function(f){ var l=document.createElement("link"); l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap"; document.head.appendChild(l); });
 })();
@@ -387,6 +392,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <li><button data-go="7"><i></i><span>Saved maps</span></button></li>
       </ol>
     </nav>
+    <button id="themeToggle" type="button" aria-label="Switch color mode">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        <path class="moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>
+      </svg>
+      <span></span>
+    </button>
   </div>
 </header>
 
@@ -2517,7 +2529,25 @@ const NA_CASES=[
  {name:"Lake Erie — algal blooms",lat:41.70,lon:-83.05,km:44,dates:["2024-08-13"],platform:"landsat-9",source:"https://science.nasa.gov/earth/earth-observatory/lake-erie-blooms-153282/",notes:"Approximate western-basin window. Landsat spectral contrast can identify possible blooms, but cannot establish toxin concentration."},
  {name:"San Joaquin Valley — water use",lat:36.67,lon:-120.15,km:40,dates:["2022-06-09","2022-06-15"],times:["2022-06-10T01:12:00Z","2022-06-15T15:27:00Z"],platform:"ECOSTRESS",cmr:"ECO_L3T_JET",source:"https://science.nasa.gov/photojournal/evapotranspiration-over-san-joaquin-valley/",notes:"Approximate agricultural window; NASA reports June 9 at 18:12 PDT and June 15 at 08:27 PDT. Exact ET data require authenticated Earthdata access and geospatial preparation."}
 ];
+function initTheme(){
+  const button=$("#themeToggle"), root=document.documentElement;
+  function label(){
+    const next=root.dataset.theme==="dark"?"Light mode":"Dark mode";
+    button.querySelector("span").textContent=next;
+    button.title="Switch to "+next.toLowerCase();
+    button.setAttribute("aria-label",button.title);
+  }
+  label();
+  button.onclick=()=>{
+    root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+    try { localStorage.setItem("satellite-lab-theme",root.dataset.theme); } catch {}
+    label();
+    // Repaint only the histogram. Its axis labels use the page colors.
+    if(S.step===3 && S.ix && curImg()) drawHist(curImg());
+  };
+}
 function init(){
+  initTheme();
   if(new URLSearchParams(location.search).has("presenter")) document.body.classList.add("presenter");
   buildPick();
   gcInit();

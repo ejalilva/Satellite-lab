@@ -9,6 +9,7 @@ const datasets={
 const monthName=(i)=>new Date(Date.UTC(2020,i,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})
 const stormTime=i=>new Date(Date.UTC(2024,8,26,i*2)).toISOString().slice(5,16).replace('09-','Sep ').replace('T',', 2024 · ')+' UTC'
 function stopObservation(){
+ observation?.layout?.disconnect()
  if(observation){clearInterval(observation.timer);cancelAnimationFrame(observation.raf)}
  observation=null
  // A superseded image request exits before it can release this shared panel.
@@ -58,6 +59,7 @@ function openET(){
    <h2>Four patches, the same greenness</h2>
    <p class="obsInfo">Sacramento Valley, California · July 2018</p>
    <p class="etTask">Compare the green bars. Drag either map or the slider to reveal both measurements.</p>
+   <div class="etWorkspace">
    <div class="etMaps">
      <div class="etPane">
        <div class="etHeading"><strong>Water use</strong><span>OpenET</span></div>
@@ -70,19 +72,23 @@ function openET(){
        <div class="etLegend"><span>25°C</span><i></i><span>50°C</span></div>
      </div>
    </div>
-   <label class="obsControl" for="splitET">NDVI<input id="splitET" aria-label="Reveal ET and temperature on both NDVI maps" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
-   <div class="etTools">${observationTabs(['NDVI','Compare','Reveal both'])}
-     <button class="btn sm" type="button" id="etReset">Reset points</button>
+   <div class="etControls">
+     <label class="obsControl" for="splitET">NDVI<input id="splitET" aria-label="Reveal ET and temperature on both NDVI maps" type="range" min="0" max="100" value="0"><output id="pctET"></output></label>
+     <div class="etTools">${observationTabs(['NDVI','Compare','Reveal both'])}
+       <button class="btn sm" type="button" id="etReset">Reset points</button>
+     </div>
    </div>
    <div class="etReadings">
      <div class="etColumns"><span>Patch</span><span>NDVI</span><span>ET <small>mm/day</small></span><span>Temp. <small>°C</small></span></div>
      <div class="etSamples" aria-live="polite"></div>
    </div>
    <p id="fieldKey" role="status">Loading satellite layers…</p>
-   <div class="etDates"><label for="etPeriod">Temperature view</label>
-     <select id="etPeriod">${dates.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+   <div class="etDates">
+     <label>Temperature view
+       <select id="etPeriod">${dates.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+     </label>
+     <p class="obsInfo" id="etWindow"></p>
    </div>
-   <p class="obsInfo" id="etWindow"></p>
    <details class="etMethod"><summary>How to read the maps and bars</summary>
      <p>Compare bars of the same color. The green scale runs from 0 to 1. Negative NDVI values have no green bar. Blue bars run from 0 to 12 mm/day. Each millimeter represents one liter of water per square meter.</p>
      <p>Each marker summarizes a 5 × 5 patch of map pixels. Values are approximate medians. The four starting patches have the same NDVI to two decimals. Select a letter, then tap either map to move that point.</p>
@@ -92,8 +98,16 @@ function openET(){
      <p>${link('https://github.com/Open-ET/openet-ssebop/blob/3e03b05765e0d49c692f0901977be6989fdf98bd/examples/collection_overpass.ipynb','OpenET SSEBop · Landsat and gridMET')} · Adapted colors · ${link('https://www.apache.org/licenses/LICENSE-2.0','Apache 2.0')}</p>
      <p>${link('https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature','USGS Landsat Collection 2 surface temperature')} · ${link('https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2','Microsoft Planetary Computer')} · Path 044, row 033</p>
    </details>
+   </div>
  </div>`
  const box=$('#compareET'),maps=[...box.querySelectorAll('canvas')]
+ // Keep the last controls reachable as the map resizes or the notes open.
+ const column=box.querySelector('.etWorkspace')
+ observation.layout=new ResizeObserver(()=>{
+   column.style.setProperty('--et-height',column.offsetHeight+'px')
+   draw()
+ })
+ observation.layout.observe(column)
  const out=box.querySelector('.etSamples'),key=$('#fieldKey'),slider=$('#splitET')
  const cursor=[w>>1,h>>1]
  let cross=false
@@ -192,7 +206,7 @@ function openET(){
    box.querySelector('h2').textContent=initial?'Four patches, the same greenness':'Compare your four patches'
    let message='Select a letter to choose which patch to move.'
    if(values.some(v=>v.n==null||v.e==null||(split&&v.t==null)))message='A dash means too few valid pixels. Try another spot.'
-   else if(initial&&split&&period===0)message='A was about 6°C cooler than B and returned about 2.6 more liters per square meter per day to the air.'
+   else if(initial&&split&&period===0)message='A was about 6°C cooler than B and returned about 2.6 L/m² more water per day.'
    else if(initial&&split)message='Only the temperature date has changed. Is A still cooler than B?'
    else if(initial)message='All four read 0.68. Which one do you expect to be coolest?'
    key.textContent=message+' Tap either map to move '+letters[slot]+'.'

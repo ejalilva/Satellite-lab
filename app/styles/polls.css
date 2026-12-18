@@ -23,9 +23,9 @@
 }
 #gcPoll .poll-option:nth-child(2),.poll-chart .poll-option:nth-child(2){--choice:#935300}
 #gcPoll .poll-option:nth-child(3),.poll-chart .poll-option:nth-child(3){--choice:#594ac3}
-html[data-look="poster"] #gcPoll .poll-option,html[data-look="poster"] .poll-chart .poll-option{--choice:#66e4d1}
-html[data-look="poster"] #gcPoll .poll-option:nth-child(2),html[data-look="poster"] .poll-chart .poll-option:nth-child(2){--choice:#ffd276}
-html[data-look="poster"] #gcPoll .poll-option:nth-child(3),html[data-look="poster"] .poll-chart .poll-option:nth-child(3){--choice:#bca8ff}
+html[data-theme="dark"] #gcPoll .poll-option,html[data-theme="dark"] .poll-chart .poll-option{--choice:#66e4d1}
+html[data-theme="dark"] #gcPoll .poll-option:nth-child(2),html[data-theme="dark"] .poll-chart .poll-option:nth-child(2){--choice:#ffd276}
+html[data-theme="dark"] #gcPoll .poll-option:nth-child(3),html[data-theme="dark"] .poll-chart .poll-option:nth-child(3){--choice:#bca8ff}
 #gcPoll .poll-option:hover,#gcPoll .poll-option[aria-pressed="true"]{border-color:var(--choice)}
 #gcPoll .poll-option[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--choice)}
 #gcPoll .poll-option[aria-pressed="true"] .poll-letter{color:var(--field);background:var(--choice)}

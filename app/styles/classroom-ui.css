@@ -24,7 +24,7 @@
 .class-error{color:#a32126;font-weight:600}
 .class-error:empty{display:none}
 .class-status.class-error::before{background:currentColor}
-html[data-look="poster"] .class-error{color:#ffca89}
+html[data-theme="dark"] .class-error{color:#ffca89}
 .class-session button:disabled,.class-log button:disabled{cursor:progress;opacity:.7}
 .class-log {
   width:min(1170px,96vw);

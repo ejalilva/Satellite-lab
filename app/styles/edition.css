@@ -1,6 +1,21 @@
 @font-face{font-family:DM;src:url("media/DM-Sans-400.woff") format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:DM;src:url("media/DM-Sans-700.woff") format("woff");font-weight:700;font-display:swap}
-html[data-look="poster"]{--display:DM,Arial,sans-serif;--body:DM,Arial,sans-serif;--h-track:-.047em;--h-lh:1.08;--h-weight:700;--bg:#06121f;--paper:#06121f;--card:#0e2133;--line:#294155;--accent:#85f6d8;--ink2:#bbcfde;--bw:1px;--r:10px;--r-lg:18px;--soft:#253f54;--inv:#88f3dc;--on-inv:#052531;--on-accent:#03212b}
+html[data-look="poster"]{--display:DM,Arial,sans-serif;--body:DM,Arial,sans-serif;--h-track:-.047em;--h-lh:1.08;--h-weight:700;--bw:1px;--r:10px;--r-lg:18px}
+/* Color mode is independent of typography and satellite layer colors. */
+html[data-theme=dark]{
+ color-scheme:dark;
+ --bg:#06121f;--paper:#06121f;--card:#0e2133;--field:#0b1c2b;--well:#04060d;
+ --ink:#f1f8fb;--ink2:#bbcfde;--line:#294155;--soft:#253f54;
+ --accent:#85f6d8;--accent-dark:#91f1df;--on-accent:#03212b;--link:#83d8ff;--water:#66e4d1;
+ --inv:#88f3dc;--on-inv:#052531;--on-inv2:#365269;--mark:#c4124a;
+}
+html[data-theme=light]{
+ color-scheme:light;
+ --bg:#f3f7fa;--paper:#f3f7fa;--card:#fff;--field:#f7fafc;--well:#0a1826;
+ --ink:#10283b;--ink2:#435e72;--line:#c3d3de;--soft:#dceaf1;
+ --accent:#006b60;--accent-dark:#004e49;--on-accent:#fff;--link:#075e9a;--water:#006b60;
+ --inv:#103448;--on-inv:#fff;--on-inv2:#d9edf4;--mark:#ffdb6b;
+}
 body{font-size:16px;line-height:1.55}
 body [hidden]{display:none!important}
 html{scroll-padding-top:4px}
@@ -9,6 +24,20 @@ header.top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(
 .top .wrap{min-height:67px;gap:24px;padding-block:8px}
 #home{display:flex;align-items:center;gap:9px;font:700 21px/1 var(--display);letter-spacing:-.05em}
 #home svg{width:38px}
+#themeToggle{
+ display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;
+ min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;
+ background:var(--card);color:var(--ink);font:700 14px/1 var(--body);cursor:pointer;
+}
+#themeToggle svg{color:var(--accent)}
+#themeToggle:hover{border-color:var(--accent);color:var(--accent)}
+[data-theme=light] #themeToggle .sun,[data-theme=dark] #themeToggle .moon{display:none}
+@media(max-width:1200px){
+ #themeToggle{width:40px;padding:0}
+ #themeToggle span{display:none}
+ .top .steps{overflow-x:auto;scrollbar-width:none}
+ .top .steps ol{min-width:max-content}
+}
 .steps::before,.steps::after,.steps button i,.steps button.done i,.steps em{display:none!important}
 .steps ol{justify-content:flex-end;gap:clamp(5px,1.1vw,16px);align-items:center}
 .steps button,.jumpLink{font:700 14px/1 var(--body);color:var(--ink2);padding:12px 8px;white-space:nowrap;border:0;background:none;cursor:pointer;border-radius:9px}
@@ -98,8 +127,13 @@ summary{cursor:pointer;color:var(--accent);font-weight:700;line-height:1.4}
 #advice .closingQuestion,#myQuestion{border-left:3px solid var(--accent);padding:12px 20px;margin:24px 0;background:var(--card);font-size:20px}
 #myQuestion{font-weight:700;overflow-wrap:anywhere;color:var(--accent)}
 #myQuestion:before{content:"Your question";display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-bottom:7px}
-@media(max-width:1030px){
+@media(max-width:1090px){
  .top .wrap{gap:12px}.steps ol{gap:3px}.steps button,.jumpLink{font-size:13px;padding:12px 7px}
+}
+@media(max-width:920px){
+ #home span{display:none}#home svg{width:31px}
+}
+@media(max-width:1030px){
  .openingScene h1{font-size:clamp(42px,6vw,62px)}
  .openingCopy .row{gap:10px}.openingCopy .btn{font-size:14px}
  .swipeMap{aspect-ratio:1.2}.swipeStory figcaption{gap:5px}
@@ -107,9 +141,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:700;line-height:1.4}
 }
 @media(max-width:860px){
  .top .wrap{padding-block:7px;min-height:56px;gap:10px}
- #home span{display:none}#home svg{width:31px}
  .jumpLink{padding-left:10px}.steps ol{gap:2px}
- .steps{overflow-x:auto;scrollbar-width:none}.steps ol{min-width:max-content}
  .class-session{gap:7px}.class-session .btn{font-size:12px;padding:5px 7px}.class-role{font-size:13px}
  .openingScene{grid-template-columns:1fr;gap:24px;padding-block:30px}
  .openingCopy{display:contents}
@@ -160,9 +192,12 @@ body[data-step="7"]>footer{display:none}
 #keptViews small{font-size:12px;display:block;color:var(--ink2)}
 #keptViews .textLink{font-size:13px;margin-top:6px}
 #keptViews canvas{display:block;aspect-ratio:1.32;object-fit:contain;width:100%;background:#06121f;border-radius:12px}
+@media(max-width:760px){
+  header .steps{display:none}
+  header .jumpLink{flex:none}
+  header #stageJump{display:block;min-width:0;width:auto;max-width:50%;font-size:14px;color:var(--accent);padding:7px}
+}
 @media(max-width:650px){
-  body:is([data-route=optical],[data-route=observation]) header .steps{display:none}
-  body:is([data-route=optical],[data-route=observation]) #stageJump{display:block;width:auto;max-width:50%;font-size:14px;color:var(--accent);padding:7px}
   #keptViews{grid-template-columns:1fr}
   .collectView{margin:4px 0 14px;font-size:12px;gap:8px}
   #collect{font-size:13px}
@@ -241,9 +276,17 @@ body[data-step="7"]>footer{display:none}
 .etReveal .labTrack i,.energyTrack i{background:#2583cc}
 .energyTrack{background:#ed993d}
 .energyTrack i{height:20px}
-/* Give the paired maps more room while keeping the poll beside them. */
+/* Keep both views at the same scale and let the comparison follow the lesson.
+   A tall comparison scrolls normally until its last control is in view. */
 @media(min-width:960px){
- #lab:has(#compareET){grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:clamp(22px,2.5vw,38px)}
+ #missionBrief[data-mission=et],#missionBrief[data-mission=et] + #waterReturn,#lab:has(#compareET){max-width:1540px;padding-inline:clamp(24px,2.6vw,42px)}
+ #lab:has(#compareET){grid-template-columns:minmax(0,2fr) minmax(340px,1fr);gap:clamp(22px,2vw,32px)}
+ #lab:has(#compareET) > .stage{align-self:stretch}
+ #fieldStage:has(#compareET),#compareET{height:100%}
+ .etWorkspace{
+   position:sticky;
+   top:min(80px,calc(100dvh - var(--et-height,100dvh) - 8px));
+ }
 }
 #lab:has(#compareET) #challenge{font-size:clamp(24px,2vw,34px);line-height:1.17}
 #fieldStage #compareET{max-width:100%;container-type:inline-size}
@@ -277,8 +320,11 @@ body[data-step="7"]>footer{display:none}
 .etSamples .labTrack{flex:1}
 .etSamples .labTrack i{background:#31b881}
 .etSamples .etReveal .labTrack i{background:#369ae0}
+[data-theme=light] .etSamples .labTrack i{background:#087e54}
+[data-theme=light] .etSamples .etReveal .labTrack i{background:#1764a3}
 #compareET #fieldKey{font-size:15px;line-height:1.5;margin:10px 0 14px}
 .etDates{flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.etDates label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;flex:1 0 auto;max-width:100%}
 .etDates select{font-size:14px;max-width:100%;width:auto}
 .etMethod{margin:10px 0;font-size:14px;line-height:1.5}
 .etMethod p{margin:8px 0}
@@ -287,7 +333,21 @@ body[data-step="7"]>footer{display:none}
 #evidence .waterCase h3{font-size:clamp(22px,2vw,29px);line-height:1.13;margin:8px 0 12px}
 #evidence .waterCase small{color:var(--ink2);line-height:1.4;font-size:12px}
 #evidence .waterCase img{margin:10px 0 6px}
-@container(max-width:560px){
+@container(min-width:560px){
+ .etHeading,.etLegend{padding-block:5px}
+ .etColumns{padding-block:4px}
+ #compareET #fieldKey{margin:8px 0}
+ .etDates{padding-top:8px;gap:16px}
+ .etDates label{flex:none}
+ #etWindow{flex:1;margin:0;line-height:1.35}
+ .etMethod{margin:7px 0 0}
+}
+@container(min-width:680px){
+ .etControls{display:flex;align-items:center;gap:16px;margin:10px 0}
+ #compareET .obsControl{margin:0;flex:1}
+ .etTools{margin:0;gap:16px}
+}
+@container(max-width:559.99px){
  .etMaps{grid-template-columns:1fr;gap:8px}
  .etHeading,.etLegend{padding:6px 9px}
  .etColumns{grid-template-columns:40px 1fr 1fr 47px;padding:7px 5px;gap:7px;font-size:14px}

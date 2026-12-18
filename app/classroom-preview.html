@@ -342,6 +342,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 @media(max-width:700px){.gc-hero{grid-template-columns:1fr}.gc-metrics b{font-size:18px}}
 
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
+#leafHome,#leafDialog{width:min(94%,760px);margin:auto}
+#leafDialog{padding:clamp(16px,4vw,36px);max-height:90dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px}
+#leafDialog::backdrop{background:rgba(5,12,24,.76)}
+#leafDialog form{margin-top:16px;text-align:right}
+#pick .sight .optics{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
+#orbitTitle+ p{margin:14px 0}
+#pick .light figure svg{width:100%;height:auto}
 #leafPoll{margin:12px 0 6px}
 #leafPoll button{font-size:16px;cursor:pointer}
 #leafPoll button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--choice)}
@@ -406,10 +413,21 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <main>
   <!-- step 0 -->
   <section class="pick wrap" id="pick">
+    <div id="leafHome">
+      <section id="leafCard" aria-labelledby="leafQuestion">
+        <p class="eyeline">Class poll</p>
+        <h2 id="leafQuestion">Why do you think a leaf looks green to us?</h2>
+        <div id="leafPoll" class="poll-chart"></div>
+        <p class="small" id="leafTotal"></p><p class="small" role="status" id="leafStatus"></p>
+      </section>
+    </div>
+    <dialog id="leafDialog" aria-labelledby="leafQuestion">
+      <form method="dialog"><button class="btn go">Continue to color vision ↓</button></form>
+    </dialog>
     <section class="sight" aria-labelledby="gcScience">
       <div class="sightIntro">
         <div><p class="eyeline">Earth observation &nbsp; / &nbsp; GeoClub</p>
-        <h1 id="gcScience">What are your eyes <em>missing?</em></h1></div>
+        <h1 id="gcScience">How do we see <em>green?</em></h1></div>
         <button class="btn go" id="gcLearn">Choose a mission ↓</button>
       </div>
       <div class="see optics">      <figure>
@@ -431,43 +449,13 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <circle cx="250" cy="45" r="5" fill="#E8452C"/><circle cx="250" cy="59" r="5" fill="#19B36B"/><circle cx="250" cy="73" r="5" fill="#2C7BE5"/>
           <text x="120" y="112" text-anchor="middle" fill="#15171A">lens</text><text x="250" y="112" text-anchor="middle" fill="#15171A">sensor</text></svg>
         <figcaption><b>A camera.</b> A lens focuses light on a sensor. Color filters help the sensor measure red, green and blue light separately.</figcaption>
-      </figure>      <figure>
-        <svg viewBox="0 0 320 118" role="img" aria-label="Your eye has three types of color cones. Landsat 9 has nine optical bands and two thermal bands.">
-          <rect width="320" height="118" fill="#11273e"/>
-          <path d="M0 118Q160 61 320 118" stroke="#61ddf0" stroke-width="3" fill="#2765a8"/>
-          <path d="M50 105Q80 96 146 91L179 95L171 100L186 104L146 109L106 105L69 114Z" fill="#56b290"/>
-          <path d="M150 42L116 95L177 91L157 42" fill="#80ffdf" opacity=".25"/>
-          <path d="M153 42L117 95L177 91Z" stroke="#91f1dc" stroke-width=".8" fill="none"/>
-          <g transform="translate(151 30) rotate(-13)" stroke="#aac9ed">
-            <path d="M-8 0h-26" stroke-width="2"/><rect x="-60" y="-8" width="43" height="16" rx=".8" fill="#296296"/>
-            <path d="M-49 -8V8M-38 -8V8M-27 -8V8M-60 0H-17" stroke-width=".8"/>
-            <rect x="-10" y="-10" width="22" height="21" rx="2" fill="#ffe0a4"/>
-            <path d="M-6 -10V11M0 -10V11M6 -10V11" stroke="#bd883b"/>
-            <rect x="10" y="-6" width="7" height="14" fill="#c8d8e5"/>
-            <path d="M-6 11V16H5V11" fill="#f8fbff"/><path d="M-4 16H3" stroke="#1f6471" stroke-width="2"/>
-          </g>
-          <g text-anchor="middle" fill="#fff">
-            <text x="49" y="44">Your eye</text><text x="254" y="44">Landsat 9</text>
-            <text x="49" y="80">3 cone types</text><text x="254" y="80">11 bands</text>
-          </g>
-          <g transform="translate(28 52)"><rect width="12" height="13" rx="2" fill="#70b6ff"/><rect x="15" width="12" height="13" rx="2" fill="#7feb8b"/><rect x="30" width="12" height="13" rx="2" fill="#ff8279"/></g>
-          <g transform="translate(205 52)"><rect x="0" width="7" height="13" rx="1" fill="#a091ff"/><rect x="9" width="7" height="13" rx="1" fill="#70b6ff"/><rect x="18" width="7" height="13" rx="1" fill="#7feb8b"/><rect x="27" width="7" height="13" rx="1" fill="#ff8279"/><rect x="36" width="7" height="13" rx="1" fill="#7df7d9"/><rect x="45" width="7" height="13" rx="1" fill="#60d4ea"/><rect x="54" width="7" height="13" rx="1" fill="#93aafa"/><rect x="63" width="7" height="13" rx="1" fill="#dbe6ef"/><rect x="72" width="7" height="13" rx="1" fill="#76e5ef"/><rect x="81" width="7" height="13" rx="1" fill="#ffc374"/><rect x="90" width="7" height="13" rx="1" fill="#ff9472"/></g>
-        </svg>
-        <figcaption><b>Landsat 9.</b> Two sensors measure 11 bands of light. Five overlap what we see. Six are in the infrared, including two that sense heat.</figcaption>
       </figure></div>
-    <details class="optional-lab"><summary>Explore how your eyes compare with Landsat 9</summary><div data-landsat9></div></details>
-    <script src="landsat9.js"></script>
     </section>
-    <section class="light" aria-labelledby="leafQuestion">
+    <section class="light" aria-labelledby="waveTitle">
       <div>
-        <p class="eyeline">Class poll</p>
-        <h2 id="leafQuestion">Why do you think a leaf looks green to us?</h2>
-        <div id="leafPoll" class="poll-chart"></div>
-        <p class="small" id="leafTotal"></p><p class="small" role="status" id="leafStatus"></p>
-      </div>
-      <div>
-        <h2>What makes red, green and blue light different?</h2>
+        <h2 id="waveTitle">What makes red, green and blue light different?</h2>
         <p>Light travels as an electromagnetic wave. The distance between peaks is its wavelength. Red light has a longer wavelength than blue light.</p>
+      </div><div>
       <div class="wavebox">
         <svg id="waveSvg" viewBox="0 0 560 122" role="img" aria-label="A wave drawn at the chosen wavelength, above a ruler that runs from ultraviolet through visible light, infrared and heat to microwaves"></svg>
         <input type="range" id="waveIn" min="0" max="1000" step="1" value="70" aria-label="Wavelength, from short to long">
@@ -528,6 +516,36 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 
     </div>
     </div>
+    <section class="light" aria-labelledby="orbitTitle">
+      <div><h2 id="orbitTitle">What if we could see more from space?</h2>
+      <p>Satellites carry sensors that measure different ranges of wavelengths. Each range is called a band.</p>
+    <details class="optional-lab"><summary>Explore how your eyes compare with Landsat 9</summary><div data-landsat9></div></details>
+    <script src="landsat9.js"></script>
+      </div><figure>
+        <svg viewBox="0 0 320 118" role="img" aria-label="Your eye has three types of color cones. Landsat 9 has nine optical bands and two thermal bands.">
+          <rect width="320" height="118" fill="#11273e"/>
+          <path d="M0 118Q160 61 320 118" stroke="#61ddf0" stroke-width="3" fill="#2765a8"/>
+          <path d="M50 105Q80 96 146 91L179 95L171 100L186 104L146 109L106 105L69 114Z" fill="#56b290"/>
+          <path d="M150 42L116 95L177 91L157 42" fill="#80ffdf" opacity=".25"/>
+          <path d="M153 42L117 95L177 91Z" stroke="#91f1dc" stroke-width=".8" fill="none"/>
+          <g transform="translate(151 30) rotate(-13)" stroke="#aac9ed">
+            <path d="M-8 0h-26" stroke-width="2"/><rect x="-60" y="-8" width="43" height="16" rx=".8" fill="#296296"/>
+            <path d="M-49 -8V8M-38 -8V8M-27 -8V8M-60 0H-17" stroke-width=".8"/>
+            <rect x="-10" y="-10" width="22" height="21" rx="2" fill="#ffe0a4"/>
+            <path d="M-6 -10V11M0 -10V11M6 -10V11" stroke="#bd883b"/>
+            <rect x="10" y="-6" width="7" height="14" fill="#c8d8e5"/>
+            <path d="M-6 11V16H5V11" fill="#f8fbff"/><path d="M-4 16H3" stroke="#1f6471" stroke-width="2"/>
+          </g>
+          <g text-anchor="middle" fill="#fff">
+            <text x="49" y="44">Your eye</text><text x="254" y="44">Landsat 9</text>
+            <text x="49" y="80">3 cone types</text><text x="254" y="80">11 bands</text>
+          </g>
+          <g transform="translate(28 52)"><rect width="12" height="13" rx="2" fill="#70b6ff"/><rect x="15" width="12" height="13" rx="2" fill="#7feb8b"/><rect x="30" width="12" height="13" rx="2" fill="#ff8279"/></g>
+          <g transform="translate(205 52)"><rect x="0" width="7" height="13" rx="1" fill="#a091ff"/><rect x="9" width="7" height="13" rx="1" fill="#70b6ff"/><rect x="18" width="7" height="13" rx="1" fill="#7feb8b"/><rect x="27" width="7" height="13" rx="1" fill="#ff8279"/><rect x="36" width="7" height="13" rx="1" fill="#7df7d9"/><rect x="45" width="7" height="13" rx="1" fill="#60d4ea"/><rect x="54" width="7" height="13" rx="1" fill="#93aafa"/><rect x="63" width="7" height="13" rx="1" fill="#dbe6ef"/><rect x="72" width="7" height="13" rx="1" fill="#76e5ef"/><rect x="81" width="7" height="13" rx="1" fill="#ffc374"/><rect x="90" width="7" height="13" rx="1" fill="#ff9472"/></g>
+        </svg>
+        <figcaption><b>Landsat 9.</b> Two sensors measure 11 bands of light. Five overlap what we see. Six are in the infrared, including two that sense heat.</figcaption>
+      </figure></div>
+    </section>
     <div class="openingScene">
       <div class="openingCopy">
         <p class="eyeline">False color · Drag the divider</p>
@@ -2600,6 +2618,17 @@ function initTheme(){
   };
 }
 function init(){
+  document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.getElementById('leafDialog')
+    const card = document.getElementById('leafCard')
+    if (!dialog.showModal || !card.getClientRects().length || document.querySelector('dialog[open]')) return
+    dialog.prepend(card)
+    dialog.addEventListener('close', () => {
+      document.getElementById('leafHome').append(card)
+      document.getElementById('gcScience').scrollIntoView({block:'start'})
+    }, {once:true})
+    dialog.showModal()
+  }, {once:true})
   initTheme();
   if(new URLSearchParams(location.search).has("presenter")) document.body.classList.add("presenter");
   buildPick();

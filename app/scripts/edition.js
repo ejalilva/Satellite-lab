@@ -149,14 +149,6 @@
   const keep=byId('collect')
   if(!keep)return
   const views=new Map()
-  const jump=element=>element.scrollIntoView({block:'start'})
-  byId('tipLinks').onclick=e=>{
-    const number=Number(e.target.dataset.tip)
-    if(!number)return
-    jump(byId('tip'+number))
-    window.logActivity?.('navigation',{control:'tipLinks',index:number})
-  }
-  byId('seeViews').onclick=()=>jump(byId('fieldNotes'))
   byId('printViews').onclick=()=>{
     document.body.classList.add('printingViews')
     window.print()
@@ -164,8 +156,8 @@
   addEventListener('afterprint',()=>document.body.classList.remove('printingViews'))
   function renderNotes(){
     byId('keptViews').replaceChildren(...views.values())
-    byId('fieldNotes').hidden=byId('seeViews').hidden=views.size===0
-    byId('seeViews').textContent='Your views ('+views.size+') ↓'
+    byId('fieldNotes').hidden=views.size===0
+    byId('emptyViews').hidden=views.size>0
   }
   function drawET(canvas,c){
     const a=byId('compareET').querySelector('img'),b=byId('etImage')
@@ -263,7 +255,7 @@
       const existed=views.has(key)
       views.set(key,note)
       renderNotes()
-      message.textContent=(existed?'Replaced':'Saved')+' · '+views.size+' in Advice'
+      message.textContent=(existed?'Replaced':'Saved')+' · '+views.size+' in Saved maps'
     }catch{
       message.textContent='Wait for the image to load, then try again.'
     }

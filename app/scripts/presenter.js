@@ -26,7 +26,7 @@ function openCodes(id=S.id,step=S.step){
     ...Object.entries(missions).map(([k])=>[k,1,'Poll · '+SCENES[k].q]),
     ['farms',3,'Poll · Choose an NDVI threshold'],
     ...Object.keys(missions).filter(k=>!missions[k].focus).map(k=>[k,4,'Label · '+SCENES[k].q]),
-    ['end',6,'Careers · Follow the loop'],['end',7,'Advice · Four things']
+    ['end',6,'Careers · Follow the loop'],['end',7,'Saved maps']
   ]
   const dialog=document.createElement('dialog')
   dialog.className='qrGuide'

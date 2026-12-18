@@ -356,81 +356,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 #cards .sceneLinks button{flex:1 0 auto}
 #cards[data-filter="indices"] [data-lesson="4"],#cards[data-filter="train"] [data-lesson="3"]{display:none}
 #kmBtn{scroll-margin-top:100px}
-.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style><style>
-
-  .sl-lab-link {
-    display: inline-flex;
-    box-sizing: border-box;
-    max-width: 100%;
-    align-items: center;
-    justify-content: center;
-    vertical-align: middle;
-    gap: 13px;
-    padding: 10px 17px;
-    min-height: 50px;
-    border: 1px solid #304454;
-    border-radius: 15px;
-    background: #061320;
-    color: #88f5e5;
-    text-decoration: none;
-    box-shadow: 0 3px 9px #0613201a;
-  }
-  .sl-lab-link:is(:hover,:focus-visible) { background: #0d2435; border-color: #51cec4; }
-  .sl-lab-link:focus-visible { outline: 3px solid #2084d3; outline-offset: 4px; }
-  .sl-lab-link > svg { display: block; margin: 0; min-width: 0; height: auto; }
-  .sl-lab-link .sl-lab-word { width: 178px; }
-  .sl-lab-link .sl-lab-arrow { width: 17px; flex: none; }
-  .sl-lab-link :is(.sl-spectrum,.sl-station,.sl-scan) { opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    .sl-lab-link .sl-lab-arrow { transition: transform .2s ease-out; }
-    .sl-lab-link:is(:hover,:focus-visible) .sl-lab-arrow { transform: translate(2px,-2px); }
-    .sl-lab-link .sl-lab-word [class] { animation: 10s ease-in-out infinite; }
-    .sl-lab-link .sl-lab-word .sl-s { animation-name: sl-lab-s; }
-    .sl-lab-link .sl-lab-word .sl-spectrum { animation-name: sl-lab-spectrum; }
-    .sl-lab-link .sl-lab-word .sl-left { animation-name: sl-lab-left; }
-    .sl-lab-link .sl-lab-word .sl-right { animation-name: sl-lab-right; }
-    .sl-lab-link .sl-lab-word .sl-letters { animation-name: sl-lab-letters; }
-    .sl-lab-link .sl-lab-word .sl-station { animation-name: sl-lab-station; }
-    .sl-lab-link .sl-lab-word .sl-scan { animation-name: sl-lab-scan; }
-  }
-  @keyframes sl-lab-s { 0%,15%,100% { opacity: 1; } 3%,10% { opacity: 0; } }
-  @keyframes sl-lab-spectrum {
-    0%,15%,100% { opacity: 0; }
-    3%,10% { opacity: 1; }
-    0% { stroke-dashoffset: 305; }
-    9%,100% { stroke-dashoffset: 0; }
-  }
-  @keyframes sl-lab-left { 0%,9%,50%,100% { transform: none; } 18%,43% { transform: translateX(-23px); } }
-  @keyframes sl-lab-right { 0%,9%,50%,100% { transform: none; } 18%,43% { transform: translateX(23px); } }
-  @keyframes sl-lab-letters { 0%,10%,50%,100% { opacity: 1; } 15%,44% { opacity: 0; } }
-  @keyframes sl-lab-station {
-    0%,10%,50%,100% { opacity: 0; transform: scaleX(.56); }
-    15% { opacity: 1; }
-    18%,43% { opacity: 1; transform: skewX(15deg); }
-  }
-  @keyframes sl-lab-scan {
-    0%,19%,44%,100% { opacity: 0; transform: scaleY(.05); }
-    23%,41% { opacity: 1; transform: scaleY(1); }
-  }
-
-#extraStories{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
-#extraStories details{flex:1 1 290px;min-width:0}
-#extraStories summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;border-radius:15px;min-height:78px}
-#extraStories summary::-webkit-details-marker{display:none}
-#extraStories summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#extraStories p{font-size:18px;line-height:1.5}
-#voteStory summary{gap:14px;background:var(--card);border:1px solid var(--line);font-size:18px;font-weight:700}
-#voteStory svg{width:32px;height:32px;fill:currentColor;flex:none}
-#voteStory[open] svg{color:#10844a;filter:drop-shadow(0 0 1px white)}
-#voteStory[open] summary{background:#d8fae6;color:#07492e;border-color:#10844a}
-@media(prefers-reduced-motion:no-preference){
-#voteStory[open] svg{animation:voteRise .55s ease-out}
-@keyframes voteRise{45%{transform:translateY(-8px) scale(1.22)}}
-}
-#extraStories .sl-lab-link{width:100%}
-#typeSample{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center;padding:20px 0;border-block:1px solid var(--line);font-size:clamp(28px,5vw,52px)}
-#typeSample i{font-family:Georgia,serif;letter-spacing:.04em;color:var(--accent)}
-</style></head>
+.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
 <body>
 
 <header class="top">
@@ -458,7 +384,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <li><button data-go="4"><i></i><span>Train AI</span><em>5 min</em></button></li>
         <li><button data-go="5"><i></i><span>Sensors</span><em>2 min</em></button></li>
         <li><button data-go="6"><i></i><span>Careers</span><em>10 min</em></button></li>
-      <li><button data-go="7"><i></i><span>Advice</span></button></li>
+      <li><button data-go="7"><i></i><span>Saved maps</span></button></li>
       </ol>
     </nav>
   </div>
@@ -670,7 +596,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div class="panel">
       <div class="collectView" id="collectView" hidden>
         <button class="btn sm" id="collect" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg> Save map to Advice
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg> Save map
         </button>
         <span id="captureMessage" role="status">This tab only · One map per mission</span>
       </div>
@@ -963,83 +889,16 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
       <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
     </div>
-    <div class="nav"><button class="btn go" onclick="setStep(7)">Next · Four things I would tell you →</button></div>
+    <div class="nav"><button class="btn go" onclick="setStep(7)">View saved maps →</button></div>
   </section>
-  <section class="wrap" id="advice" hidden><p class="gc-tag">Career advice · Ehsan Jalilvand</p><h1>Four things that got me here</h1>
-<p>I trained as a civil engineer. I never pictured myself working at NASA Goddard. If you’re still figuring out what you want to do, you’re in good company.</p>
-<nav id="tipLinks" aria-label="Advice"><button data-tip="1">01 &nbsp; Explore</button><button data-tip="2">02 &nbsp; Follow a question</button><button data-tip="3">03 &nbsp; Go one extra step</button><button data-tip="4">04 &nbsp; Keep going</button><button id="seeViews" hidden>Your views ↓</button></nav>
-<h2 id="tip1">1. Explore as much as you can</h2>
-<p>Take an art class. Build something. Make a map. Which one makes you lose track of time? Which one makes you want to get better?</p>
-<figure><div id="typeSample"><span>Satellite Lab</span><i>Satellite Lab</i></div>
-<figcaption>Same words, different feel. After leaving college, Steve Jobs sat in on a calligraphy class. Years later, he drew on what he’d learned when designing the Macintosh.</figcaption></figure>
-<div class="video"><iframe referrerpolicy="strict-origin-when-cross-origin" data-src="https://www.youtube-nocookie.com/embed/UF8uR6Z6KLc" title="Steve Jobs' 2005 Stanford Commencement Address" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<h2 id="tip2">2. Follow a question wherever it takes you</h2>
-<p>Could a satellite tell us when a farmer watered a field? I cared more about answering that question than where I’d work. It led me to NASA Goddard.</p>
-<figure>
-  <a href="https://ehsanjalilvand.com/journey.html"><img src="media/journey-wide.webp" alt="My journey, from Tehran to NASA Goddard" onerror="this.remove()"></a>
-  <figcaption><a href="https://ehsanjalilvand.com/journey.html">My journey, stop by stop</a></figcaption>
-</figure>
-<h2 id="tip3">3. Go one extra step</h2>
-<p>What happens after someone likes your answer? What happens after someone asks you to give a talk? Tap either story to find out.</p>
-<div id="extraStories">
-<details id="voteStory"><summary><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 1 17h9v13h12V17h9z"/></svg>ResearchGate upvote</summary>
-<p>During my PhD, I answered a question on ResearchGate. A scientist upvoted my answer. I looked him up, read one of his papers and sent him a question. He replied in five minutes.</p></details>
-<details id="labStory"><summary class="sl-lab-link" aria-label="How Satellite Lab began"><svg class="sl-lab-word" xmlns="http://www.w3.org/2000/svg" width="178" height="36" viewBox="-28 -148 934 184" fill="#fff" aria-hidden="true">
-    <g class="sl-left">
-        <path class="sl-s" transform="translate(0 0)" d="M0 -31.5H27.3Q27.9 -25.65 31.35 -22.57Q34.8 -19.5 40.35 -19.5Q46.05 -19.5 49.35 -22.12Q52.65 -24.75 52.65 -29.4Q52.65 -33.3 50.02 -35.85Q47.4 -38.4 43.58 -40.05Q39.75 -41.7 32.7 -43.8Q22.5 -46.95 16.05 -50.1Q9.6 -53.25 4.95 -59.4Q0.3 -65.55 0.3 -75.45Q0.3 -90.15 10.95 -98.47Q21.6 -106.8 38.7 -106.8Q56.1 -106.8 66.75 -98.47Q77.4 -90.15 78.15 -75.3H50.4Q50.1 -80.4 46.65 -83.32Q43.2 -86.25 37.8 -86.25Q33.15 -86.25 30.3 -83.78Q27.45 -81.3 27.45 -76.65Q27.45 -71.55 32.25 -68.7Q37.05 -65.85 47.25 -62.55Q57.45 -59.1 63.83 -55.95Q70.2 -52.8 74.85 -46.8Q79.5 -40.8 79.5 -31.35Q79.5 -22.35 74.92 -15Q70.35 -7.65 61.65 -3.3Q52.95 1.05 41.1 1.05Q29.55 1.05 20.4 -2.7Q11.25 -6.45 5.78 -13.8Q0.3 -21.15 0 -31.5Z"/>
-        <path transform="translate(86 0)" d="M36.9 -84.9Q45.75 -84.9 52.42 -81.3Q59.1 -77.7 62.7 -71.85V-83.7H88.35V0H62.7V-11.85Q58.95 -6 52.27 -2.4Q45.6 1.2 36.75 1.2Q26.55 1.2 18.15 -4.12Q9.75 -9.45 4.88 -19.27Q0 -29.1 0 -42Q0 -54.9 4.88 -64.65Q9.75 -74.4 18.15 -79.65Q26.55 -84.9 36.9 -84.9ZM44.4 -62.55Q36.75 -62.55 31.42 -57.08Q26.1 -51.6 26.1 -42Q26.1 -32.4 31.42 -26.77Q36.75 -21.15 44.4 -21.15Q52.05 -21.15 57.37 -26.7Q62.7 -32.25 62.7 -41.85Q62.7 -51.45 57.37 -57Q52.05 -62.55 44.4 -62.55Z"/>
-        <path transform="translate(181 0)" d="M52.8 -21.75V0H39.75Q25.8 0 18 -6.83Q10.2 -13.65 10.2 -29.1V-62.4H0V-83.7H10.2V-104.1H35.85V-83.7H52.65V-62.4H35.85V-28.8Q35.85 -25.05 37.65 -23.4Q39.45 -21.75 43.65 -21.75Z"/>
-        <path transform="translate(239 0)" d="M83.55 -35.7H25.5Q26.1 -27.9 30.52 -23.77Q34.95 -19.65 41.4 -19.65Q51 -19.65 54.75 -27.75H82.05Q79.95 -19.5 74.47 -12.9Q69 -6.3 60.75 -2.55Q52.5 1.2 42.3 1.2Q30 1.2 20.4 -4.05Q10.8 -9.3 5.4 -19.05Q0 -28.8 0 -41.85Q0 -54.9 5.32 -64.65Q10.65 -74.4 20.25 -79.65Q29.85 -84.9 42.3 -84.9Q54.45 -84.9 63.9 -79.8Q73.35 -74.7 78.67 -65.25Q84 -55.8 84 -43.2Q84 -39.6 83.55 -35.7ZM57.75 -49.95Q57.75 -56.55 53.25 -60.45Q48.75 -64.35 42 -64.35Q35.55 -64.35 31.12 -60.6Q26.7 -56.85 25.65 -49.95Z"/>
-      <g class="sl-spectrum" fill="none" stroke-width="7.4" stroke-linecap="round" stroke-dasharray="320 320">
-        <path stroke="#69b3ff" d="M79.3 -82C79.3 -120 2.5 -119 2.5 -78C2.5 -31 61.5 -55 61.5 -30C61.5 -12 17.5 -13 17.5 -30"/>
-        <path stroke="#7bffe1" d="M71 -82C71 -110 11 -109 11 -78C11 -43 70 -67 70 -30C70 -2 9 -3 9 -30"/>
-        <path stroke="#ffba60" d="M62.7 -82C62.7 -100 19.5 -99 19.5 -78C19.5 -55 78.5 -79 78.5 -30C78.5 8 .5 7 .5 -30"/>
-      </g>
-    </g>
-    <g class="sl-letters">
-        <path transform="translate(333 0)" d="M25.65 -111V0H0V-111Z"/>
-        <path transform="translate(369 0)" d="M25.65 -111V0H0V-111Z"/>
-    </g>
-    <g class="sl-right">
-        <path transform="translate(411.2 0)" d="M0 -106.2Q0 -112.2 4.28 -116.17Q8.55 -120.15 15.3 -120.15Q21.9 -120.15 26.18 -116.17Q30.45 -112.2 30.45 -106.2Q30.45 -100.35 26.18 -96.38Q21.9 -92.4 15.3 -92.4Q8.55 -92.4 4.28 -96.38Q0 -100.35 0 -106.2ZM28.05 -83.7V0H2.4V-83.7Z"/>
-        <path transform="translate(447 0)" d="M52.8 -21.75V0H39.75Q25.8 0 18 -6.83Q10.2 -13.65 10.2 -29.1V-62.4H0V-83.7H10.2V-104.1H35.85V-83.7H52.65V-62.4H35.85V-28.8Q35.85 -25.05 37.65 -23.4Q39.45 -21.75 43.65 -21.75Z"/>
-        <path transform="translate(505 0)" d="M83.55 -35.7H25.5Q26.1 -27.9 30.52 -23.77Q34.95 -19.65 41.4 -19.65Q51 -19.65 54.75 -27.75H82.05Q79.95 -19.5 74.47 -12.9Q69 -6.3 60.75 -2.55Q52.5 1.2 42.3 1.2Q30 1.2 20.4 -4.05Q10.8 -9.3 5.4 -19.05Q0 -28.8 0 -41.85Q0 -54.9 5.32 -64.65Q10.65 -74.4 20.25 -79.65Q29.85 -84.9 42.3 -84.9Q54.45 -84.9 63.9 -79.8Q73.35 -74.7 78.67 -65.25Q84 -55.8 84 -43.2Q84 -39.6 83.55 -35.7ZM57.75 -49.95Q57.75 -56.55 53.25 -60.45Q48.75 -64.35 42 -64.35Q35.55 -64.35 31.12 -60.6Q26.7 -56.85 25.65 -49.95Z"/>
-        <path transform="translate(626 0)" d="M25.65 -19.8H59.25V0H0V-105.3H25.65Z"/>
-        <path transform="translate(690 0)" d="M36.9 -84.9Q45.75 -84.9 52.42 -81.3Q59.1 -77.7 62.7 -71.85V-83.7H88.35V0H62.7V-11.85Q58.95 -6 52.27 -2.4Q45.6 1.2 36.75 1.2Q26.55 1.2 18.15 -4.12Q9.75 -9.45 4.88 -19.27Q0 -29.1 0 -42Q0 -54.9 4.88 -64.65Q9.75 -74.4 18.15 -79.65Q26.55 -84.9 36.9 -84.9ZM44.4 -62.55Q36.75 -62.55 31.42 -57.08Q26.1 -51.6 26.1 -42Q26.1 -32.4 31.42 -26.77Q36.75 -21.15 44.4 -21.15Q52.05 -21.15 57.37 -26.7Q62.7 -32.25 62.7 -41.85Q62.7 -51.45 57.37 -57Q52.05 -62.55 44.4 -62.55Z"/>
-        <path transform="translate(790 0)" d="M51.45 -84.9Q61.8 -84.9 70.2 -79.65Q78.6 -74.4 83.47 -64.65Q88.35 -54.9 88.35 -42Q88.35 -29.1 83.47 -19.27Q78.6 -9.45 70.2 -4.12Q61.8 1.2 51.45 1.2Q42.6 1.2 36 -2.32Q29.4 -5.85 25.65 -11.7V0H0V-111H25.65V-71.85Q29.25 -77.7 36 -81.3Q42.75 -84.9 51.45 -84.9ZM43.8 -62.55Q36.15 -62.55 30.82 -57Q25.5 -51.45 25.5 -41.85Q25.5 -32.25 30.82 -26.7Q36.15 -21.15 43.8 -21.15Q51.45 -21.15 56.85 -26.77Q62.25 -32.4 62.25 -42Q62.25 -51.6 56.92 -57.08Q51.6 -62.55 43.8 -62.55Z"/>
-    </g>
-    <g transform="translate(364 -55.5)">
-      <g class="sl-station">
-        <path fill="#d2edf5" d="M-49 -4H49V4H-49ZM-20 -21H20V-15H-20ZM-14 -11H14V11H-14Z"/>
-        <path fill="#fff" d="M-6 -44H6V43H-6Z"/>
-        <path fill="none" stroke="#318bc1" stroke-width="5" d="M-6 -30H6M-6 23H6"/>
-        <circle r="6" fill="#ffbd61"/>
-        <path fill="#387fc5" stroke="#ffc268" stroke-width="3" d="M-47 -56H-22V-9H-47ZM-47 9H-22V56H-47ZM22 -56H47V-9H22ZM22 9H47V56H22Z"/>
-        <path fill="none" stroke="#94ecfa" stroke-width="2.6" d="M-34.5 -55V-10M-34.5 10V55M34.5 -55V-10M34.5 10V55M-46 -41H-23M-46 -25H-23M-46 25H-23M-46 41H-23M23 -41H46M23 -25H46M23 25H46M23 41H46"/>
-      </g>
-      <g transform="translate(-11 39)">
-        <g class="sl-scan">
-          <path fill="#48f5df" fill-opacity=".35" stroke="#86ffef" stroke-width="2.8" d="M0 0L-29 41H29Z"/>
-          <path stroke="#9dfef4" stroke-width="5" stroke-linecap="round" d="M-29 41H29"/>
-        </g>
-      </g>
-    </g>
-  </svg>
-  </summary>
-<p>I could have brought slides today. Then I thought, “What if you could try it yourselves?” That’s how Satellite Lab started. Now it’s on my website, and someday it might grow into a course.</p></details></div>
-<figure class="perugia">
-  <img src="media/irpi-desk.webp" alt="Ehsan at his laptop in Perugia with the plan for estimating rain from soil moisture on the whiteboard">
-  <figcaption>Six months after that exchange, my wife and I were in Perugia, Italy. We spent six months there. That’s my desk, and on the whiteboard is the question I worked on with Luca Brocca. Could we estimate rainfall from changes in soil moisture?<br><a href="https://science.gsfc.nasa.gov/600/ECSS/spotlight/Ehsan-Jalilvand/" target="_blank" rel="noopener">My NASA interview</a> · <a href="https://ehsanjalilvand.com/gallery.html" target="_blank" rel="noopener">Photos</a></figcaption></figure>
-<h2 id="tip4">4. Keep going when the path is unclear</h2>
-<p>Remember NDVI? In the 1970s, Compton Tucker tested how well red and near-infrared light could tell us how much grass was growing. He could check the answer right there on the ground.</p>
-<p>When you’re unsure where an idea will lead, ask yourself, “What’s one small thing I can test?”</p>
-<div class="video"><iframe referrerpolicy="strict-origin-when-cross-origin" data-src="https://www.youtube-nocookie.com/embed/OfCYs-GZcgw" title="Compton Tucker, Maniac Lecture, NASA Goddard" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><section id="fieldNotes" hidden>
-  <h2>Your views from orbit</h2>
+  <section class="wrap" id="advice" hidden><h1>Saved maps</h1>
+<p id="emptyViews">Use “Save map” during a mission to collect maps here. Your maps stay in this tab until you reload or sign out.</p>
+<section id="fieldNotes" hidden>
   <p>Pick one map. What can you tell from it, and what would you need to check on the ground?</p>
   <div id="keptViews"></div>
   <div class="row"><button id="printViews" class="btn sm">Print or save as PDF</button><span class="small">Views stay in this tab until you reload or sign out.</span></div>
 </section>
-<p class="closingQuestion"><strong>Before you leave</strong><br>What’s one thing you’re curious about, and what’s one step you could take this week?</p>
+
 <blockquote id="myQuestion" hidden></blockquote>
 <p class="sign">Ehsan Jalilvand<br><a href="https://ehsanjalilvand.com/">ehsanjalilvand.com</a></p>
 <p class="small">Views are my own and not those of NASA.</p>
@@ -2304,10 +2163,7 @@ function setStep(n, quiet){
   if(short&&n>1&&n<6)n=1
   if(n!==1)stopObservation()
   $("#advice").hidden=n!==7
-  for(const frame of $$("#advice iframe")){
-    if(n===7&&!frame.hasAttribute("src"))frame.src=frame.dataset.src
-    if(n!==7)frame.removeAttribute("src")
-  }
+
   $("#generalCredits").hidden=(short&&n!==0)||n>=6
   $("#waterReturn").hidden=n!==1 || !["et","gravity"].includes(S.id)
   $("#backToET").hidden=S.id!=="gravity"

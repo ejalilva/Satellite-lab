@@ -40,7 +40,7 @@ function pairContent(id){
    ? marked('firebefore','June 28, 2021',[0,1],'0 0 512 512')+marked('fireafter','September 1, 2022',[0,1],'0 0 512 512')
    : points.slice(0,2).map(([x,y,name],i)=>marked(id+'after',name,[i],[x-51,y-34,102,68].join(' '))).join('')
  if(id==='farms')return `<h2>Two circles in July</h2>
-   <p>A long sprinkler arm rotates around a central pivot, watering a circle. Compare these two circles on July 3, 2026.</p>
+   <p>A long sprinkler arm rotates around a central pivot, watering a circle. The shape tells us where farmers <em>can</em> irrigate. Can we tell whether they did? Compare A and B on July 3, 2026.</p>
    <div class="pair">${images}</div>`
  return '<h3>'+heading+'</h3><div class="pair">'+images+'</div><p>'+ask+'</p><button class="btn sm" id="comparePixels" data-lens="'+lens+'">Compare the two light curves →</button>'
 }
@@ -54,14 +54,14 @@ function compareLessonPixels(){
  setStep(2)
  setLens(lens)
 }
-mission('farms','farmsafter','Which field would you investigate first for signs of active irrigation?',
- ['The dark green field','The pale brown field','Both fields equally'],
- 'A is a good place to start. Green leaves suggest active growth. Rain could explain that growth, and a newly planted field can look pale even after watering. What would you check next?',
+mission('farms','farmsafter','Which field shows stronger signs of irrigation, A or B?',
+ ['A · Dark green field','B · Pale brown field','Both fields equally'],
+ 'A looks more promising, but rain could also explain the green growth. Now compare A with another green field, C. Can you still tell them apart?',
  pairContent('farms'))
 const thresholdLesson={
- prompt:'What NDVI threshold worked best for you?',
+ prompt:'Which NDVI cutoff did the best job of separating green crops from grass?',
  options:['Below 0.40','0.40 to 0.60, including both','Above 0.60'],
- answer:'Compare the maps. A low cutoff can include green grass. A high cutoff can miss young crops. What would a rainy week do to your rule?'
+  answer:'Lower the cutoff and you may include grass. Raise it and you may miss young crops. If grass and crops have the same NDVI, can any cutoff separate them? Try Train AI to test whether other bands help.'
 }
 mission('flood','floodafter','Muddy water and wet soil look alike. Which band would you try first?',
  ['Blue','Green alone','Shortwave infrared'],
@@ -87,11 +87,11 @@ mission('bloom','lake','Which end of Lake Erie had the stronger chlorophyll sign
  ${video('https://assets.science.nasa.gov/content/dam/science/cds/svs/a030000/a031300/a031345/PACE_running_monthly_chlorophyll_1920x960.mp4','oci','NASA · a year of PACE chlorophyll')}
  <p>Watch the North Atlantic. In which season does the patch of high chlorophyll spread?</p>`,
  {instrument:'PACE',q:'Where is Lake Erie blooming?',where:'Lake Erie · August 2024',tag:'Phytoplankton · PACE',color:'#ab83ef'})
-mission('et','intro-et','Look at A and B before you slide. Which returned more water to the air?',
+mission('et','intro-et','A and B are equally green. Can you tell which returned more water to the air per day?',
  ['Patch A','Patch B','We need another measurement'],
  'C · NDVI alone can’t tell us. Choose Reveal both. In the starting set, A returned about 9.0 mm/day and B about 6.4 mm/day. Which one was cooler?',
- `<h3>What keeps a field cool?</h3>
- <p>Think of a wet shirt drying in the sun. Turning water into vapor takes energy, so the shirt cools. A field can cool the same way.</p>
+ `<h3>Which patch is cooler, and why might that be?</h3>
+ <p>Compare A and B on the surface temperature map. Think of a wet shirt drying in the sun. Turning water into vapor takes energy, so the shirt cools. A field can cool the same way.</p>
  <p>Roots take up water and leaves release water vapor. That’s <b>transpiration</b>. Add evaporation from soil and wet surfaces and you get <b>evapotranspiration (ET)</b>.</p>
  <p>Landsat senses thermal infrared radiation. Scientists use it to estimate surface temperature, then combine it with weather and vegetation data to estimate ET.</p>
  <details class="optional-lab"><summary>Try it · Where does the energy go?</summary>
@@ -120,7 +120,7 @@ mission('et','intro-et','Look at A and B before you slide. Which returned more w
  <div class="gc-panel"><span class="gc-tag">Water returned to the air</span><p id="etVolume" role="status"></p>
  <small>1 mm over 1 m² equals 1 liter. A hectare covers 10,000 m².</small></div>
  <small>These example fields are hypothetical. The calculator uses monthly totals. The map shows average daily rates on the sampled days.</small></details>`,
- {instrument:'OpenET',q:'Which green field lost more water?',where:'Sacramento Valley, California · July 2018',tag:'Water use · OpenET',color:'#30b4be'})
+ {instrument:'OpenET',q:'Do equally green fields use the same amount of water?',where:'Sacramento Valley, California · July 2018',tag:'Water use · OpenET',color:'#30b4be'})
 mission('rain','storm','The average rain rate is 20 mm per hour for 30 minutes. What would a rain gauge collect?',
  ['10 mm','20 mm','40 mm'],
  'A · 10 mm. In half an hour the gauge collects half the hourly amount. This movie skips three half-hour intervals between frames. You need all the intervals to calculate the storm total.',

@@ -342,14 +342,9 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 @media(max-width:700px){.gc-hero{grid-template-columns:1fr}.gc-metrics b{font-size:18px}}
 
 .gc-na-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}.gc-na-map{position:relative;background:var(--well);aspect-ratio:1;overflow:hidden;border-radius:var(--r-lg)}.gc-na-map canvas{width:100%;height:100%;display:block}.gc-na-map .zoom{display:flex}.gc-na-grid select{max-width:100%}#naLegend{margin-top:10px;font-size:13px;color:var(--ink2)}#naSpectrum text{fill:var(--ink);font-size:10px}.gc-na-grid .row{margin-top:6px}#gcNasaLab h2{max-width:none}@media(max-width:750px){.gc-na-grid{grid-template-columns:1fr}}
-#leafHome,#leafDialog{width:min(94%,760px);margin:auto}
-#leafDialog{padding:clamp(16px,4vw,36px);max-height:90dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px}
-#leafDialog::backdrop{background:rgba(5,12,24,.76)}
+#leafHome{width:min(94%,760px);margin:auto}
 #pick .sight #gcLearn{display:inline-flex;align-items:center}
 @media(max-width:720px){#pick .sight #gcLearn{margin-top:14px}}
-#leafDialog .pollDismiss{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;pointer-events:none}
-#leafDialog .pollDismiss button{pointer-events:auto;width:44px;height:44px;background:var(--card);color:var(--ink);font-size:26px;padding:0}
-#leafDialog form{margin-top:16px;text-align:right}
 #pick .sight .optics{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
 #orbitTitle+ p{margin:14px 0}
 #pick .light figure svg{width:100%;height:auto}
@@ -425,10 +420,6 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <p class="small" id="leafTotal"></p><p class="small" role="status" id="leafStatus"></p>
       </section>
     </div>
-    <dialog id="leafDialog" aria-labelledby="leafQuestion">
-      <div class="pollDismiss"><button class="btn" type="button" aria-label="Close poll">×</button></div>
-      <form method="dialog"><button class="btn go">Continue to color vision ↓</button></form>
-    </dialog>
     <section class="sight" aria-labelledby="gcScience">
       <div class="sightIntro">
         <div><p class="eyeline">Earth observation &nbsp; / &nbsp; GeoClub</p>
@@ -2632,25 +2623,6 @@ function scrollBelowHeader(target){
 }
 
 function init(){
-  document.addEventListener('DOMContentLoaded', () => {
-    const dialog = document.getElementById('leafDialog')
-    const card = document.getElementById('leafCard')
-    if (!dialog.showModal || !card.getClientRects().length || document.querySelector('dialog[open]')) return
-    const dismiss = dialog.querySelector('.pollDismiss')
-    dismiss.after(card)
-    dismiss.querySelector('button').onclick = () => dialog.close()
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return
-      const box = dialog.getBoundingClientRect()
-      if (event.clientX < box.left || event.clientX >= box.right ||
-          event.clientY < box.top || event.clientY >= box.bottom) dialog.close()
-    })
-    dialog.addEventListener('close', () => {
-      document.getElementById('leafHome').append(card)
-      scrollBelowHeader(document.querySelector('#pick .sightIntro'))
-    }, {once:true})
-    dialog.showModal()
-  }, {once:true})
   initTheme();
   if(new URLSearchParams(location.search).has("presenter")) document.body.classList.add("presenter");
   buildPick();

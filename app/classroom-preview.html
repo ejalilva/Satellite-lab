@@ -390,6 +390,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <li><button data-go="5"><i></i><span>Sensors</span><em>2 min</em></button></li>
         <li><button data-go="6"><i></i><span>Careers</span><em>10 min</em></button></li>
       <li><button data-go="7"><i></i><span>Saved maps</span></button></li>
+        <li><button data-go="8"><i></i><span>Opportunities</span></button></li>
       </ol>
     </nav>
     <button id="themeToggle" type="button" aria-label="Switch color mode">
@@ -903,7 +904,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <a class="btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">Explore today's Earth in NASA Worldview</a>
       <a class="btn" id="siteLink" target="_blank" rel="noopener"></a>
     </div>
-    <div class="nav"><button class="btn go" onclick="setStep(7)">View saved maps →</button></div>
+    <div class="nav"><button class="btn" onclick="setStep(8)">NASA opportunities →</button><button class="btn go" onclick="setStep(7)">View saved maps →</button></div>
   </section>
   <section class="wrap" id="advice" hidden><h1>Saved maps</h1>
 <p id="emptyViews">Use “Save map” during a mission to collect maps here. Your maps stay in this tab until you reload or sign out.</p>
@@ -917,7 +918,50 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 <p class="sign">Ehsan Jalilvand<br><a href="https://ehsanjalilvand.com/">ehsanjalilvand.com</a></p>
 <p class="small">Views are my own and not those of NASA.</p>
 
-    <div class="row"><button class="btn" onclick="setStep(6)">Back to careers</button><button class="btn" onclick="setStep(0)">Return to the lab</button></div>
+    <div class="row"><button class="btn" onclick="setStep(6)">Back to careers</button><button class="btn" onclick="setStep(0)">Return to the lab</button><button class="btn go" onclick="setStep(8)">Opportunities →</button></div>
+  </section>
+  <section class="wrap" id="opportunities" aria-labelledby="opTitle" hidden>
+    <div class="opHead"><div><p class="eyeline">Summer 2027</p>
+    <h1 id="opTitle">Opportunities at NASA</h1></div>
+    <p class="opDeadline">Both applications close<br><strong>March 1, 2027 · 11:59 p.m. EST</strong></p></div>
+    <div class="opGrid">
+      <article>
+        <p class="gc-tag">High school · Greenbelt, MD</p>
+        <h2>Space Club Scholars</h2>
+        <p>Work on a project at NASA Goddard for six weeks and earn a stipend upon completion.</p>
+        <ul>
+          <li>Be <strong>16 when you apply</strong> and in grade 10, 11 or 12. Finish 10th grade before June 28.</li>
+          <li>U.S. citizenship, good academic standing and a 3.0/4.0 unweighted GPA or higher.</li>
+          <li>Live within commuting distance of Goddard (about 50 miles) at your permanent address.</li>
+        </ul>
+        <p class="opNote"><strong>June 28 – August 6</strong> · On site for eight hours each weekday except July 5.</p>
+        <a class="opScan" href="https://www.nasa.gov/goddard/stem/space-club-scholars-program/" target="_blank" rel="noopener">
+          <img loading="lazy" src="media/space-club-qr.png" alt="" width="118" height="118">
+          <span>Projects and how to apply ↗</span>
+        </a>
+      </article>
+      <figure>
+        <a href="media/space-club-2027.pdf" target="_blank" rel="noopener">
+          <img loading="lazy" src="media/space-club-2027.jpg" alt="National Space Club &amp; Foundation High School Scholars Program flyer for summer 2027" width="792" height="1024">
+          <span>Open the 2027 flyer (PDF) ↗</span>
+        </a>
+      </figure>
+      <article>
+        <p class="gc-tag">After high school · NASA centers</p>
+        <h2>OSTEM internships</h2>
+        <p>Join a NASA mentor on a project in science, engineering, communications or another field.</p>
+        <ul>
+          <li>Be <strong>18 or older by the start date</strong>, with U.S. citizenship and a cumulative GPA of at least 3.0/4.0.</li>
+          <li>Study full or part time in an accredited degree or certificate program. Recent graduates may also qualify.</li>
+        </ul>
+        <p class="opNote"><strong>High school senior?</strong> You can apply for the summer right after graduation if you meet the age, citizenship and GPA requirements.</p>
+        <a class="opScan" href="https://www.nasa.gov/learning-resources/internship-programs/" target="_blank" rel="noopener">
+          <img loading="lazy" src="media/ostem-qr.png" alt="" width="118" height="118">
+          <span>Eligibility and internships ↗</span>
+        </a>
+      </article>
+    </div>
+    <div class="nav"><button class="btn" onclick="setStep(7)">← Saved maps</button><button class="btn" onclick="setStep(0)">Return to the lab</button></div>
   </section>
 </main>
 
@@ -2184,6 +2228,7 @@ function setStep(n, quiet){
   if(short&&n>1&&n<6)n=1
   if(n!==1)stopObservation()
   $("#advice").hidden=n!==7
+  $("#opportunities").hidden=n!==8
 
   $("#generalCredits").hidden=(short&&n!==0)||n>=6
   showBrief(n===1 ? S.id : null)
@@ -2641,7 +2686,7 @@ function init(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) $$(".see svg").forEach(v=>{ if(v.pauseAnimations) v.pauseAnimations(); });
   // Deep links work both on first load and when following another invitation in the same tab.
   function openRoute(){
-    const h=/^#(\w+)\/([1-7])(\/vote)?$/.exec(location.hash);
+    const h=/^#(\w+)\/([1-8])(\/vote)?$/.exec(location.hash);
     if(!h){document.body.classList.remove("voteOnly");return setStep(0,true);}
     const id=h[1],step=+h[2];
     if(id==="end"&&step>=6){setStep(step);return;}

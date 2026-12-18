@@ -138,7 +138,7 @@ function viewState(r){return {id:r.actor,name:nameFor(r.actor),vote:r.vote,versi
 
 function activityCheck(evt){
  if(!plainObject(evt)||!validID(evt.id)||!allowedActivity.has(evt.type)||!['start','end','myplace',...Object.keys(classes)].includes(evt.scene)||
-   !Number.isInteger(evt.step)||evt.step<0||evt.step>7||!plainObject(evt.detail)||typeof evt.at!=='string'||!Number.isFinite(Date.parse(evt.at)))fail(400)
+   !Number.isInteger(evt.step)||evt.step<0||evt.step>8||!plainObject(evt.detail)||typeof evt.at!=='string'||!Number.isFinite(Date.parse(evt.at)))fail(400)
  return JSON.stringify(filterActivity(evt.detail))
 }
 export async function handle(request,env,asset,address='local'){
@@ -234,8 +234,8 @@ export async function handle(request,env,asset,address='local'){
    const html=await asset('classroom-preview.html')
    return response(html.replace('/*SESSION_ROLE*/','window.classRole="'+role+'";window.classHost=window.classRole!=="student";'),200,'text/html; charset=utf-8')
  }
- if(get&&(scripts.test(path)||styles.test(path)||media.test(path))){
-   const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',css:'text/css',js:'text/javascript'}[path.split('.').pop()]
+ if(get&&(scripts.test(path)||styles.test(path)||media.test(path)||path==='/media/space-club-2027.pdf')){
+   const mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',webp:'image/webp',css:'text/css',js:'text/javascript'}[path.split('.').pop()]
    const data=await asset(path.slice(1))
    return data?response(data,200,mime):error(404)
  }

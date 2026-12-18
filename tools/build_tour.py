@@ -171,7 +171,7 @@ def classroom():
     s=s.replace("im.src='media/'+file","im.src=tourAsset('media/'+file)")
     s=re.sub(r'''((?:src|href|poster)=")media/'\+(\w+)\+'\.jpg"''',lambda m:m[1]+"'"+''' + tourAsset('media/'+'''+m[2]+'''+'.jpg') + '"''',s)
     s=re.sub(r'((?:src|href|poster)=")(media/[^"]*?\$\{[^"]*)"',lambda m:m[1]+chr(36)+"{tourAsset("+chr(96)+m[2]+chr(96)+")}"+chr(34),s)
-    s=re.sub(r'''(?<=["'(])(?:photos|media)/[\w.-]+\.(?:png|jpe?g|webp|svg|gif|woff2?|avif|mp4|webm|json)(?=["')])''',lambda m:add(m[0]),s)
+    s=re.sub(r'''(?<=["'(])(?:photos|media)/[\w.-]+\.(?:png|jpe?g|webp|svg|gif|woff2?|avif|mp4|webm|pdf|json)(?=["')])''',lambda m:add(m[0]),s)
     dynamic={}
     for folder in ('media','photos','scenes'):
         for f in sorted((LAB/folder).iterdir()):

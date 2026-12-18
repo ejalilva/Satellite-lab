@@ -93,6 +93,20 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
   const students = await Promise.all(Array.from({ length: 50 }, () => login('student')))
   const student = students[0]
 
+  await t.test('students can open the Opportunities flyer and record a visit', async () => {
+    const pdf = new URL('/media/space-club-2027.pdf', base)
+    assert.equal((await fetch(pdf)).status, 401)
+    const headers = {cookie: student}
+    const flyer = await fetch(pdf, {headers})
+    assert.equal(flyer.status, 200)
+    assert.equal(flyer.headers.get('content-type'), 'application/pdf')
+    assert.deepEqual(Buffer.from(await flyer.arrayBuffer()), await readFile(new URL('../media/space-club-2027.pdf', import.meta.url)))
+    assert.equal((await fetch(new URL('/media/unknown.pdf', base), {headers})).status, 404)
+    const visit = {id:id(), type:'step_view', scene:'end', step:8, at:new Date().toISOString(), detail:{}}
+    await request(student, '/api/events', {events:[visit]})
+    await request(student, '/api/events', {events:[{...visit,id:id(),step:9}]}, 400)
+  })
+
   await t.test('host and students see results, only owner can read logs and exports', async () => {
     for (const path of ['/api/log', '/api/export', '/api/labels?scene=farms']) {
       await request(host, path, undefined, 403)

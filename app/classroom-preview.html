@@ -345,6 +345,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 #leafHome,#leafDialog{width:min(94%,760px);margin:auto}
 #leafDialog{padding:clamp(16px,4vw,36px);max-height:90dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px}
 #leafDialog::backdrop{background:rgba(5,12,24,.76)}
+#pick .sight #gcLearn{display:inline-flex;align-items:center}
+@media(max-width:720px){#pick .sight #gcLearn{margin-top:14px}}
 #leafDialog form{margin-top:16px;text-align:right}
 #pick .sight .optics{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
 #orbitTitle+ p{margin:14px 0}
@@ -2580,7 +2582,7 @@ async function gcCompare(){
 }
 function gcInit(){
  $('#together').onclick=()=>setStep(4)
- $('#gcLearn').onclick=()=>$('#catalog').scrollIntoView()
+ $('#gcLearn').onclick=()=>scrollBelowHeader(document.getElementById('catalog'))
 
 
 $("#gcSource").onchange=e=>{GC.source=e.target.value;gcSync(true);};
@@ -2619,6 +2621,13 @@ function initTheme(){
     if(S.step===3 && S.ix && curImg()) drawHist(curImg());
   };
 }
+function scrollBelowHeader(target){
+  const header = document.querySelector('header.top')
+  const offset = Math.ceil(header.getBoundingClientRect().height) + 16
+  target.style.scrollMarginTop = offset + 'px'
+  target.scrollIntoView({block:'start', behavior:'instant'})
+}
+
 function init(){
   document.addEventListener('DOMContentLoaded', () => {
     const dialog = document.getElementById('leafDialog')
@@ -2627,7 +2636,7 @@ function init(){
     dialog.prepend(card)
     dialog.addEventListener('close', () => {
       document.getElementById('leafHome').append(card)
-      document.getElementById('gcScience').scrollIntoView({block:'start'})
+      scrollBelowHeader(document.querySelector('#pick .sightIntro'))
     }, {once:true})
     dialog.showModal()
   }, {once:true})

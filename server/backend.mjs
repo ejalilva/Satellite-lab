@@ -317,7 +317,7 @@ export async function handle(request,env,asset,address='local'){
  if(get){
    const since=Number(u.searchParams.get('since')||0)
    if(!Number.isSafeInteger(since)||since<0)fail(400)
-   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND changed>? AND touched>=? ORDER BY changed ASC LIMIT 128',scene,since,now-month).all()).results
+   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND changed>? AND touched>=? AND changed IN (SELECT DISTINCT changed FROM classroom_state WHERE scene=? AND changed>? AND touched>=? ORDER BY changed LIMIT 128) ORDER BY changed ASC',scene,since,now-month,scene,since,now-month).all()).results
    return json({people:rows.map(viewState),cursor:rows.at(-1)?.changed||since})
  }
  const b=await readJSON(request,1200000)
@@ -336,6 +336,15 @@ export async function handle(request,env,asset,address='local'){
      SELECT ?,?,?,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
      ON CONFLICT(scene,actor) DO UPDATE SET vote=excluded.vote,
        changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scene,actor,b.vote,reqID,now,reqID,scene,type)
+ }else if(b.action==='moderate_labels'){
+   if(role!=='host'&&role!=='owner')return error(403)
+   if(!classes[scene] || !(b.target==='all'||/^[sho][a-f0-9]{20}$/.test(b.target)))return error(400)
+   type='moderate_labels';step=4;detail={target:b.target}
+   update=sql(`UPDATE classroom_state SET labels='[]',version=version+1,changed=${revision}
+     WHERE scene=? AND (?='all' OR actor=?) AND changed<${revision}
+     AND labels IS NOT NULL AND labels!='[]'
+     AND EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)`,
+     reqID,scene,b.target,b.target,reqID,reqID,scene,type)
  }else if(b.action==='labels'){
    const count=checkRuns(b.runs,scene)
    if(!Number.isSafeInteger(b.version)||b.version<0)fail(400)

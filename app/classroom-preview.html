@@ -1886,15 +1886,15 @@ function drawThumb(cv,out){
 function syncCompare(){
   const sc=S.scene, box=$("#learners"), any=Object.keys(S.models).length>0;
   box.hidden=!any; if(!any) return;
-  $$("#kindBtns button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.kind===S.kind)); b.disabled=S.training; });
+  $$("#kindBtns button").forEach(b=>{ b.setAttribute("aria-pressed", String(b.dataset.kind===S.kind)); b.disabled=S.training || (!S.models[b.dataset.kind] && $("#trainBtn").disabled); });
   $("#kindSay").textContent=KINDS[S.kind].say;
   if($("#modelSketch").dataset.kind!==S.kind){
     $("#modelSketch").dataset.kind=S.kind
     explainLearner(S.kind)
   }
-  const full=S.cmp && !S.dirty && Object.keys(KINDS).every(k=>S.models[k]);
-  $("#thumbs").hidden=!full; $("#stressBox").hidden=!full; $("#cmpBtn").hidden=full; $("#cmpBtn").disabled=S.training;
-  ["stFew","stBad","stOff"].forEach(id=>{ $("#"+id).disabled=S.training; });
+  const full=S.cmp && Object.keys(KINDS).every(k=>S.models[k]);
+  $("#thumbs").hidden=!full; $("#stressBox").hidden=!full; $("#cmpBtn").hidden=full && !S.dirty; $("#cmpBtn").disabled=$("#trainBtn").disabled;
+  ["stFew","stBad","stOff"].forEach(id=>{ $("#"+id).disabled=S.training || S.dirty; });
   if(S.training) return;
   if(!full){ $("#cmpSay").textContent = S.dirty ? "Your examples changed. Train again, then compare." : "Train the other two on the same examples and put the three maps side by side."; return; }
   const img=curImg(), set=S.stress ? S.stress.models : S.models, outs={}, changed={}, nv=Math.max(1,img.nv);
@@ -1907,7 +1907,7 @@ function syncCompare(){
     t.querySelector("span").textContent=cap; t.setAttribute("aria-pressed", String(k===S.kind));
   });
   let dis=0; for(let p=0;p<N;p++) if(img.valid[p] && (outs.lin[p]!==outs.rf[p] || outs.lin[p]!==outs.nn[p])) dis++;
-  $("#cmpSay").textContent=`The three disagree on ${Math.round(dis/nv*100)}% of this view. Tap a small map to see it large. The places where they disagree are the ones someone would have to go and check.`;
+  $("#cmpSay").textContent=(S.dirty ? "Last comparison. Labels changed. " : "")+`The three disagree on ${Math.round(dis/nv*100)}% of this view. Tap a small map to see it large. The places where they disagree are the ones someone would have to go and check.`;
   $("#stFew").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="few"));
   $("#stBad").setAttribute("aria-pressed", String(!!S.stress && S.stress.type==="bad"));
   $("#stOff").setAttribute("aria-pressed", String(!S.stress));
@@ -1963,9 +1963,10 @@ function syncModel(){
 
 function pickKind(kind){
   if(S.training || !KINDS[kind]) return;
-  S.kind=kind; S.showPred=true;
   const set=S.stress ? S.stress.models : S.models;
-  if(set[kind] && !S.dirty){ useModel(); syncModel(); } else runTraining();
+  if(!set[kind] && $("#trainBtn").disabled) return;
+  S.kind=kind; S.showPred=true;
+  if(set[kind]){ useModel(); syncModel(); } else runTraining();
 }
 
 /* ---------- step 5: other instruments ---------- */
@@ -2328,7 +2329,7 @@ function setStep(n, quiet){
     if(n===2) syncLens();
     if(n===3){ if(!S.ix) setIndex(S.scene.index); else syncIndex(false); }
     if(n===4){ if(gcActive()) gcSync(!!GC.stale); syncModel(); syncGroups(); }
-    $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive()||GC_NAMES.filter(k=>GC.maps[k]?.size).length<2; if(gcActive())$("#when").hidden=true;
+    $("#gcTiles").hidden=!gcActive()||!GC.grid||!!S.view; $("#gcRoom").hidden=!gcActive();  $("#gcCompareBox").hidden=!gcActive()||(GC_NAMES.filter(k=>GC.maps[k]?.size).length<2 && $("#gcMaps").hidden); if(gcActive())$("#when").hidden=true;
     if(n===5) setEye(S.eye); else { $("#wms").hidden=true; }
     if(!short){setChip(); syncZoom(); render();}
   }
@@ -2485,7 +2486,7 @@ async function preflight(){
 }
 
 function gcMerged(source){return classroomMerge(source)}
-function gcSync(changed){
+function gcSync(changed, labelsChanged=changed){
   if(!GC.maps[GC.who]||!gcActive()||!S.scene._after)return;
   const img=S.scene._after,a=gcMerged("all"),m=GC.source==="all"?a:gcMerged(GC.source);
   GC.stale=false;
@@ -2508,7 +2509,10 @@ function gcSync(changed){
   $("#gcTiles").hidden=!GC.grid||!!S.view;
   if(changed){
     if(different && (S.model || Object.keys(S.models || {}).length)) S.dirty=true;
-    if(!$("#gcMaps").hidden)$("#gcCompareStatus").textContent="Showing the last comparison. Class labels changed since training. Train both models again to update.";
+    if(labelsChanged && !$("#gcMaps").hidden){
+      const status=$("#gcCompareStatus");
+      status.textContent="Labels changed. Train both models again to update. Last comparison · "+status.dataset.summary;
+    }
   }
 const baseline=$("#baseline")
 const contributors=GC_NAMES.filter(k=>GC.maps[k].size)
@@ -2559,7 +2563,7 @@ async function gcCompare(){
     let same=0,total=0;
     for(let p=0;p<N;p++)if(img.valid[p]&&p%SIZE>=384){total++;if(pa[p]===pb[p])same++;}
     $("#gcMaps").hidden=false;
-    status.textContent=KINDS[kind].name+" · "+(equal?"Matched sample sizes. ":"Up to 1,000 samples per class. ")
+    status.textContent=status.dataset.summary=KINDS[kind].name+" · "+(equal?"Matched sample sizes. ":"Up to 1,000 samples per class. ")
       +(skipped.length?"Excluded labels seen in only one sample set — "+skipped.join(", ")+". ":"")
       +(total?Math.round(100*same/total)+"% prediction agreement on the held-out east quarter. ":"No valid holdout pixels. ")
       +"Independent accuracy requires reference labels.";
@@ -2578,11 +2582,11 @@ function gcInit(){
  $('#gcLearn').onclick=()=>scrollBelowHeader(document.getElementById('catalog'))
 
 
-$("#gcSource").onchange=e=>{GC.source=e.target.value;gcSync(true);};
+$("#gcSource").onchange=e=>{GC.source=e.target.value;gcSync(true,false);};
  for(const [id,k] of [["gcRgb","nat"],["gcCir","cir"],["gcSwir","swir"]])$("#"+id).onclick=()=>setLens(k);
  $("#gcGrid").onclick=()=>{GC.grid=!GC.grid;$("#gcTiles").hidden=!GC.grid||!!S.view;};
  $("#gcPoll").onclick=e=>{const b=e.target.closest("[data-vote]");if(b&&GC.maps[GC.who]){gcVote(+b.dataset.vote);}};
- $("#gcReset").onclick=()=>{if(!S.training&&GC.maps[GC.who]&&confirm("Clear your labels for this scene?")){GC.maps[GC.who].clear();gcSave();gcSync(true)}};
+ $("#gcReset").onclick=()=>{if(!S.training&&!GC.resync&&GC.maps[GC.who]&&confirm("Clear your labels for this scene?")){GC.maps[GC.who].clear();gcSave();gcSync(true)}};
  $("#gcExport").hidden=window.classRole!=="owner"; $("#gcExport").onclick=exportLabels;
  $("#gcCompare").onclick=gcCompare;for(const id of ["baseline","gcAlg","gcEqual"])$("#"+id).onchange=()=>{$("#gcMaps").hidden=true;$("#gcCompareStatus").textContent="Settings changed. Train both models again.";};gcPoll();
 }
@@ -2674,7 +2678,7 @@ function init(){
   $("#thumbs").addEventListener("click",e=>{ const b=e.target.closest(".thumb"); if(b) pickKind(b.dataset.kind); });
   $("#cmpBtn").onclick=compareAll;
   $("#stFew").onclick=()=>runStress("few"); $("#stBad").onclick=()=>runStress("bad"); $("#stOff").onclick=()=>runStress(null);
-  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(!GC.maps[GC.who]||!S.scene._after)return; if(GC.maps[GC.who].size&&!confirm('Clear your own labels for this scene?'))return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
+  $("#clearLab").onclick=()=>{ if(S.training) return; if(gcActive()){ if(GC.resync||!GC.maps[GC.who]||!S.scene._after)return; if(GC.maps[GC.who].size&&!confirm('Clear your own labels for this scene?'))return; GC.maps[GC.who].clear(); gcSave(); gcSync(true); return; } resetLabels(); syncModel(); };
   $("#backToFarm").onclick=()=>start("farms",farmReturn?.state.step||1,farmReturn)
   $("#backToET").onclick=()=>start("et",1)
   $("#farmWater").onclick=$("#afterTraining").onclick=()=>start("et",1)
@@ -2699,7 +2703,7 @@ function init(){
     const r=view.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*SIZE), y=Math.floor((e.clientY-r.top)/r.height*SIZE);
     if(x<0||y<0||x>=SIZE||y>=SIZE) return; const p=y*SIZE+x;
     if(S.zoomPick){ zoomAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height); return; }
-    if(S.step===4){ if(S.training||gcActive()&&!GC.maps[GC.who]) return; if(gcActive()&&gcCanonical(p)%SIZE>=384)return; if(S.groups){ S.groups=false; syncGroups(); } GC.drawing=painting=true; try{ view.setPointerCapture(e.pointerId); }catch(_){} paintAt(e,true); render(); }
+    if(S.step===4){ if(S.training||gcActive()&&(!GC.maps[GC.who]||GC.resync)) return; if(gcActive()&&gcCanonical(p)%SIZE>=384)return; if(S.groups){ S.groups=false; syncGroups(); } GC.drawing=painting=true; try{ view.setPointerCapture(e.pointerId); }catch(_){} paintAt(e,true); render(); }
     else if(S.step===2){ if(!img.valid[p]) return; const used=S.pins.map(pn=>pn.c), c=[0,1,2].find(i=>!used.includes(i));
       if(c==null){ const old=S.pins.shift(); S.pins.push({p,c:old.c}); } else S.pins.push({p,c}); drawSpectrum(); render(); }
     else if(S.step===3 && S.ix){ const v=getIndex(img,S.ix.a,S.ix.b)[p]; if(v===v) $("#thrVal").textContent=`${S.ix.thr.toFixed(2)}. The pixel you tapped scores ${v.toFixed(2)}.`; }
@@ -2708,7 +2712,7 @@ function init(){
     else if(S.step===5 && S.eye==="heat" && S.scene._heat){ const d=S.scene._heat.data; if(d[4*p+3]){ const c=dnToC(d[4*p]); $("#eyeRead").textContent=`That spot was about ${Math.round(cToF(c))} °F (${Math.round(c)} °C) when Landsat passed over.`; } }
   });
   view.addEventListener("pointermove",e=>{ if(!painting) return; paintAt(e); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); });
-  const stop=()=>{ if(!painting) return; GC.drawing=painting=false; if(gcActive()){gcSave();gcSync(true);} if(S.model) S.dirty=true; syncModel(); };
+  const stop=()=>{ if(!painting) return; GC.drawing=painting=false; if(gcActive()){gcSave();gcSync(true);return;} if(S.model) S.dirty=true; syncModel(); };
   view.addEventListener("pointerup",stop); view.addEventListener("pointercancel",stop);
 
   let rz=0; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.step===2) drawSpectrum(); if(S.step===0) buildWave(); },150); });

@@ -109,17 +109,22 @@ async function gcVote(vote){
 }
 function gcSave(){
  const id=GC.who
- if(!id||!GC.maps[id]||!gcActive())return
+ if(!id||!GC.maps[id]||!gcActive()||GC.resync)return
  const url=GC.url,serial=session,versions=GC.versions,runs=encodeRuns(GC.maps[id])
  GC.pending++;GC.failure='';reportConnection()
  writing=writing.then(async()=>{
    try{
-     const result=await submit(url,{action:'labels',runs,version:versions[id]||0})
+     // Discard queued snapshots from before a conflicting clear.
+     if(versions[id]===-1)return
+     const version=versions[id]||0
+     const result=await submit(url,{action:'labels',runs,version})
+     if(result.version!==version+1)throw Object.assign(Error('Labels changed'),{status:409})
      versions[id]=result.version
    }catch(e){
+     if(e.status===409)versions[id]=-1
      if(serial===session){
-       GC.failure=e.status===409?'Another tab changed this map. Reload before painting again.':'Labels not confirmed. Make another stroke to retry.'
-       if(e.status===409){GC.failure='Class labels changed. Refreshing the map…';versions[id]=-1;GC.resync=true}
+       GC.resync=e.status===409
+       GC.failure=GC.resync?'Class labels changed. Refreshing the map…':'Labels not confirmed. Make another stroke to retry.'
      }
    }finally{if(serial===session){GC.pending--;reportConnection()}}
  })
@@ -129,7 +134,7 @@ async function joinScene(id){
  const serial=++session
  stream?.close();clearTimeout(refreshTimer)
  GC_NAMES=[]
- Object.assign(GC,{maps:{},names:{},versions:{},votes:{},who:null,drawing:false,source:'all',pending:0,savingVote:false,stale:true,failure:'',disconnected:false})
+ Object.assign(GC,{maps:{},names:{},versions:{},votes:{},who:null,drawing:false,source:'all',pending:0,resync:false,savingVote:false,stale:true,failure:'',disconnected:false})
  $('#baseline').replaceChildren();$('#gcSource').value='all'
  if(!missions[id])return
  showLesson(id)
@@ -147,11 +152,20 @@ async function joinScene(id){
        GC.who=me.id;receive(me,true);joined=true
        updateClass()
      }
-     if(GC.resync&&!GC.pending&&!GC.drawing){cursor=0;GC.resync=false;GC.failure=''}
+     if(GC.resync&&!GC.pending&&!GC.drawing){
+       const me=await classroomAPI(url,join)
+       if(serial!==session)return
+       receive(me,true)
+       GC.resync=false;GC.failure=''
+       updateClass()
+     }
      const patch=await classroomAPI(url+'&since='+cursor)
      if(serial!==session)return
      let changed=false
-     for(const person of patch.people)changed=receive(person)||changed
+     for(const person of patch.people){
+       if(GC.resync&&person.id===GC.who)continue
+       changed=receive(person)||changed
+     }
      // Re-read any updates deferred while a stroke was in progress.
      if(!GC.pending&&!GC.drawing)cursor=patch.cursor
      if(patch.people.length)updateClass(changed)

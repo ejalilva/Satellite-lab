@@ -176,6 +176,36 @@ test('classroom on an isolated loopback server', { timeout: 30000 }, async t => 
     assert.equal(count('logout'), 1)
   })
 
+  await t.test('presenters clear one or all contributors without erasing votes or other scenes', async () => {
+    const scene = '/class?scene=fire'
+    const paint = (cookie, version = 0) => request(cookie, scene,
+      {action:'labels', id:id(), version, runs:[[128,3,1]]})
+    await request(students[1], scene, {action:'vote', id:id(), vote:1})
+    const a = await paint(students[1])
+    const b = await paint(students[2])
+    const clear = {action:'moderate_labels', id:id(), target:a.id}
+    await request(students[2], scene, clear, 403)
+    await request(host, scene, {...clear, target:[a.id]}, 400)
+    await request(host, '/class?scene=leaf', {...clear, target:'all'}, 400)
+    const {cursor} = await request(host, scene)
+    await request(host, scene, clear)
+    const delta = await request(host, scene+'&since='+cursor)
+    assert.deepEqual(delta.people, [{...a, runs:[], version:2}])
+    await request(students[1], scene, {action:'labels', id:id(), version:1, runs:a.runs}, 409)
+    const repainted = await paint(students[1], 2)
+    await request(host, scene, clear)
+    await request(host, scene, {...clear, target:'all'})
+    const before = await request(owner, scene)
+    assert.deepEqual(before.people, [b, repainted])
+    await request(owner, scene, {...clear, id:id(), target:'all'})
+    const after = await request(host, scene+'&since='+before.cursor)
+    assert.equal(after.people.length, 2)
+    for (const person of [b, repainted]) {
+      assert.deepEqual(after.people.find(p=>p.id===person.id), {...person, runs:[], version:person.version+1})
+    }
+    assert.deepEqual((await request(host, farms)).people.find(p=>p.runs.length).runs, labels.runs)
+  })
+
   const passes = '/api/passes'
   const revoke = passes + '/revoke'
   const issue = oneUse => request(owner, passes, { minutes: 60, oneUse })

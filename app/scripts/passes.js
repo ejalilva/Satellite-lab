@@ -50,8 +50,9 @@
         </select>
         <button type="button" class="btn sm" id="mapCopy">Copy link</button>
       </div>
-      <input readonly id="mapInvite" aria-label="Map link without password">
-      <p>Everyone with a code shares the same maps.</p>
+      <input readonly id="mapInvite" aria-label="Satellite Lab link without password">
+      <div id="inviteQR" style="display:block;width:min(100%,240px);margin:12px auto"></div>
+      <p>Scan or open the link, then enter the four-digit code.</p>
     </section>
     <p role="status"></p>
     <details><summary>Manage codes</summary><p>Sessions last up to 12 hours. Revoke a code to end access immediately.</p><header><button id="passRefresh" class="btn sm">Refresh</button></header>
@@ -134,7 +135,19 @@
   }
   const mapLink=find('#mapInvite'), mission=find('#mapMission'), copyMap=find('#mapCopy')
   function updateLink(){
-    mapLink.value=new URL(mission.value?'/#'+mission.value+'/4':'/',location.origin).href
+    mapLink.value=(window.rehearsalOrigin||location.origin).replace(/\/$/,'')+'/' + (mission.value?'#'+mission.value+'/4':'')
+    const holder=find('#inviteQR')
+    holder.replaceChildren()
+    if(typeof qrcode==='function'){
+      const qr=qrcode(0,'M')
+      qr.addData(mapLink.value)
+      qr.make()
+      holder.innerHTML=qr.createSvgTag(7,28)
+      const svg=holder.querySelector('svg')
+      svg.style.cssText='display:block;width:100%;height:auto;background:white'
+      svg.setAttribute('role','img')
+      svg.setAttribute('aria-label','Scan to open Satellite Lab')
+    }
     copyMap.textContent='Copy link'
   }
   mission.onchange=updateLink
@@ -152,7 +165,7 @@
   find('#passRefresh').onclick=()=>run()
   dialog.onclose=()=>{generation++;busy=false;forget();find('ul').replaceChildren()}
   open.onclick=()=>{
-    mission.value=typeof S!=='undefined'&&['farms','flood','fire'].includes(S.id)?S.id:''
+    mission.value=''
     updateLink();dialog.showModal();run()
   }
 })()

@@ -201,7 +201,7 @@ function showLesson(id){
    $('#evidence').prepend(next)
  }
  if(lessonPairs[id] && id!=='farms')$('#comparePixels').onclick=compareLessonPixels
- codeFor($('#joinPoll'),id,1);if(!m.focus)codeFor($('#joinLabels'),id,4)
+ $('#joinPoll').style.display='none';if(!m.focus)codeFor($('#joinLabels'),id,4)
  gcPoll()
  if(id==='gravity')mountGravityDemo($('#gravityDemo'))
  if(id==='trees'){

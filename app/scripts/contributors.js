@@ -159,6 +159,16 @@ const contributionReview=(()=>{
     rows.innerHTML=people.map(id=>'<div class="gc-progress-line"><span>'+esc(GC.names[id])+
       (id===GC.who&&!window.standalonePreview?' (you)':'')+'</span><div class="gc-track"><i style="width:'+
       (100*GC.maps[id].size/max)+'%"></i></div><span>'+fmt(GC.maps[id].size)+'</span></div>').join('')
+    if(window.classHost)people.forEach((id,i)=>{
+      const clear=document.createElement('button')
+      clear.type='button'
+      clear.className='btn sm'
+      clear.textContent='Clear'
+      clear.setAttribute('aria-label','Clear labels from '+GC.names[id])
+      clear.onclick=()=>moderateLabels(id)
+      rows.children[i].style.gridTemplateColumns='minmax(0,1fr) 1fr auto auto'
+      rows.children[i].append(clear)
+    })
   }
   return {render,reset}
 })()

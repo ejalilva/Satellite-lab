@@ -941,10 +941,18 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         </a>
       </article>
       <figure>
-        <a href="media/space-club-2027.pdf" target="_blank" rel="noopener">
+        <button type="button" class="flyerPreview" aria-haspopup="dialog" onclick="document.getElementById('flyerDialog').showModal()">
           <img loading="lazy" src="media/space-club-2027.jpg" alt="National Space Club &amp; Foundation High School Scholars Program flyer for summer 2027" width="792" height="1024">
-          <span>Open the 2027 flyer (PDF) ↗</span>
-        </a>
+          <span>View 2027 flyer</span>
+        </button>
+        <a href="media/space-club-2027.pdf" download="Space-Club-Flyer-2027.pdf">Download PDF</a>
+        <dialog id="flyerDialog" aria-label="2027 Space Club Scholars flyer">
+          <div class="flyerBar">
+            <a href="media/space-club-2027.pdf" download="Space-Club-Flyer-2027.pdf">Download PDF</a>
+            <button class="btn sm" type="button" autofocus onclick="this.closest('dialog').close()">Close ✕</button>
+          </div>
+          <img loading="lazy" src="media/space-club-2027.jpg" width="792" height="1024" alt="2027 Space Club Scholars flyer. Apply by March 1 using the projects link in Satellite Lab.">
+        </dialog>
       </figure>
       <article>
         <p class="gc-tag">After high school · NASA centers</p>

@@ -23,7 +23,7 @@
   // Set the palette before first paint, including in the offline tour.
   var theme;
   try { theme=localStorage.getItem("satellite-lab-theme"); } catch {}
-  if(theme!=="light" && theme!=="dark") theme=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+  if(theme!=="light") theme="dark";
   document.documentElement.dataset.theme=theme;
   FONTS[look].forEach(function(f){ var l=document.createElement("link"); l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap"; document.head.appendChild(l); });

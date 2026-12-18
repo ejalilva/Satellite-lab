@@ -654,7 +654,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       <article data-step="2" hidden>
         <p class="kick">Seeing beyond the visible</p>
         <h2 id="lensTitle">Change the lens</h2>
-        <div id="farmLight" hidden><p>A and C both look green. Switch to <b>Color infrared</b>. Which turns brighter red? Compare their near-infrared (NIR) and red reflectance below. Green leaves absorb red light and scatter near infrared.</p>
+        <div id="farmLight" hidden><p>A and C both look green. Which field looks like it has denser vegetation? Switch to <b>Color infrared</b>. Which appears brighter red? Check the near-infrared (NIR) and red signals below.</p>
         <button class="btn sm" id="resetFields" onclick="compareLessonPixels()">Restore A, B and C</button></div>
         <p>Sentinel-2 records thirteen colors of light, most of them invisible. This page loads nine. Your screen shows three at a time, so choose which.</p>
         <div class="row" id="lensBtns"></div>
@@ -699,7 +699,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <div id="farmScores" class="box" hidden>
           <h3>Compare three pixels</h3>
           <div id="fieldScores"></div>
-          <p class="small">Start at 0.60. Select “Your map” and move the slider. Can you keep the green fields and leave out the grass?</p>
+          <p class="small">Can one cutoff pick out green crops and leave out grass? Select “Your map” and start at 0.60. Move the slider. What do you gain or lose?</p>
         </div>
         <div class="row" id="idxBtns"></div>
         <div class="formula">
@@ -739,15 +739,17 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
           <p class="small" id="thresholdTotal"></p><p class="small" id="thresholdStatus" role="status"></p>
           <details><summary>Where could your rule go wrong?</summary><p id="thresholdDiscussion"></p></details>
         </section>
-        <button type="button" class="btn sm" id="farmWater">Same green, different water use? · OpenET →</button>
+        <button type="button" class="btn sm" id="farmWater">Do equally green fields use the same amount of water? · OpenET →</button>
         <p class="pnote">Let them move the line and disagree about where it belongs. That disagreement is why the next step exists.</p>
       </article>
 
       <article data-step="4" hidden>
         <p class="kick">Machine learning</p>
         <h2>Train AI</h2>
-        <div id="farmAI" hidden><p>Can a computer learn from your examples? Label green crops, water, towns and dry ground. The model uses nine bands to map land cover.</p>
-        <p class="ask">After training, check the rightmost quarter. Find a mistake and add better examples on the left. Can you improve the map?</p></div>
+        <div id="farmAI" hidden><h3>What if a crop and a patch of grass both score 0.65?</h3>
+        <p>Your NDVI rule already works automatically. Whatever cutoff you choose, it puts both pixels on the same side. Can a model learn to tell them apart using all nine bands?</p>
+        <p>Label examples of each land cover type. Include green grass and green crops so the model can learn from both.</p>
+        <p class="ask">Check the rightmost quarter. Where did the model confuse grass and crops? Add examples on the left and train again. Did it improve?</p></div>
 <div class="box" id="trainingTools">
           <h3>Teach with examples</h3>
           <ol class="todo">
@@ -1040,10 +1042,10 @@ const SCENES = {
     thermal:{item:"LC08_L2SP_032031_20260705_02_T1", date:"2026-07-05"},
     look:"Farms around Ogallala, Nebraska, in July. Lake McConaughy is at the top, the town sits below it, and grassy dunes lie to the north. A circular field tells us a sprinkler can reach it. Can we tell if it ran this week?",
     ask:"Find the lake, the town, the grassland and the fields. Which fields look likely to be irrigated? Can one image establish the timing?",
-    lens:"cir", lensHint:"Try Color infrared. Green leaves show up red, dry grass looks dull and the lake goes dark.",
+    lens:"cir", lensHint:"The red channel now shows near-infrared light. Green leaves reflect much of it and absorb red light.",
     index:"ndvi", thr:0.6, measure:"NDVI turns the contrast between near infrared and red into a score from −1 to 1. Higher values usually mean more green vegetation. Rainfed crops can score high too.",
     classes:["Green crops","Water","Town and roads","Grass and dry fields"],
-    teachHint:"Green crops can be irrigated or rainfed. What could rainfall records and images from a dry spell tell you about these fields?",
+    teachHint:"Our map shows land cover. Was it rain or irrigation that kept the crops green? What would you check during a dry spell?",
 
     heat:"The lake is coolest, and watered fields run cooler than dry ones, because evaporating water carries heat away. Cooling is a clue; quantifying evapotranspiration requires more data and modeling.",
     radarSay:"Tall wet crops and bare soil echo differently, day or night. The calm lake looks black.",
@@ -2269,7 +2271,7 @@ function setStep(n, quiet){
   $("#fieldVote").hidden=!farm
   $("#farmWater").hidden=$("#afterTraining").hidden=!farm
   $("#farmLight").hidden=$("#farmAI").hidden=!farm
-  $("#lensTitle").textContent=farm?'What can the satellite see?':'Change the lens'
+  $("#lensTitle").textContent=farm?'Can infrared help us tell A and C apart?':'Change the lens'
   if(farm && n===4){
     S.lens="nat"; S.single=null; S.rgb=LENSES.nat.rgb.slice()
   }
@@ -2306,7 +2308,7 @@ function setStep(n, quiet){
   document.body.dataset.route = n===0?'home':n>=6?'end':short?'observation':'optical'
   document.body.dataset.step = n
   $("#measureDemo").open=false
-  if(n===3)$("#measureTitle").textContent=({fire:"Where did the forest change?",flood:"Where does the water end?",myplace:"What grows near you?"})[S.id]||"How green is that field?"
+  if(n===3)$("#measureTitle").textContent=({fire:"Where did the forest change?",flood:"Where does the water end?",myplace:"What grows near you?"})[S.id]||(farm?"Can we put a number on how green a field is?":"How green is that field?")
 
   if(gcActive()){
     if(S.which!=="after")S.pins=[];
@@ -2324,7 +2326,7 @@ function setStep(n, quiet){
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
-    $("#next").textContent=farm&&n===1?"Compare a third field →":farm&&n===2?"How green is green? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Choose another mission" : "Back";
+    $("#next").textContent=farm&&n===1?"Compare a third field →":farm&&n===2?"Measure greenness →":farm&&n===3?"Can we improve on one cutoff? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Choose another mission" : "Back";
     $("#when").hidden = !S.scene.before || n===5;
     hideFail();
     if(n===2) syncLens();

@@ -347,6 +347,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 #leafDialog::backdrop{background:rgba(5,12,24,.76)}
 #pick .sight #gcLearn{display:inline-flex;align-items:center}
 @media(max-width:720px){#pick .sight #gcLearn{margin-top:14px}}
+#leafDialog .pollDismiss{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;pointer-events:none}
+#leafDialog .pollDismiss button{pointer-events:auto;width:44px;height:44px;background:var(--card);color:var(--ink);font-size:26px;padding:0}
 #leafDialog form{margin-top:16px;text-align:right}
 #pick .sight .optics{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
 #orbitTitle+ p{margin:14px 0}
@@ -424,6 +426,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
       </section>
     </div>
     <dialog id="leafDialog" aria-labelledby="leafQuestion">
+      <div class="pollDismiss"><button class="btn" type="button" aria-label="Close poll">×</button></div>
       <form method="dialog"><button class="btn go">Continue to color vision ↓</button></form>
     </dialog>
     <section class="sight" aria-labelledby="gcScience">
@@ -2633,7 +2636,15 @@ function init(){
     const dialog = document.getElementById('leafDialog')
     const card = document.getElementById('leafCard')
     if (!dialog.showModal || !card.getClientRects().length || document.querySelector('dialog[open]')) return
-    dialog.prepend(card)
+    const dismiss = dialog.querySelector('.pollDismiss')
+    dismiss.after(card)
+    dismiss.querySelector('button').onclick = () => dialog.close()
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return
+      const box = dialog.getBoundingClientRect()
+      if (event.clientX < box.left || event.clientX >= box.right ||
+          event.clientY < box.top || event.clientY >= box.bottom) dialog.close()
+    })
     dialog.addEventListener('close', () => {
       document.getElementById('leafHome').append(card)
       scrollBelowHeader(document.querySelector('#pick .sightIntro'))

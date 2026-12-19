@@ -128,7 +128,7 @@ window.renderClassPoll = (() => {
     p.message=''
     draw(p)
     try {
-      const result=await submit(url(p),{action,vote:value,revision:p.data.revision,room:p.data.room})
+      const result=await submit(url(p),{action,vote:value,scale:p.lesson.position!=null?1000:undefined,revision:p.data.revision,room:p.data.room})
       if (token===p.token) {
         accept(p,result)
         if (window.classHost) window.dispatchEvent(new Event('lab-change-poll'))

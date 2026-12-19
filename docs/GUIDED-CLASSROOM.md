@@ -27,12 +27,16 @@ The Node classroom supports one live lesson at a time. All signed-in classroom p
 
 ## Where on the spectrum?
 
-Start the guided class before students join. From the opening poll, choose **Start spectrum game** on the console. You can also start it beside the wavelength slider on the projector. Outside a guided class, **Play the spectrum game** offers individual practice without submitting votes.
+Use one continuous wave for the whole game. Wavelength decreases from left to right on a laptop and from top to bottom on a phone. The seven regions are enlarged for easy placement. Scoring uses the region, so students can pick any spot inside it. [Microwaves are short radio waves](https://science.nasa.gov/ems/06_microwaves/). Here **Radio** covers longer radio waves, like FM. The phone question specifies a 3.8 GHz connection because phones use several bands.
 
-1. Ask “How many kinds of waves have you used just to answer a poll?” Start with the phone screen, then keep the same phone and ask how the vote reaches the router.
-2. Give everyone time to choose a band. Only the presenter console shows the distribution during voting. Use **Close & discuss** and a second vote when the room splits, or **Close & reveal** for a quick answer. Each dot shows one final vote for this question. The band widths are schematic.
-3. Use **Next question** to move the class together. Pause after the remote and warm skin. Ask why a camera for one might miss the other. For a short version, jump to **Soil moisture** in the activity list after those first four examples. The other examples cover a 5G call, reheating food and sunburn.
-4. Choose **Show recap** for all eight examples, including any you skipped. **Explore wavelengths** brings back the original slider. Ask which invisible signals an animal might sense, then continue to the bee and pit viper.
+**Individual practice.** Choose **Play the spectrum game** beside the wavelength slider outside a guided class. Drag an icon onto the wave or select one and tap the wave. With the wave focused, use the arrow keys or press 1 through 7. Move any icon to revise a guess. **Check placements** scores only the objects placed so far. Select one for an explanation, or switch between **Show answers** and **My placements**. Practice stays on this device and ends when you leave the board.
+
+**With the class**
+
+1. Start a guided class and choose **Start spectrum game** from the opening poll on the console or beside the wavelength slider on the projector. The class sees one icon at a time. Ask where the phone signal belongs, then try the remote and oven. When you reach the screen, ask how the same phone can use two different parts of the spectrum.
+2. While voting is open, students can move their own icon. Only the presenter console shows the distribution. Choose **Close & discuss** and open a second vote, or **Close & reveal** to show the answer. Each dot on the wave represents one final placement in the current round. A missed guess stays visible next to the correct example on that student's screen.
+3. Choose **Next question** to continue. For a short game, jump to **Soil moisture** in the activity list. Ask what a microwave oven, a phone and NASA’s SMAP satellite have in common.
+4. Choose **Show recap** after soil moisture to see all 11 examples, including any you skipped. Select an icon for its explanation. **Explore wavelengths** brings back the original slider.
 
 Returning to an earlier question restores its votes. Choose **New poll** to replay it. Students can always use **Rejoin class**. Wait for the new question title before using controls on a second device.
 

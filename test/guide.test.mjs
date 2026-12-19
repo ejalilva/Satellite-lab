@@ -209,32 +209,48 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
     const screen = '/api/rounds?scene=waveScreen'
     const remote = '/api/rounds?scene=waveRemote'
     const { room } = await moveTo(intro('waveScreen'))
-    const cmd = (action, vote, revision = 0) => ({ id: id(), action, room, revision, vote })
+    const cmd = (action, vote, revision = 0) => ({ id: id(), action, room, revision, vote, scale:1000 })
+    // Existing classrooms can have results from the old five-button version.
+    const db = new DatabaseSync(join(dir, 'lab.sqlite'))
+    try {
+      db.prepare("INSERT INTO poll_rounds VALUES(?, 'waveScreen', 1, 1, 'revealed', 1, ?)").run(room, Date.now())
+      db.prepare("INSERT INTO poll_choices VALUES(?, 'waveScreen', 1, 1, 'old', 4, ?)").run(room, Date.now())
+    } finally { db.close() }
+    assert.deepEqual((await request(student, screen)).totals, [0])
     await request(student, '/api/rounds?scene=recap', undefined, 400)
-    await request(student, screen, cmd('vote', 5), 400)
+    await request(student, screen, { ...cmd('vote', 3), scale:undefined }, 400)
+    await request(student, screen, { ...cmd('vote', 3), scale:100 }, 400)
+    for (const value of [-1, 1001, 2.5, null, '17']) await request(student, screen, cmd('vote', value), 400)
     await request(student, remote, cmd('vote', 1), 409)
     await request(host, remote, cmd('reveal'), 409)
-    await request(student, screen, cmd('vote', 2))
-    const edited = await request(student, screen, cmd('vote', 4))
-    assert.equal(edited.choice, 4)
+    const original = cmd('vote', 0)
+    assert.equal((await request(student, screen, original)).choice, 0)
+    const edited = await request(student, screen, cmd('vote', 1000))
+    assert.equal(edited.choice, 1000)
+    assert.equal((await request(student, screen, original)).choice, 1000)
     assert.equal(edited.counts, undefined)
+    assert.equal(edited.positions, undefined)
     assert.deepEqual(edited.totals, [1])
     assert.equal((await request(host, screen)).counts, undefined)
+    assert.equal((await request(host, screen)).positions, undefined)
     await request(student, screen + '&private=1', undefined, 403)
-    assert.deepEqual((await request(host, screen + '&private=1')).counts, [[0, 0, 0, 0, 1]])
+    const privateView = await request(host, screen + '&private=1')
+    assert.deepEqual(privateView.counts, [[0, 0, 0, 0, 0, 0, 1]])
+    assert.deepEqual(privateView.positions, [[1000]])
     await moveTo(intro('waveRemote'))
     await request(student, screen, cmd('vote', 1), 409)
     await request(host, screen, cmd('reset'), 409)
     assert.deepEqual((await request(student, remote)).totals, [0])
     await request(student, remote, cmd('vote', 1))
     await request(host, remote, cmd('reveal'))
-    assert.deepEqual((await request(student, remote)).counts, [[0, 1, 0, 0, 0]])
+    assert.deepEqual((await request(student, remote)).counts, [[1, 0, 0, 0, 0, 0, 0]])
+    assert.deepEqual((await request(student, remote)).positions, [[1]])
     assert.equal((await request(student, screen)).counts, undefined)
     await moveTo(intro('waveScreen'))
-    assert.equal((await request(student, screen)).choice, 4)
+    assert.equal((await request(student, screen)).choice, 1000)
     const events = (await request(owner, '/api/export')).filter(e => e.type === 'vote')
-    assert.deepEqual(events.map(e => [e.scene, e.step, e.detail.option]),
-      [['waveScreen', 0, 2], ['waveScreen', 0, 4], ['waveRemote', 0, 1]])
+    assert.deepEqual(events.map(e => [e.scene, e.step, e.detail.option, e.detail.position, e.detail.scale]),
+      [['waveScreen', 0, 0, 0, 1000], ['waveScreen', 0, 6, 1000, 1000], ['waveRemote', 0, 0, 1, 1000]])
     const ended = await request(host, guide, at(await request(host), { action: 'end' }))
     await request(host, guide, at(ended, { ...start, target: intro('waveRemote') }))
     const fresh = await request(student, remote)
@@ -244,9 +260,37 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
     await request(student, remote, cmd('vote', 0), 409)
   })
 
+  await t.test('discussion keeps placements private and revoting preserves each round separately', async () => {
+    const { room } = await moveTo(intro('waveRemote'))
+    const poll = '/api/rounds?scene=waveRemote'
+    const cmd = (action, revision, vote) => ({ id:id(), room, action, revision, vote, scale:1000 })
+    await request(student, poll, cmd('vote', 0, 987))
+    await request(students[1], poll, cmd('vote', 0, 24))
+    const discussion = await request(host, poll, cmd('close', 0))
+    assert.equal(discussion.positions, undefined)
+    await request(student, poll, cmd('vote', 1, 987), 409)
+    await request(host, poll, cmd('revote', 1))
+    assert.equal((await request(student, poll)).choice, null)
+    for (const person of students.slice(0, 2)) {
+      const vote = await request(person, poll, cmd('vote', 2, 481))
+      assert.equal(vote.positions, undefined)
+    }
+    const result = await request(host, poll, cmd('reveal', 2))
+    assert.deepEqual(result.positions, [[24, 987], [481, 481]])
+    assert.deepEqual(result.totals, [2, 2])
+    await request(host, poll, cmd('reset', 3))
+    const fresh = await request(host, poll+'&private=1')
+    assert.deepEqual(fresh.positions, [[]])
+    assert.deepEqual(fresh.totals, [0])
+  })
+
   await t.test('a class of 36 can vote on every spectrum question in sequence', async () => {
     const { questions, bands } = spectrumData
     assert.equal(new Set(questions.map(q=>q.id)).size, questions.length)
+    const placements = students.map((_, i) => Math.round(1000 * i / (students.length - 1)))
+    const expected = Array(bands.length).fill(0)
+    for (const position of placements) expected[spectrumData.bandAt(position)]++
+    assert.ok(expected.every(n=>n>0))
     for (const question of questions) {
       const { room } = await moveTo(intro(question.id))
       const poll = '/api/rounds?scene=' + question.id
@@ -254,12 +298,15 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
       const fresh = await request(student, poll)
       assert.deepEqual(fresh.totals, [0])
       const votes = await Promise.all(students.map((cookie, i) => request(cookie, poll, {
-        action:'vote', vote:i % bands.length, room, revision:0, id:id()
+        action:'vote', vote:placements[i], scale:1000, room, revision:fresh.revision, id:id()
       })))
-      assert.ok(votes.every(v=>!v.counts))
-      const shared = await request(host, poll, { action:'reveal', room, revision:0, id:id() })
-      assert.deepEqual(shared.counts, [[8,7,7,7,7]])
-      assert.deepEqual((await request(student, poll)).counts, shared.counts)
+      assert.ok(votes.every((v,i)=>!v.counts && !v.positions && v.choice===placements[i]))
+      const shared = await request(host, poll, { action:'reveal', room, revision:fresh.revision, id:id() })
+      assert.deepEqual(shared.counts, [expected])
+      assert.deepEqual(shared.positions, [placements])
+      const publicResults = await request(student, poll)
+      assert.deepEqual(publicResults.counts, shared.counts)
+      assert.deepEqual(publicResults.positions, shared.positions)
     }
   })
 })

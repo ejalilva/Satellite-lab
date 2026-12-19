@@ -9,7 +9,6 @@ function gcPaint(p,c){const m=GC.maps[GC.who];if(c<0)m.delete(p);else m.set(p,c)
 function statusText(msg){for(const el of $$('.connection'))el.textContent=msg}
 function gcPoll(){
  window.renderClassPoll()
- for(const button of $$('#gcPoll [data-vote]'))button.disabled=!!GC.savingVote||!GC.who
 }
 function encodeRuns(map){
  const runs=[]
@@ -107,28 +106,111 @@ async function gcVote(vote){
    if(serial===session)GC.failure='Vote unconfirmed. Check your connection and vote again.'
  }finally{if(serial===session){GC.savingVote=false;gcPoll();reportConnection()}}
 }
-function gcSave(){
- const id=GC.who
- if(!id||!GC.maps[id]||!gcActive()||GC.resync)return
- const url=GC.url,serial=session,versions=GC.versions,runs=encodeRuns(GC.maps[id])
- GC.pending++;GC.failure='';reportConnection()
- writing=writing.then(async()=>{
-   try{
-     // Discard queued snapshots from before a conflicting clear.
-     if(versions[id]===-1)return
-     const version=versions[id]||0
-     const result=await submit(url,{action:'labels',runs,version})
-     if(result.version!==version+1)throw Object.assign(Error('Labels changed'),{status:409})
-     versions[id]=result.version
-   }catch(e){
-     if(e.status===409)versions[id]=-1
-     if(serial===session){
-       GC.resync=e.status===409
-       GC.failure=GC.resync?'Class labels changed. Refreshing the map…':'Labels not confirmed. Make another stroke to retry.'
-     }
-   }finally{if(serial===session){GC.pending--;reportConnection()}}
- })
+// Keep the exact in-flight request for safe retries and at most one newer
+// full snapshot per map. Each tab has its own outbox, including across reloads.
+const mapDrafts=new Map()
+const draftKey=(scene,actor,room)=>['satlab.labels',room,actor,scene].join('/')
+const mapRoom=()=>window.labRoom||'default'
+const mapURL=(scene,room)=>'/class?scene='+encodeURIComponent(scene)+'&room='+encodeURIComponent(room)
+const sceneReady=new Promise(resolve=>{
+ if(document.readyState!=='loading')resolve()
+ else document.addEventListener('DOMContentLoaded',()=>resolve(),{once:true})
+}).then(()=>window.labRoomReady)
+function storeDraft(d){
+ try{
+   sessionStorage.setItem(d.key,JSON.stringify({request:d.request,next:d.next,at:Date.now()}))
+   d.stored=true
+ }catch{d.stored=false}
 }
+function findDraft(scene,actor,room){
+ const key=draftKey(scene,actor,room)
+ if(mapDrafts.has(key))return mapDrafts.get(key)
+ try{
+   const item=sessionStorage.getItem(key)
+   if(!item)return
+   const {request,next,at}=JSON.parse(item)
+   if(request.actor!==actor||request.room!==room||request.action!=='labels'||Date.now()-at>12*3600000){
+     sessionStorage.removeItem(key)
+     return
+   }
+   const d={key,scene,request,next,stored:true}
+   mapDrafts.set(key,d)
+   return d
+ }catch{}
+}
+function currentDraft(d){
+ return GC.who===d.request.actor&&S.id===d.scene&&GC.room===d.request.room&&GC.room===mapRoom()
+}
+function sendDraft(d){
+ if(!d||d.sending||mapDrafts.get(d.key)!==d||d.request.room!==mapRoom())return
+ clearTimeout(d.timer)
+ d.sending=true
+ const operation=(async()=>{
+   try{
+     while(d.request.room===mapRoom()){
+       const req=d.request
+       const result=await classroomAPI(mapURL(d.scene,req.room),req)
+       // A host clear or a newer write can supersede a successful but unacknowledged request.
+       if(result.id!==req.actor||result.version!==req.version+1)throw Object.assign(Error('Labels changed'),{status:409})
+       if(currentDraft(d))GC.versions[req.actor]=result.version
+       if(!d.next)break
+       d.request={...req,id:actionID(),runs:d.next,version:result.version}
+       d.next=null
+       storeDraft(d)
+     }
+     if(d.request.room!==mapRoom())return
+     if(currentDraft(d)){GC.pending=0;GC.failure=''}
+   }catch(e){
+     if(!e.status||e.status>=500||e.status===408||e.status===429){
+       if(currentDraft(d))GC.failure=d.stored?'Labels saved in this tab · retrying…':'Keep this tab open · retrying labels…'
+       d.delay=Math.min((d.delay||600)*2,15000)
+       d.timer=setTimeout(()=>sendDraft(d),d.delay)
+       return
+     }
+     // Rejected drafts must never be rebased onto a later instructor clear.
+     if(currentDraft(d)){
+       GC.pending=0;GC.resync=true
+       GC.failure=e.status===409?'Class labels changed. Refreshing the map…':'Labels rejected. Reloading the saved map…'
+     }
+   }finally{
+     d.sending=false
+     if(currentDraft(d))reportConnection()
+   }
+   mapDrafts.delete(d.key)
+   try{sessionStorage.removeItem(d.key)}catch{}
+ })()
+ writing=Promise.all([writing,operation]).then(()=>{})
+}
+function gcSave(){
+ const actor=GC.who,scene=S.id,room=GC.room
+ if(!actor||!GC.maps[actor]||!gcActive()||GC.resync||room!==mapRoom())return
+ const runs=encodeRuns(GC.maps[actor])
+ let d=findDraft(scene,actor,room)
+ if(d)d.next=runs
+ else{
+   const request={id:actionID(),action:'labels',actor,room,runs,version:GC.versions[actor]||0,clearSeq:GC.clearSeq}
+   d={key:draftKey(scene,actor,room),scene,request}
+   mapDrafts.set(d.key,d)
+ }
+ storeDraft(d)
+ GC.pending=1;GC.failure='';reportConnection()
+ sendDraft(d)
+}
+function resumeDrafts(actor,room){
+ if(!actor||room!==mapRoom())return
+ for(const scene of ['farms','fire','flood'])sendDraft(findDraft(scene,actor,room))
+}
+window.addEventListener('online',()=>resumeDrafts(GC.who,mapRoom()))
+window.addEventListener('pagehide',()=>{if(GC.drawing)gcSave()})
+// Restore outstanding requests even if a refreshed lesson now opens on a different step.
+sceneReady.then(async()=>{
+ try{
+   if(Object.keys(sessionStorage).some(k=>k.startsWith('satlab.labels/'))){
+     const me=await classroomAPI('/api/me')
+     resumeDrafts(me.id,mapRoom())
+   }
+ }catch{} // Joining a map will also resume that actor's pending saves.
+})
 async function joinScene(id){
  contributionReview.reset()
  const serial=++session
@@ -139,7 +221,10 @@ async function joinScene(id){
  if(!missions[id])return
  showLesson(id)
  statusText('Connecting to class…')
- const url=GC.url='/class?scene='+encodeURIComponent(id)
+ await sceneReady
+ if(serial!==session)return
+ GC.room=mapRoom()
+ const url=GC.url=missions[id].focus?'/class?scene='+encodeURIComponent(id):mapURL(id,GC.room)
  let cursor=0,timer,joined=false,retries=0
  stream={close(){clearTimeout(timer)}}
  const join={id:actionID(),action:'join'}
@@ -149,13 +234,29 @@ async function joinScene(id){
      if(!joined){
        const me=await classroomAPI(url,join)
        if(serial!==session)return
-       GC.who=me.id;receive(me,true);joined=true
+       GC.who=me.id;GC.clearSeq=me.clearSeq||0;receive(me,true);joined=true
+       const d=findDraft(id,me.id,GC.room)
+       if(d){
+         // An aborted response may still have committed the first snapshot.
+         const sent=d.request
+         const sameCommit=me.version===sent.version+1&&JSON.stringify(me.runs)===JSON.stringify(sent.runs)
+         if(sent.clearSeq===GC.clearSeq&&(me.version===sent.version||sameCommit)){
+           GC.maps[me.id]=decodeRuns(d.next||sent.runs)
+           GC.pending=1
+         }else if(!d.sending){
+           // A clear or another tab superseded this whole draft while away.
+           clearTimeout(d.timer)
+           mapDrafts.delete(d.key)
+           try{sessionStorage.removeItem(d.key)}catch{}
+         }else GC.resync=true
+       }
+       resumeDrafts(me.id,GC.room)
        updateClass()
      }
      if(GC.resync&&!GC.pending&&!GC.drawing){
        const me=await classroomAPI(url,join)
        if(serial!==session)return
-       receive(me,true)
+       GC.clearSeq=me.clearSeq||0;receive(me,true)
        GC.resync=false;GC.failure=''
        updateClass()
      }
@@ -167,7 +268,10 @@ async function joinScene(id){
        changed=receive(person)||changed
      }
      // Re-read any updates deferred while a stroke was in progress.
-     if(!GC.pending&&!GC.drawing)cursor=patch.cursor
+     if(!GC.pending&&!GC.drawing&&!GC.resync){
+       cursor=patch.cursor
+       GC.clearSeq=patch.clearSeq??GC.clearSeq
+     }
      if(patch.people.length)updateClass(changed)
      GC.disconnected=false;retries=0
    }catch{
@@ -177,7 +281,6 @@ async function joinScene(id){
    reportConnection()
    timer=setTimeout(poll,retries?Math.min(10000,600*2**retries):document.hidden?5000:1100)
  }
- await writing
  poll()
 }
 async function exportLabels(){
@@ -185,7 +288,7 @@ async function exportLabels(){
  const sc=S.scene,scene=S.id
  try{
    await writing
-   const {people}=await classroomAPI('/api/labels?scene='+scene)
+   const {people}=await classroomAPI('/api/labels?scene='+scene+'&room='+encodeURIComponent(GC.room))
    gcDownload('geoclub-'+scene+'.json',{scene,item:sc.after.item,bbox:bboxOf(sc),size:SIZE,classes:sc.classes,
     maps:Object.fromEntries(people.map(p=>[p.name,[...decodeRuns(p.runs)]])),votes:Object.fromEntries(people.map(p=>[p.name,p.vote]))})
  }catch{statusText('Export failed. Check your connection and try again.')}

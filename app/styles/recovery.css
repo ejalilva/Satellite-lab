@@ -1,0 +1,32 @@
+#well #labStill {
+  position:absolute;
+  inset:0;
+  z-index:10;
+  background:var(--well);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+}
+#well #labStill[hidden], #well.hasStill > :not(#labStill) {display:none!important}
+#labStill img {
+  display:block;
+  object-fit:contain;
+  flex:1;
+  width:100%;
+  min-height:0;
+}
+.labStillTools {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 12px;
+  font-size:14px;
+}
+.labStillTools .btn {
+  background:#fff;
+  border-color:#fff;
+  color:#172635;
+  min-height:42px;
+  flex:none;
+}

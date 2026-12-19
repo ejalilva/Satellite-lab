@@ -1,0 +1,184 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { randomBytes } from 'node:crypto'
+import { spawn, execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
+
+const server = fileURLToPath(new URL('../classroom.mjs', import.meta.url))
+const id = () => randomBytes(16).toString('hex')
+const guide = '/api/guide'
+const target = { scene: 'farms', step: 2 }
+const start = { action: 'start', mode: 'follow', target }
+const ping = { action: 'ping', ...target, status: 'ready', active: true, help: '' }
+const at = ({ room, revision }, change) => ({ room, revision, ...change })
+
+test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'satellite-guide-'))
+  const env = { ...process.env, CLASSROOM_DATA: dir, HOST: '127.0.0.1', PORT: '0' }
+  delete env.CLASSROOM_AUTH
+  for (const role of ['OWNER', 'HOST', 'STUDENT']) delete env['CLASSROOM_' + role + '_PASSWORD']
+  let child, base
+  t.after(async () => {
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const done = once(child, 'exit')
+      child.kill()
+      await done
+    }
+    await rm(dir, { recursive: true, force: true })
+  })
+  execFileSync(process.execPath, [server, 'init'], { env })
+  const accounts = JSON.parse(await readFile(join(dir, 'accounts.json'), 'utf8'))
+  child = spawn(process.execPath, [server], { env, stdio: ['ignore', 'pipe', 'inherit'] })
+  for await (const line of createInterface({ input: child.stdout })) {
+    base = line.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0]
+    if (base) break
+  }
+  assert.ok(base, 'classroom server is listening')
+
+  async function request(cookie, path = guide, body, status = 200) {
+    const init = { headers: { cookie } }
+    if (body !== undefined) {
+      init.headers['Content-Type'] = 'application/json'
+      init.headers['X-Classroom'] = '1'
+      init.method = 'POST'
+      init.body = JSON.stringify(body)
+    }
+    const response = await fetch(new URL(path, base), init)
+    assert.equal(response.status, status, path + ' ' + (body?.action || init.method || 'GET'))
+    const data = await response.json()
+    if (path === '/api/login') {
+      return response.headers.getSetCookie().map(c => c.split(';')[0]).join('; ')
+    }
+    return data
+  }
+  const login = username => request('', '/api/login', { username, password: accounts[username] })
+  const host = await login('host')
+  const owner = await login('owner')
+  const students = await Promise.all(Array.from({ length: 36 }, () => login('student')))
+  const student = students[0]
+  const initial = await request(owner)
+  assert.equal(initial.room, 'default')
+  assert.equal(initial.mode, 'off')
+  await request('', guide, undefined, 401)
+  await request(student, guide, at(initial, start), 403)
+  const live = await request(host, guide, at(initial, start))
+  assert.notEqual(live.room, 'default')
+  assert.equal(live.mode, 'follow')
+  assert.equal(live.target.scene, target.scene)
+  assert.equal(live.target.step, target.step)
+
+  await t.test('only presenters control the room and stale edits cannot override it', async () => {
+    const move = { action: 'move', mode: 'follow', target }
+    for (const action of ['move', 'clearHelp', 'fallback', 'end']) {
+      await request(student, guide, at(live, { ...move, action }), 403)
+    }
+    await request(owner, guide, at(initial, move), 409)
+    await request(owner, guide, at(live, { ...move, mode: 'invalid' }), 400)
+    await request(owner, guide, at(live, { ...move, target: { scene: 'unknown', step: 1 } }), 400)
+    await request(owner, guide, at(live, { action: 'invalid' }), 400)
+    await request(student, guide, at(live, { ...ping, help: 'invalid' }), 400)
+    await request(host, guide, at(live, ping), 403)
+    assert.equal((await request(host)).revision, live.revision)
+  })
+
+  await t.test('concurrent joins assign stable seats and only staff see readiness and help', async () => {
+    const views = await Promise.all(students.map(cookie => request(cookie, guide, at(live, ping))))
+    assert.deepEqual(views.map(v => v.seat).sort((a, b) => a - b), students.map((_, i) => i))
+    for (const view of views) assert.equal(view.stats, undefined)
+    const report = (index, update) => request(students[index], guide, at(live, { ...ping, ...update }))
+    const again = await report(0, { status: 'error', help: 'stuck' })
+    assert.equal(again.seat, views[0].seat)
+    await report(1, { status: 'loading' })
+    await report(2, { scene: 'start', step: 0 })
+    await report(3, { help: 'slow', participated: true })
+    await report(4, { help: 'explain' })
+    await report(5, { status: 'photo' })
+    await report(6, { active: false })
+    const { stats } = await request(host)
+    assert.equal(stats.total, students.length)
+    assert.equal(stats.ready, students.length - 5)
+    assert.equal(stats.error, 1)
+    assert.equal(stats.loading, 1)
+    assert.equal(stats.photo, 1)
+    assert.equal(stats.away, 1)
+    assert.equal(stats.participated, 1)
+    assert.equal(stats.elsewhere, 1)
+    assert.equal(stats.offline, 0)
+    assert.deepEqual(stats.help, { stuck: 1, explain: 1, slow: 1 })
+    const privateView = await request(student)
+    assert.equal(privateView.stats, undefined)
+    assert.equal(privateView.seat, views[0].seat)
+    const cleared = await request(owner, guide, at(live, { action: 'clearHelp' }))
+    assert.deepEqual(cleared.stats.help, { stuck: 0, explain: 0, slow: 0 })
+    await report(0, { help: 'stuck', helpEpoch: live.helpEpoch })
+    assert.equal((await request(owner)).stats.help.stuck, 0, 'a delayed ping cannot reopen cleared requests')
+  })
+
+  await t.test('exploration and spotlight reach the student without exposing presenter data', async () => {
+    const current = await request(owner)
+    const focus = { action: 'move', mode: 'spotlight',
+      target: { ...target, view: { lat: 41.5, lon: -101, km: 10 }, rgb: [6, 2, 1], which: 'after' } }
+    await request(owner, guide, at(current, { ...focus, target: { ...target, rgb: [99, 2, 1] } }), 400)
+    const explore = await request(owner, guide, at(current, { action: 'move', mode: 'explore', target, seconds: 60 }))
+    assert.equal(explore.mode, 'explore')
+    assert.equal(explore.until - explore.serverNow, 60000)
+    // Simulate an expired exploration period and a disconnected student without a real-time wait.
+    const db = new DatabaseSync(join(dir, 'lab.sqlite'))
+    try {
+      db.exec('UPDATE lesson_guide SET until_time=1; UPDATE lesson_devices SET touched=1 WHERE seat=0')
+    } finally { db.close() }
+    const resumed = await request(host)
+    assert.equal(resumed.mode, 'follow')
+    assert.equal(resumed.until, 0)
+    assert.equal(resumed.stats.offline, 1)
+    await request(host, guide, at(current, focus), 409)
+    const spotlight = await request(host, guide, at(resumed, focus))
+    const studentView = await request(student)
+    assert.equal(studentView.mode, 'spotlight')
+    assert.deepEqual(studentView.target, focus.target)
+    assert.equal(studentView.stats, undefined)
+    const fallback = await request(host, guide, at(spotlight, { action: 'fallback' }))
+    assert.equal(fallback.fallback, spotlight.fallback + 1)
+  })
+
+  await t.test('a class clear supersedes unsent strokes even when the server has no previous labels', async () => {
+    const path = '/class?scene=farms&room=' + live.room
+    const me = await request(student, path, { action: 'join', id: id() })
+    assert.equal(me.clearSeq, 0)
+    const stroke = { action: 'labels', actor: me.id, room: live.room, clearSeq: me.clearSeq,
+      runs: [[128, 5, 1]], version: me.version }
+    await request(students[1], path, { ...stroke, id: id() }, 409)
+    await request(host, path, { action: 'moderate_labels', target: 'all', id: id() })
+    await request(student, path, { ...stroke, id: id() }, 409)
+    const patch = await request(student, path)
+    assert.ok(patch.clearSeq > me.clearSeq)
+    const fresh = await request(student, path, { ...stroke, clearSeq: patch.clearSeq, id: id() })
+    assert.deepEqual(fresh.runs, stroke.runs)
+    const joined = await request(student, path, { action: 'join', id: id() })
+    assert.equal(joined.clearSeq, patch.clearSeq)
+    assert.deepEqual(joined.runs, stroke.runs)
+  })
+
+  await t.test('new lessons begin with fresh seats, counts and labels', async () => {
+    const current = await request(host)
+    const off = await request(host, guide, at(current, { action: 'end' }))
+    assert.equal(off.mode, 'off')
+    const next = await request(owner, guide, at(off, start))
+    assert.notEqual(next.room, live.room)
+    assert.equal(next.stats.total, 0)
+    await request(student, guide, at(live, ping), 409)
+    await request(student, '/class?scene=farms&room=' + live.room, undefined, 409)
+    assert.equal((await request(student, guide, at(next, ping))).seat, 0)
+    const path = '/class?scene=farms&room=' + next.room
+    assert.deepEqual((await request(student, path)).people, [])
+    const me = await request(student, path, { action: 'join', id: id() })
+    assert.equal(me.clearSeq, 0)
+    assert.deepEqual(me.runs, [])
+  })
+})

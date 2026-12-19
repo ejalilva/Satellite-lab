@@ -1,0 +1,56 @@
+/* Keep the lesson full-width on the projector. Only the dedicated console shows private counts. */
+body.labConsole > :not(#lessonConsole){display:none!important}
+body.labConsole{background:var(--paper);color:var(--ink)}
+#lessonBar{border-top:1px solid var(--line);background:var(--card);font:600 14px/1.4 var(--body);color:var(--ink)}
+#lessonBar .guideInner,.guideRow,.guideTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#lessonBar .guideInner{max-width:1280px;margin:auto;padding:6px clamp(18px,4vw,54px);position:relative}
+#lessonBar .btn.sm,#lessonBar button{font:700 13px/1.2 var(--body);padding:8px 11px;min-height:34px}
+#lessonBar #guideState{color:var(--accent);margin-right:auto}
+#lessonBar [aria-pressed=true],#lessonBar #gHelp[aria-expanded=true]{background:var(--accent);color:var(--on-accent)}
+#signalList{position:absolute;z-index:40;top:100%;right:12px;max-width:calc(100vw - 24px);padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px #00142125}
+#signalList button{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;width:100%;display:block;text-align:left;margin-top:8px}
+#guideMsg:not(:empty){color:var(--ink);padding:7px 14px;background:var(--soft)}
+#lessonConsole{max-width:980px;padding:clamp(14px,3vw,36px);margin:auto}
+#lessonConsole h1,#lessonConsole h2{margin:0;line-height:1.18;letter-spacing:-.035em}
+#lessonConsole h1{font-size:clamp(30px,4.2vw,44px)}
+#lessonConsole h2{font-size:clamp(22px,3vw,30px);margin:8px 0 14px}
+#lessonConsole h4{margin:8px 0 14px;font-size:20px;line-height:1.27}
+#lessonConsole .guideTop{justify-content:space-between}
+#lessonConsole .guideRow{margin:12px 0}
+#lessonConsole .guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+#lessonConsole .guideGrid>div{min-width:0}
+#lessonConsole .guideBox{padding:clamp(14px,2.2vw,24px);margin-bottom:16px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+#lessonConsole label,#lessonConsole .small,#lessonConsole #guideTotal{color:var(--ink2);font-size:14px}
+#lessonConsole .small{margin:8px 0 0}
+#lessonConsole .btn{font-size:14px;min-height:40px;letter-spacing:0}
+#lessonConsole select{border:1px solid var(--line);padding:10px;border-radius:9px;font:inherit;background:var(--paper);color:var(--ink);max-width:100%}
+#guideDest{display:block;width:100%;margin:4px 0}
+#guideState{font-weight:700;color:var(--accent)}
+#guidePacing{border-top:1px solid var(--line)}
+#guideMeter{display:flex;background:var(--soft);height:9px;border-radius:6px;overflow:hidden;margin-bottom:10px}
+#guideCounts>div,#guideHelp>div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+#guideCounts b,#guideHelp b{margin-left:auto;font-variant-numeric:tabular-nums}
+#guideCounts i{width:10px;height:10px;border-radius:50%}
+#lessonConsole .g-ready{background:var(--accent)}
+#lessonConsole .g-photo{background:#9c78cd}
+#lessonConsole .g-loading{background:#408bd1}
+#lessonConsole .g-error{background:#de6250}
+#lessonConsole .g-elsewhere{background:#db952f}
+#lessonConsole .g-away{background:#a0a7b7}
+#lessonConsole .g-offline{background:#69788b}
+#guideEnd{display:block;margin-left:auto}
+@media(max-width:740px){
+ #lessonConsole .guideGrid{display:block}
+ #lessonBar .guideInner{padding:5px 10px;gap:5px}
+ #lessonBar #guideState{font-size:12px;max-width:40%}
+ #lessonBar .btn.sm,#lessonBar button{font-size:12px;padding:8px;min-height:40px}
+ #lessonConsole .btn,#lessonConsole button,#lessonConsole select{min-height:44px}
+}
+#guideWarning,#guideTraining{font-size:14px;padding:10px 12px;background:var(--soft);border-left:3px solid var(--accent);border-radius:6px;margin:8px 0}
+#guideWarning{border-color:#db952f}
+
+#guideInviteHint{padding:10px;background:var(--soft);border-radius:9px}
+#guideSummary{display:none}
+@media(max-width:740px){
+ #guideSummary{display:block;position:sticky;top:0;z-index:5;background:var(--paper);color:var(--accent);padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+}

@@ -367,7 +367,8 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 #cards .sceneLinks button{flex:1 0 auto}
 #cards[data-filter="indices"] [data-lesson="4"],#cards[data-filter="train"] [data-lesson="3"]{display:none}
 #kmBtn{scroll-margin-top:100px}
-.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style></head>
+.optional-lab{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}.optional-lab summary{font-weight:700;cursor:pointer}.optional-lab[open] summary{margin-bottom:12px}#gcCompareBox select{max-width:100%}#gcCompareBox label{display:block;margin-block:8px}#gcCompareStatus:empty{display:none}</style><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="recovery.css"><link rel="stylesheet" href="challenges.css">
+</head>
 <body>
 
 <header class="top">
@@ -415,7 +416,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
     <div id="leafHome">
       <section id="leafCard" aria-labelledby="leafQuestion">
         <p class="eyeline">Class poll</p>
-        <h2 id="leafQuestion">Why do you think a leaf looks green to us?</h2>
+        <h2 id="leafQuestion">If your eyes had one satellite superpower, which would you choose?</h2>
         <div id="leafPoll" class="poll-chart"></div>
         <p class="small" id="leafTotal"></p><p class="small" role="status" id="leafStatus"></p>
       </section>
@@ -746,6 +747,12 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <p>Your NDVI rule already works automatically. Whatever cutoff you choose, it puts both pixels on the same side. Can a model learn to tell them apart using all nine bands?</p>
         <p>Label examples of each land cover type. Include green grass and green crops so the model can learn from both.</p>
         <p class="ask">Check the rightmost quarter. Where did the model confuse grass and crops? Add examples on the left and train again. Did it improve?</p></div>
+<section id="aiVote" class="gc-panel" hidden>
+          <h3 id="aiPrompt"></h3>
+          <div class="poll-chart" id="aiPoll"></div>
+          <p class="small" id="aiTotal"></p><p class="small" id="aiStatus" role="status"></p>
+          <details id="aiExplain" hidden><summary>Discuss the evidence</summary><p id="aiDiscussion"></p></details>
+        </section>
 <div class="box" id="trainingTools">
           <h3>Teach with examples</h3>
           <ol class="todo">
@@ -1315,6 +1322,11 @@ async function getImg(sc,v,w){
   if(!v){ if(!sc["_"+w]) sc["_"+w]=await loadS2(sc[w],bboxOf(sc)); return sc["_"+w]; }
   sc.zoom=sc.zoom||{}; const key=viewKey(v), pair=sc.zoom[key]||(sc.zoom[key]={});
   if(!pair[w]){
+    if(window.labRoom && window.labRoom!=='default' && missions[S.id] && !missions[S.id].focus){
+      // A shared grid keeps guided zoom consistent even on slow Wi-Fi.
+      const source=sc["_"+w] || await getImg(sc,null,w)
+      return pair[w]=magnify(sc,v,source)
+    }
     const base=sc["_"+w]
     if(base&&gcActive()){
       const sharper=loadS2(sc[w],bboxOf(v)).catch(()=>null)
@@ -1403,7 +1415,7 @@ function render(){
   ctx.putImageData(frame,0,0);
   if(S.step===2) drawPins();
   if(S.id==="farms" && !S.view && (S.step===1||S.step===3))
-    drawPins(lessonPairs.farms.points.slice(0,S.step===1?2:3).map(([x,y],c)=>({p:y*SIZE+x,c})));
+    drawPins(lessonPairs.farms.points.slice(0,3).map(([x,y],c)=>({p:y*SIZE+x,c})));
 }
 function drawPins(pins=S.pins){
   pins.forEach(pn=>{
@@ -1606,7 +1618,7 @@ function stamp(cx,cy){
   for(let dy=-R;dy<=R;dy++) for(let dx=-R;dx<=R;dx++){
     if(dx*dx+dy*dy>R*R) continue;
     const x=cx+dx, y=cy+dy; if(x<0||y<0||x>=SIZE||y>=SIZE) continue;
-    const p=y*SIZE+x; if(img.valid[p]){ if(gcActive()){ const cp=gcCanonical(p); if(cp%SIZE>=384)continue; gcPaint(cp,S.cls); } lab[p]=S.cls; fresh[p]=1; }
+    const p=y*SIZE+x; if(img.valid[p]){ if(gcActive()){ const cp=gcCanonical(p); if(cp%SIZE>=384 || window.labChallenge?.outside(cp))continue; gcPaint(cp,S.cls); } lab[p]=S.cls; fresh[p]=1; }
   }
 }
 function paintAt(e,fresh){
@@ -1642,6 +1654,7 @@ function finishSample(sm){
   return sm.present>=2 ? sm : null;
 }
 function gather(sc){
+  if(window.labChallenge?.active())return window.labChallenge.sample(sc);
   const K=sc.classes.length, imgs=allImgs(sc), I=[], P=[], Y=[];
   imgs.forEach((img,ii)=>{ const lab=img.lab; if(!lab) return; for(let p=0;p<N;p++){ const c=lab[p]; if(c>=0 && c<K){ I.push(ii); P.push(p); Y.push(c); } } });
   const n=Math.min(4000,P.length);
@@ -1932,6 +1945,7 @@ function syncModel(){
     for(const id of ["td1","td2","td3"])$("#"+id).classList.remove("done");
     return;
   }
+  window.labChallenge?.update();
   const count=labelCount(sc), have=count.filter(n=>n>0).length, need=sc.classes.filter((c,k)=>!count[k]);
   $("#td1").classList.toggle("done",have>=1); $("#td2").classList.toggle("done",have>=2); $("#td3").classList.toggle("done",!!S.model && !S.dirty && !S.training);
   const btn=$("#trainBtn"); btn.disabled = have<2 || S.training; btn.textContent = S.training ? "Training…" : S.model ? "Train again" : "Train the computer";
@@ -2323,7 +2337,7 @@ function setStep(n, quiet){
   $$(".panel article").forEach(a=>a.hidden=+a.dataset.step!==n);
   $("#well").classList.toggle("paint",n===4);
   if(n>=1&&n<=5){
-    $("#next").textContent=farm&&n===1?"Compare a third field →":farm&&n===2?"Measure greenness →":farm&&n===3?"Can we improve on one cutoff? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Choose another mission" : "Back";
+    $("#next").textContent=farm&&n===1?"Compare the light →":farm&&n===2?"Measure greenness →":farm&&n===3?"Can we improve on one cutoff? →":short?"Next · Careers":STEP_NEXT[n]; $("#back").textContent = n===1 ? "Choose another mission" : "Back";
     $("#when").hidden = !S.scene.before || n===5;
     hideFail();
     if(n===2) syncLens();
@@ -2485,7 +2499,7 @@ async function preflight(){
   out.innerHTML=rows.map(esc).join("<br>");
 }
 
-function gcMerged(source){return classroomMerge(source)}
+function gcMerged(source){return classroomMerge(window.labChallenge?.solo()?"mine":source)}
 function gcSync(changed, labelsChanged=changed){
   if(!GC.maps[GC.who]||!gcActive()||!S.scene._after)return;
   const img=S.scene._after,a=gcMerged("all"),m=GC.source==="all"?a:gcMerged(GC.source);
@@ -2533,7 +2547,7 @@ async function gcCompare(){
     status.textContent="Ask another person to paint two categories on this map.";
     return;
   }
-  const a=gcMerged("single").out,b=gcMerged("all").out,img=S.scene._after;
+  const a=window.labChallenge?.balanced("single")||gcMerged("single").out,b=window.labChallenge?.balanced("all")||gcMerged("all").out,img=S.scene._after;
   const count=m=>{
     const v=S.scene.classes.map(()=>0);
     for(const [p,c] of m)if(img.valid[p]&&p%SIZE<384)v[c]++;
@@ -2742,7 +2756,8 @@ function init(){
   window.addEventListener("hashchange",openRoute);
   openRoute();
 }
-</script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="polls.js"></script><script src="contributors.js"></script><script src="prism.js"></script><script src="drought.js"></script><script src="hazards.js"></script><script src="presenter.js"></script><script src="live.js"></script><script>
+</script><script src="qr.js"></script><script src="scales.js"></script><script src="observations.js"></script><script src="lessons.js"></script><script src="polls.js"></script><script src="contributors.js"></script><script src="prism.js"></script><script src="drought.js"></script><script src="hazards.js"></script><script src="presenter.js"></script><script src="live.js"></script>
+<script src="guide.js"></script><script src="recovery.js"></script><script src="challenges.js"></script><script>
 if(window.classRole)init()
 else document.body.textContent="This classroom requires a sign-in. Use the classroom link provided by the presenter."
 </script><script src="classroom-ui.js"></script><script src="activity.js"></script><script src="careers.js"></script><script src="passes.js"></script><script src="edition.js"></script>

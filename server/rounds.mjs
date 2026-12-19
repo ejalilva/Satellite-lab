@@ -1,0 +1,72 @@
+// Class polls use independent rounds. A presenter showing the lesson page sees
+// only the public chart. The private console can request totals before reveal.
+const sizes = {leaf:4, farmFields:3, farmNDVI:3, farmAI:3, flood:3, fire:3, bloom:3, et:3,
+  rain:3, lhasa:3, drought:3, gravity:3, trees:4}
+const commands = {
+  close:  ["phase='open'", "phase='discuss'"],
+  revote: ["phase='discuss' AND round=1", "phase='open',round=2"],
+  reveal: ["phase IN ('discuss','open')", "phase='revealed'"],
+  reset:  ["1", "phase='open',round=1,cycle=cycle+1"]
+}
+export async function rounds({DB,sql,now,actor,role,request,u,post,readJSON,json,error,room}) {
+  const scene = u.searchParams.get('scene')
+  if (!Object.hasOwn(sizes,scene)) return error(400)
+  const staff = role==='owner' || role==='host'
+  const privateView = u.searchParams.get('private')==='1'
+  if (privateView && !staff) return error(403)
+  if (post) {
+    const b = await readJSON(request,1024)
+    if (typeof b.id!=='string' || !/^[a-f0-9]{32}$/.test(b.id) || !Number.isSafeInteger(b.revision) || b.revision<0) return error(400)
+    if (b.room!==room) return error(409)
+    const vote = b.action==='vote'
+    if (vote) {
+      if (staff) return error(403)
+      if (!Number.isInteger(b.vote) || b.vote<0 || b.vote>=sizes[scene]) return error(400)
+    } else {
+      if (!staff) return error(403)
+      if (typeof b.action!=='string' || !Object.hasOwn(commands,b.action)) return error(400)
+    }
+    // Check the revision and phase inside the transaction so a delayed vote
+    // cannot cross a close, second round or reset. Retries never replay edits.
+    const requestId = actor+':poll:'+b.id
+    const step = scene==='leaf'?0:scene==='farmNDVI'?3:scene==='farmAI'?4:1
+    const [condition,change] = vote ? ["phase='open'"] : commands[b.action]
+    const init = sql(`INSERT OR IGNORE INTO poll_rounds(room,scene,cycle,round,phase,revision,touched)
+      VALUES (?,?,1,1,'open',0,?)`,room,scene,now)
+    const audit = sql(`INSERT OR IGNORE INTO activity(request_id,created,actor,type,scene,step,detail)
+      SELECT ?,?,?,?,?,?,json_object('room',room,'cycle',cycle,'round',round,'option',?)
+      FROM poll_rounds WHERE room=? AND scene=? AND revision=? AND ${condition}`,
+      requestId,now,actor,vote?'vote':'poll_'+b.action,scene,step,vote?b.vote:null,room,scene,b.revision)
+    const write = vote
+      ? sql(`INSERT INTO poll_choices(room,scene,cycle,round,actor,choice,touched)
+          SELECT room,scene,cycle,round,?,?,? FROM poll_rounds WHERE room=? AND scene=? AND changes()=1
+          ON CONFLICT(room,scene,cycle,round,actor) DO UPDATE SET choice=excluded.choice,touched=excluded.touched`,
+          actor,b.vote,now,room,scene)
+      : sql(`UPDATE poll_rounds SET ${change},revision=revision+1,touched=?
+          WHERE room=? AND scene=? AND changes()=1`,now,room,scene)
+    const commandsToRun = [init,audit,write]
+    if (vote) commandsToRun.push(sql('UPDATE poll_rounds SET touched=? WHERE room=? AND scene=? AND changes()=1',now,room,scene))
+    const [,written] = await DB.batch(commandsToRun)
+    if (!written.meta.changes && !await sql('SELECT 1 FROM activity WHERE request_id=?',requestId).first()) return error(409)
+  }
+
+  // Read both rounds from one snapshot. Never send a roster to a browser.
+  const rows = (await sql(`SELECT r.cycle,r.round,r.phase,r.revision,c.round AS ballot,c.choice,
+      count(c.actor) AS n,max(c.actor=?) AS mine
+    FROM poll_rounds r LEFT JOIN poll_choices c
+      ON c.room=r.room AND c.scene=r.scene AND c.cycle=r.cycle
+    WHERE r.room=? AND r.scene=?
+    GROUP BY c.round,c.choice`,actor,room,scene).all()).results
+  const {cycle=1,round=1,phase='open',revision=0} = rows[0]||{}
+  const totals = Array(round).fill(0)
+  const counts = Array.from({length:round},()=>Array(sizes[scene]).fill(0))
+  let choice = null
+  for (const row of rows) {
+    if (!row.n) continue
+    counts[row.ballot-1][row.choice]=row.n
+    totals[row.ballot-1]+=row.n
+    if (row.mine && row.ballot===round) choice=row.choice
+  }
+  return json({room,cycle,round,phase,revision,totals,choice,
+    ...(privateView || phase==='revealed' ? {counts} : {})})
+}

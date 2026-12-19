@@ -157,3 +157,18 @@ html[data-theme="dark"] #gcPoll .poll-option:nth-child(3),html[data-theme="dark"
 body.voteOnly #toEvidence{display:block;margin-top:18px}
 body.voteOnly #lab:not([hidden]){grid-template-columns:minmax(0,1fr);max-width:720px;margin:auto}
 body.voteOnly :is(#lab .stage,#collectView,#missionActions,#evidence,#opticalNotes,#reveal,#lab .next,.pnote,#generalCredits){display:none!important}
+
+/* Keep the projected question readable before results are shared. */
+.poll-chart [hidden],#gcPoll [hidden],.poll-actions [hidden]{display:none!important}
+.poll-chart .poll-option:nth-child(4){--choice:#ae3854}
+html[data-theme="dark"] .poll-chart .poll-option:nth-child(4){--choice:#ffa1b6}
+.poll-before{grid-column:2/-1;font-size:.85em;color:var(--ink2)}
+.poll-stage .poll-before{grid-column:1/-1}
+.poll-stage .poll-option:has(.poll-dots[hidden]) .poll-letter{display:grid;grid-column:1/-1;justify-self:center}
+.poll-stage .poll-option:has(.poll-dots[hidden]){grid-template-rows:auto 1fr}
+.poll-private{display:grid;gap:6px;margin-block:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.poll-private>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.poll-private b{white-space:nowrap}
+.poll-actions{display:flex;flex-wrap:wrap;gap:8px}
+.poll-actions button{min-height:40px}
+.poll-chart button.poll-option:disabled,#gcPoll button.poll-option:disabled{cursor:default;opacity:1}

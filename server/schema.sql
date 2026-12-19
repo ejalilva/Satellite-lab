@@ -29,3 +29,33 @@ CREATE TABLE IF NOT EXISTS pass_sessions (
 );
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS pass_sessions_by_pass ON pass_sessions(pass_id);
+
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS lesson_guide (
+  singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+  room TEXT NOT NULL, revision INTEGER NOT NULL, mode TEXT NOT NULL,
+  target TEXT NOT NULL, until_time INTEGER NOT NULL, expires INTEGER NOT NULL,
+  help_epoch INTEGER NOT NULL, fallback INTEGER NOT NULL
+);
+--> statement-breakpoint
+INSERT OR IGNORE INTO lesson_guide VALUES(1,'default',0,'off','{"scene":"start","step":0}',0,0,0,0);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS lesson_devices (
+  room TEXT NOT NULL, actor TEXT NOT NULL, seat INTEGER NOT NULL,
+  scene TEXT NOT NULL, step INTEGER NOT NULL, status TEXT NOT NULL, help TEXT NOT NULL,
+  active INTEGER NOT NULL, participated INTEGER NOT NULL, trained_scene TEXT, touched INTEGER NOT NULL,
+  PRIMARY KEY(room,actor), UNIQUE(room,seat)
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS poll_rounds (
+  room TEXT NOT NULL, scene TEXT NOT NULL, cycle INTEGER NOT NULL, round INTEGER NOT NULL,
+  phase TEXT NOT NULL, revision INTEGER NOT NULL, touched INTEGER NOT NULL, PRIMARY KEY(room,scene)
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS poll_choices (
+  room TEXT NOT NULL, scene TEXT NOT NULL, cycle INTEGER NOT NULL, round INTEGER NOT NULL,
+  actor TEXT NOT NULL, choice INTEGER NOT NULL, touched INTEGER NOT NULL,
+  PRIMARY KEY(room,scene,cycle,round,actor)
+);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS label_clear_events ON activity(scene,type,seq);

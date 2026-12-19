@@ -38,9 +38,9 @@ function pairContent(id){
  }
  const images=id==='fire'
    ? marked('firebefore','June 28, 2021',[0,1],'0 0 512 512')+marked('fireafter','September 1, 2022',[0,1],'0 0 512 512')
-   : points.slice(0,2).map(([x,y,name],i)=>marked(id+'after',name,[i],[x-51,y-34,102,68].join(' '))).join('')
+   : (id==='farms'?[0,2]:[0,1]).map(i=>{const [x,y,name]=points[i];return marked(id+'after',name,[i],[x-51,y-34,102,68].join(' '))}).join('')
  if(id==='farms')return `<h2>Two circles in July</h2>
-   <p>A long sprinkler arm rotates around a central pivot, watering a circle. The shape tells us where farmers <em>can</em> irrigate. Can we tell whether they did? Compare A and B on July 3, 2026.</p>
+   <p>A long sprinkler arm rotates around a central pivot, watering a circle. The shape tells us where farmers <em>can</em> irrigate. Can we tell whether they did? Compare A and C on July 3, 2026.</p>
    <div class="pair">${images}</div>`
  return '<h3>'+heading+'</h3><div class="pair">'+images+'</div><p>'+ask+'</p><button class="btn sm" id="comparePixels" data-lens="'+lens+'">Compare the two light curves →</button>'
 }
@@ -54,13 +54,18 @@ function compareLessonPixels(){
  setStep(2)
  setLens(lens)
 }
-mission('farms','farmsafter','Which field shows stronger signs of irrigation, A or B?',
- ['A · Dark green field','B · Pale brown field','Both fields equally'],
- 'A looks more promising, but rain could also explain the green growth. Now compare A with another green field, C. Can you still tell them apart?',
+mission('farms','farmsafter','A and C both look green. Which field do you predict lost more water to the air per day?',
+ ['Field A','Field C','About the same'],
+ 'Color alone cannot tell us how much water leaves a field. Compare their infrared signals. Later, a separate OpenET example will show how two equally green places can lose different amounts of water.',
  pairContent('farms'))
+const trainingLesson={
+ prompt:'Which examples would you give an AI that needs to map crops in unfamiliar places?',
+ options:['1,000 pixels from one farm','100 pixels from ten farms','50 pixels from several states'],
+ answer:'What matters besides the number of pixels? Try examples from different places, then look for mistakes on fields the model has never seen.'
+}
 const thresholdLesson={
- prompt:'Which NDVI cutoff did the best job of separating green crops from grass?',
- options:['Below 0.40','0.40 to 0.60, including both','Above 0.60'],
+ prompt:'Your map mistakes grass for crops. What would you try first?',
+ options:['Raise the greenness cutoff','Check another date','Compare more colors of light'],
   answer:'Lower the cutoff and you may include grass. Raise it and you may miss young crops. If grass and crops have the same NDVI, can any cutoff separate them? Try Train AI to test whether other bands help.'
 }
 mission('flood','floodafter','Muddy water and wet soil look alike. Which band would you try first?',
@@ -162,9 +167,9 @@ mission('gravity','planet','How could two spacecraft detect a change in the mass
  <p>The movie uses its own colors. Brown means less water than usual and green means more. Watch northern India across several years. Does the same pattern return every year?</p>
  ${link('https://svs.gsfc.nasa.gov/5676/','Compare with longer-term GRACE and GRACE-FO trends')}`,
  {instrument:'GRACE',q:'Is the region gaining or losing water?',where:'Ogallala to the globe · 2020–2021',tag:'Water storage · GRACE / GRACE-FO',color:'#b699fa'})
-mission('trees','gedi','A lawn and a forest look equally green. How could you tell which is taller?',
- ['Count green pixels','Time laser echoes','Measure red light alone'],
- 'B · Time laser echoes. A laser on the space station sends a pulse toward Earth. Light scattered by the highest leaves returns first. Some light reaches the ground and takes longer to get back.',
+mission('trees','gedi','A satellite estimates a forest canopy is 35 meters tall. What range would you report?',
+ ['34.99 to 35.01 meters','34 to 36 meters','30 to 40 meters','I need to know how it was measured'],
+ 'The estimate alone cannot tell us the uncertainty. GEDI times laser echoes from the canopy and ground. Each shot covers a patch of forest. The terrain, canopy and quality of the echoes matter. How could we check the estimate from the ground?',
  `<details class="optional-lab"><summary>Why does GEDI leave stripes?</summary>
  <p>Both use light. A satellite camera collects reflected sunlight from many places across a wide strip. GEDI sends its own short pulses of near-infrared laser light and times the echoes, even at night.</p>
  <p>Spreading one pulse over a huge area would weaken the echo from each spot and mix many different heights. GEDI concentrates its light into spots about 25 m across. As the space station moves, the spots trace eight tracks.</p>

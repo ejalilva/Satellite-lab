@@ -1,0 +1,80 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { randomBytes, createHash } from 'node:crypto'
+import { once } from 'node:events'
+
+test('blind polls, discussion, revote and release', async t => {
+  const id=()=>randomBytes(16).toString('hex')
+  const accounts={student:id(),host:id(),owner:id()}
+  process.env.CLASSROOM_AUTH=JSON.stringify(Object.fromEntries(Object.entries(accounts).map(
+    ([k,value])=>[k,createHash('sha256').update(value).digest('hex')])))
+  const {classServer}=await import('../classroom.mjs')
+  const server=classServer().listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const base='http://127.0.0.1:'+server.address().port
+  const poll='/api/rounds?scene=leaf', dashboard=poll+'&private=1'
+  async function request(cookie,path=poll,body,status=200) {
+    const res=await fetch(base+path,{headers:{cookie,'X-Classroom':'1','content-type':'application/json'},
+      method:body?'POST':'GET',body:JSON.stringify(body)})
+    assert.equal(res.status,status,path+' '+(body?.action||'GET'))
+    if (path==='/api/login') return res.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ')
+    return res.json()
+  }
+  const login=username=>request('','/api/login',{username,password:accounts[username]})
+  const [a,b,h,o]=await Promise.all(['student','student','host','owner'].map(login))
+  const cmd=(action,revision,vote)=>({action,id:id(),room:'default',revision,vote})
+  const vote=cmd('vote',0,3)
+  await request('',poll,undefined,401)
+  await request(a,dashboard,undefined,403)
+  await request(a,poll,cmd('reveal',0),403)
+  await request(h,poll,vote,403)
+  await request(a,poll,cmd('vote',0,4),400)
+  await request(a,'/api/rounds?scene=farmFields',vote,400)
+  await request(a,poll,vote)
+  await request(b,poll,cmd('vote',0,1))
+  await request(a,poll,cmd('vote',0,0))
+  // A lost response followed by a delayed retry cannot undo the newer vote.
+  const state=await request(a,poll,vote)
+  assert.equal(state.choice,0)
+  assert.deepEqual(state.totals,[2])
+  assert.equal(state.counts,undefined)
+  assert.equal((await request(h,poll)).counts,undefined)
+  assert.deepEqual((await request(h,dashboard)).counts,[[1,1,0,0]])
+  assert.equal((await request(a,'/class?scene=leaf')).people.length,0)
+  assert.deepEqual((await request(a,'/api/rounds?scene=fire')).totals,[0])
+  await request(h,poll,cmd('revote',0),409)
+  const closed=await request(o,poll,cmd('close',0))
+  assert.equal(closed.phase,'discuss')
+  await request(a,poll,cmd('vote',0,2),409)
+  await request(b,poll,cmd('vote',1,2),409)
+  const revote=cmd('revote',1)
+  await request(h,poll,revote)
+  const fresh=await request(h,poll,revote)
+  assert.equal(fresh.round,2)
+  assert.deepEqual(fresh.totals,[2,0])
+  assert.equal((await request(a)).choice,null)
+  await request(h,poll,cmd('reset',1),409)
+  await request(b,poll,cmd('vote',2,3))
+  const before=await request(a,poll,cmd('vote',2,3))
+  assert.equal(before.counts,undefined)
+  const reveal=await request(o,dashboard,cmd('reveal',2))
+  assert.deepEqual(reveal.counts,[[1,1,0,0],[0,0,0,2]])
+  assert.deepEqual((await request(b)).counts,reveal.counts)
+  await request(b,poll,cmd('vote',3,1),409)
+  const next=await request(h,poll,cmd('reset',3))
+  assert.equal(next.cycle,2)
+  assert.equal(next.phase,'open')
+  assert.deepEqual(next.totals,[0])
+  assert.equal((await request(a)).choice,null)
+  await request(a,poll,cmd('vote',4,1))
+  const guide='/api/guide'
+  const {room,revision}=await request(h,guide)
+  const newLesson=await request(h,guide,{room,revision,action:'start',mode:'follow',target:{scene:'start',step:0}})
+  const clean=await request(a)
+  assert.equal(clean.room,newLesson.room)
+  assert.deepEqual(clean.totals,[0])
+  await request(a,poll,cmd('vote',0,2),409)
+  const events=await request(o,'/api/export')
+  assert.equal(events.filter(e=>e.type==='vote').length,6)
+})

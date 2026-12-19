@@ -1,3 +1,5 @@
+import {guide,activeRoom} from './guide.mjs'
+import {rounds} from './rounds.mjs'
 // Web-standard request handler shared by the local classroom and the hosted Worker.
 const classes={leaf:0,farmFields:0,farmNDVI:0,farms:4,fire:3,flood:2,bloom:0,rain:0,gravity:0,trees:0,et:0,lhasa:0,drought:0}
 const roles=['student','host','owner']
@@ -13,8 +15,8 @@ const error=status=>json({error:status},status)
 const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
 const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
 const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.webp)$/
-const scripts=/^\/(?:qr|landsat9|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes|prism|drought|hazards|contributors|presenter)\.js$/
-const styles=/^\/(?:lab|polls|classroom-ui|careers|edition|passes|prism|drought|hazards|contributors|forest)\.css$/
+const scripts=/^\/(?:guide|recovery|challenges|qr|landsat9|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes|prism|drought|hazards|contributors|presenter)\.js$/
+const styles=/^\/(?:guide|recovery|challenges|lab|polls|classroom-ui|careers|edition|passes|prism|drought|hazards|contributors|forest)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
 const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit)\.jpg|orbit\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){
@@ -73,6 +75,8 @@ function checkRuns(runs,scene){
 function expiredCleanup(sql,now){
  return [sql('DELETE FROM access_sessions WHERE expires<=?',now),sql('DELETE FROM pass_sessions WHERE expires<=?',now),
  sql('DELETE FROM classroom_passes WHERE expires<=?',now-month),sql('DELETE FROM login_limits WHERE until_time<=?',now),
+ sql('DELETE FROM lesson_devices WHERE touched<?',now-86400000),
+ sql('DELETE FROM poll_choices WHERE touched<?',now-month),sql('DELETE FROM poll_rounds WHERE touched<?',now-month),
  sql('DELETE FROM activity WHERE created<?',now-month),sql('DELETE FROM classroom_state WHERE touched<?',now-month)]
 }
 function newPassword(){
@@ -305,24 +309,33 @@ export async function handle(request,env,asset,address='local'){
    }})
    return response(stream,200,'application/json',{'Content-Disposition':'attachment; filename="satellite-activity.json"'})
  }
+ if(path==='/api/guide')return await guide({sql,now,actor,role,post,request,readJSON,json,error,random})
+ if(path==='/api/rounds')return await rounds({DB,sql,now,actor,role,request,u,get,post,readJSON,json,error,log,room:await activeRoom(sql,now)})
  if(path!=='/class'&&path!=='/api/labels')return error(404)
  const scene=u.searchParams.get('scene')
  if(!Object.hasOwn(classes,scene))return error(400)
+ const room=await activeRoom(sql,now)
+ if(u.searchParams.has('room')&&u.searchParams.get('room')!==room)return error(409)
+ const scope=room==='default'?scene:room+'/'+scene
+ const clearSQL=`COALESCE((SELECT MAX(seq) FROM activity WHERE type='moderate_labels' AND scene=?
+    AND COALESCE(json_extract(detail,'$.room'),'default')=? AND json_extract(detail,'$.target') IN ('all',?)),0)`
+ const clearSeq=async()=> (await sql('SELECT '+clearSQL+' AS seq',scene,room,actor).first()).seq
  if(path==='/api/labels'){
    if(!get||role!=='owner')return error(403)
    await log(actor,'label_export',scene,4).run()
-   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND touched>=?',scene,now-month).all()).results
+   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND touched>=?',scope,now-month).all()).results
    return json({scene,people:rows.map(viewState)})
  }
  if(get){
    const since=Number(u.searchParams.get('since')||0)
    if(!Number.isSafeInteger(since)||since<0)fail(400)
-   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND changed>? AND touched>=? AND changed IN (SELECT DISTINCT changed FROM classroom_state WHERE scene=? AND changed>? AND touched>=? ORDER BY changed LIMIT 128) ORDER BY changed ASC',scene,since,now-month,scene,since,now-month).all()).results
-   return json({people:rows.map(viewState),cursor:rows.at(-1)?.changed||since})
+   const rows=(await sql('SELECT * FROM classroom_state WHERE scene=? AND changed>? AND touched>=? AND changed IN (SELECT DISTINCT changed FROM classroom_state WHERE scene=? AND changed>? AND touched>=? ORDER BY changed LIMIT 128) ORDER BY changed ASC',scope,since,now-month,scope,since,now-month).all()).results
+   return json({people:rows.map(viewState),cursor:rows.at(-1)?.changed||since,clearSeq:await clearSeq()})
  }
  const b=await readJSON(request,1200000)
  if(!validID(b.id))fail(400)
- const reqID=actor+':class:'+b.id
+ if((b.room!==undefined&&b.room!==room)||(b.actor!==undefined&&b.actor!==actor))return error(409)
+ const reqID=actor+':class:'+scope+':'+b.id
  // The activity and materialized state are written in one transaction. A retry
  // can only apply its own original sequence and can never roll back a later edit.
  let type,step,detail,update
@@ -335,16 +348,16 @@ export async function handle(request,env,asset,address='local'){
    update=sql(`INSERT INTO classroom_state(scene,actor,vote,changed,touched)
      SELECT ?,?,?,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
      ON CONFLICT(scene,actor) DO UPDATE SET vote=excluded.vote,
-       changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scene,actor,b.vote,reqID,now,reqID,scene,type)
+       changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scope,actor,b.vote,reqID,now,reqID,scene,type)
  }else if(b.action==='moderate_labels'){
    if(role!=='host'&&role!=='owner')return error(403)
    if(!classes[scene] || typeof b.target!=='string' || !(b.target==='all'||/^[sho][a-f0-9]{20}$/.test(b.target)))return error(400)
-   type='moderate_labels';step=4;detail={target:b.target}
+   type='moderate_labels';step=4;detail={target:b.target,room}
    update=sql(`UPDATE classroom_state SET labels='[]',version=version+1,changed=${revision}
      WHERE scene=? AND (?='all' OR actor=?) AND changed<${revision}
      AND labels IS NOT NULL AND labels!='[]'
      AND EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=? AND detail=?)`,
-     reqID,scene,b.target,b.target,reqID,reqID,scene,type,JSON.stringify(detail))
+     reqID,scope,b.target,b.target,reqID,reqID,scene,type,JSON.stringify(detail))
  }else if(b.action==='labels'){
    const count=checkRuns(b.runs,scene)
    if(!Number.isSafeInteger(b.version)||b.version<0)fail(400)
@@ -352,18 +365,22 @@ export async function handle(request,env,asset,address='local'){
    update=sql(`INSERT INTO classroom_state(scene,actor,labels,version,changed,touched)
      SELECT ?,?,?,1,${revision},? WHERE EXISTS (SELECT 1 FROM activity WHERE request_id=? AND scene=? AND type=?)
      ON CONFLICT(scene,actor) DO UPDATE SET labels=excluded.labels,
-       version=version+1,changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scene,actor,JSON.stringify(b.runs),reqID,now,reqID,scene,type)
+       version=version+1,changed=excluded.changed,touched=excluded.touched WHERE changed<excluded.changed`,scope,actor,JSON.stringify(b.runs),reqID,now,reqID,scene,type)
  }else fail(400)
+ const checkClear=b.action==='labels' && b.clearSeq!==undefined
+ if(checkClear&&(!Number.isSafeInteger(b.clearSeq)||b.clearSeq<0))return error(400)
  const guard=b.action==='labels'
-   ? 'COALESCE((SELECT version FROM classroom_state WHERE scene=? AND actor=?),0)=?'
+   ? 'COALESCE((SELECT version FROM classroom_state WHERE scene=? AND actor=?),0)=?'+(checkClear?' AND '+clearSQL+'=?':'')
    : '1'
  const audit=sql(`INSERT INTO activity(request_id,created,actor,type,scene,step,detail)
    SELECT ?,?,?,?,?,?,? WHERE ${guard} ON CONFLICT(request_id) DO NOTHING`,
-   reqID,now,actor,type,scene,step,JSON.stringify(detail),...(b.action==='labels'?[scene,actor,b.version]:[]))
+   reqID,now,actor,type,scene,step,JSON.stringify(detail),...(b.action==='labels'?[scope,actor,b.version]:[]),...(checkClear?[scene,room,actor,b.clearSeq]:[]))
  const [written]=await DB.batch(update?[audit,update]:[audit])
  if(!written.meta.changes&&!(await sql('SELECT seq FROM activity WHERE request_id=?',reqID).first()))return error(409)
- const row=await sql('SELECT * FROM classroom_state WHERE scene=? AND actor=?',scene,actor).first()
- return json(row?viewState(row):{id:actor,name:nameFor(actor),vote:null,version:0,runs:[]})
+ const row=await sql('SELECT * FROM classroom_state WHERE scene=? AND actor=?',scope,actor).first()
+ const result=row?viewState(row):{id:actor,name:nameFor(actor),vote:null,version:0,runs:[]}
+ if(b.action==='join')result.clearSeq=await clearSeq()
+ return json(result)
  }catch(e){
    if([400,413,415].includes(e.code))return error(e.code)
    console.error('Classroom request failed',e.name)

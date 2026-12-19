@@ -1,0 +1,54 @@
+.fieldActive #farmAI,
+.fieldSolo #gcRoom,
+.fieldSolo #gcOverlap,
+.fieldSolo #gcCompareBox {display:none!important}
+#fieldMission {
+  margin:16px 0;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:var(--r-lg);
+  overflow-wrap:anywhere;
+}
+#fieldMission h3 {margin:12px 0 6px}
+#fieldMission p {margin:8px 0}
+#fieldMission .row {gap:8px;flex-wrap:wrap}
+#fieldMission details {border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:14px}
+#fieldMission summary {font-weight:700;cursor:pointer}
+#fieldMission input {display:block;width:100%;margin-top:5px;font-size:16px}
+#fieldMission label {display:block;margin-top:10px}
+#missionProgress {list-style:none;display:flex;gap:6px;padding:0;margin:0}
+#missionProgress li {flex:1;font-size:13px;color:var(--ink2);border-bottom:3px solid var(--line);padding-bottom:6px}
+#missionProgress li[aria-current] {color:var(--accent-dark);border-color:var(--accent);font-weight:700}
+#inspection,#referenceScore {border-left:3px solid var(--accent);background:var(--field);font-size:14px;padding:10px}
+.fieldActive #gcTiles .myField {outline:3px solid #fff286;outline-offset:-3px}
+.fieldActive #gcTiles .myField span {font-weight:bold;background:#fff286;color:#183032}
+.fieldSolo #gcTiles .myField:before,#inspectMarker {
+  position:absolute;
+  content:"";
+  left:50%;top:50%;
+  width:18px;height:18px;
+  transform:translate(-50%,-50%);
+  border:2px solid white;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #0c1722;
+  pointer-events:none;
+}
+.fieldSolo #gcTiles div:not(.myField) {background-color:#07182266}
+@media(max-width:520px){
+  #fieldMission {padding:12px}
+  #missionProgress li {font-size:12px}
+  #fieldMission button {min-height:42px}
+}
+/* Keep student targets in the corner tiles visible, including on a phone. */
+.fieldSolo #gcTiles:not([hidden]) ~ #chip,
+.fieldSolo #gcTiles:not([hidden]) ~ #scale {display:none}
+.fieldActive #gcTiles:not([hidden]) ~ #zoom button {
+  width:44px;
+  height:44px;
+  font-size:0;
+}
+.fieldActive #gcTiles:not([hidden]) ~ #zoom button::after {font-size:22px;line-height:1}
+.fieldActive #gcTiles:not([hidden]) ~ #zoom #zIn::after {content:"+"}
+.fieldActive #gcTiles:not([hidden]) ~ #zoom #zOut::after {content:"−"}

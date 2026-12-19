@@ -1,7 +1,10 @@
 // Class polls use independent rounds. A presenter showing the lesson page sees
 // only the public chart. The private console can request totals before reveal.
+import spectrumData from '../app/scripts/spectrum-data.js'
+
+const spectrum = Object.fromEntries(spectrumData.questions.map(q=>[q.id,spectrumData.bands.length]))
 const sizes = {leaf:4, farmFields:3, farmNDVI:3, farmAI:3, flood:3, fire:3, bloom:3, et:3,
-  rain:3, lhasa:3, drought:3, gravity:3, trees:4}
+  rain:3, lhasa:3, drought:3, gravity:3, trees:4,...spectrum}
 const commands = {
   close:  ["phase='open'", "phase='discuss'"],
   revote: ["phase='discuss' AND round=1", "phase='open',round=2"],
@@ -29,14 +32,21 @@ export async function rounds({DB,sql,now,actor,role,request,u,post,readJSON,json
     // Check the revision and phase inside the transaction so a delayed vote
     // cannot cross a close, second round or reset. Retries never replay edits.
     const requestId = actor+':poll:'+b.id
-    const step = scene==='leaf'?0:scene==='farmNDVI'?3:scene==='farmAI'?4:1
+    const isSpectrum = Object.hasOwn(spectrum,scene)
+    const step = scene==='leaf'||isSpectrum?0:scene==='farmNDVI'?3:scene==='farmAI'?4:1
     const [condition,change] = vote ? ["phase='open'"] : commands[b.action]
+    // A phone can still be displaying the last device while the class moves on.
+    // Check the current checkpoint inside the same transaction as the ballot.
+    const guided = isSpectrum && room!=='default'
+    const allowed = guided ? `EXISTS (SELECT 1 FROM lesson_guide WHERE singleton=1
+      AND room=? AND json_extract(target,'$.spectrum')=?)` : '1'
+    const scope = guided ? [room,scene] : []
     const init = sql(`INSERT OR IGNORE INTO poll_rounds(room,scene,cycle,round,phase,revision,touched)
-      VALUES (?,?,1,1,'open',0,?)`,room,scene,now)
+      SELECT ?,?,1,1,'open',0,? WHERE ${allowed}`,room,scene,now,...scope)
     const audit = sql(`INSERT OR IGNORE INTO activity(request_id,created,actor,type,scene,step,detail)
       SELECT ?,?,?,?,?,?,json_object('room',room,'cycle',cycle,'round',round,'option',?)
-      FROM poll_rounds WHERE room=? AND scene=? AND revision=? AND ${condition}`,
-      requestId,now,actor,vote?'vote':'poll_'+b.action,scene,step,vote?b.vote:null,room,scene,b.revision)
+      FROM poll_rounds WHERE room=? AND scene=? AND revision=? AND ${condition} AND ${allowed}`,
+      requestId,now,actor,vote?'vote':'poll_'+b.action,scene,step,vote?b.vote:null,room,scene,b.revision,...scope)
     const write = vote
       ? sql(`INSERT INTO poll_choices(room,scene,cycle,round,actor,choice,touched)
           SELECT room,scene,cycle,round,?,?,? FROM poll_rounds WHERE room=? AND scene=? AND changes()=1

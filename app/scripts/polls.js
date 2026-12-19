@@ -4,7 +4,7 @@ window.renderClassPoll = (() => {
   const byId = id => document.getElementById(id)
   const live = () => typeof classroomAPI === 'function' && !window.standalonePreview
   const polls = new Map()
-  let control, mission, presenter, timer
+  let control, mission, presenter, timer, spectrum
   function node(tag, cls, text) {
     const el = document.createElement(tag)
     el.className = cls
@@ -21,7 +21,8 @@ window.renderClassPoll = (() => {
   }
   function getPoll(scene) {
     if (scene==='farms') scene='farmFields'
-    const lesson = scene==='leaf'?first:scene==='farmFields'?missions.farms:
+    const wave=window.labSpectrumData?.questions.find(q=>q.id===scene)
+    const lesson = wave?{...wave,options:window.labSpectrumData.bands}:scene==='leaf'?first:scene==='farmFields'?missions.farms:
       scene==='farmNDVI'?thresholdLesson:scene==='farmAI'?trainingLesson:missions[scene]
     if (!lesson?.options) return null
     if (!polls.has(scene)) polls.set(scene,{scene,lesson,token:0})
@@ -81,6 +82,7 @@ window.renderClassPoll = (() => {
 
   function draw(p) {
     p.inline?.()
+    if (spectrum?.poll===p) spectrum.draw()
     if (p.status) setText(p.status,p.message||'')
     if (presenter?.poll===p) presenter.draw()
     if (control?.poll===p) control.draw()
@@ -126,7 +128,10 @@ window.renderClassPoll = (() => {
     draw(p)
     try {
       const result=await submit(url(p),{action,vote:value,revision:p.data.revision,room:p.data.room})
-      if (token===p.token) accept(p,result)
+      if (token===p.token) {
+        accept(p,result)
+        if (window.classHost) window.dispatchEvent(new Event('lab-change-poll'))
+      }
     } catch (e) {
       if (token===p.token) p.message=e.status===409?'Poll changed. Updating…':'Change unconfirmed. Check your connection and try again.'
     } finally {
@@ -154,10 +159,14 @@ window.renderClassPoll = (() => {
     clearTimeout(timer)
     for(const p of polls.values()){
       const privatePanel=control?.poll===p&&control.container.getClientRects().length
-      if (privatePanel || presenter?.poll===p || p.root?.getClientRects().length) refresh(p)
+      if (privatePanel || presenter?.poll===p || spectrum?.poll===p || p.root?.getClientRects().length) refresh(p)
     }
     timer=setTimeout(tick,document.hidden?5000:1800)
   }
+  window.addEventListener('lab-refresh-poll',()=>{
+    const p=control?.poll||spectrum?.poll
+    if (p) refresh(p)
+  })
   window.addEventListener('lab-room',()=>{
     for (const p of polls.values()) {
       Object.assign(p,{token:p.token+1,data:null,practice:null,saving:false,reading:false,message:''})
@@ -187,6 +196,22 @@ window.renderClassPoll = (() => {
       tick()
     }
   },{once:true})
+
+  // Subscribe only to the question on screen. Late replies update their
+  // own poll, never the next object's visualization.
+  window.labSpectrumPoll=(scene,render)=>{
+    spectrum=null
+    if (!scene) return
+    const p=getPoll(scene)
+    if (!p) return
+    const act=(action,i)=>action==='vote'?vote(p,i):send(p,action)
+    spectrum={poll:p,draw(){render(p.data,p.saving,p.message,act)}}
+    // A previously visited question may have been reset from the console.
+    p.data=null
+    p.message=''
+    spectrum.draw()
+    refresh(p)
+  }
 
   // The presenter console supplies a separate, private surface for controls.
   window.labPollControls=(container,scene)=>{

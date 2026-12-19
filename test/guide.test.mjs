@@ -1,4 +1,5 @@
 import test from 'node:test'
+import spectrumData from '../app/scripts/spectrum-data.js'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { spawn, execFileSync } from 'node:child_process'
@@ -180,5 +181,85 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
     const me = await request(student, path, { action: 'join', id: id() })
     assert.equal(me.clearSeq, 0)
     assert.deepEqual(me.runs, [])
+  })
+
+  const intro = spectrum => ({ scene: 'start', step: 0, spectrum })
+  const moveTo = async (target, status) => request(host, guide,
+    at(await request(host), { action: 'move', mode: 'follow', target }), status)
+
+  await t.test('readiness tracks the exact spectrum activity, including recap and explorer', async () => {
+    await moveTo(intro('unknown'), 400)
+    await moveTo({ ...target, spectrum: 'waveScreen' }, 400)
+    const first = await moveTo(intro('waveScreen'))
+    assert.deepEqual((await request(student)).target, intro('waveScreen'))
+    await request(student, guide, at(first, { ...ping, ...intro('unknown') }), 400)
+    await request(student, guide, at(first, { ...ping, ...intro('waveScreen'), participated: true }))
+    assert.equal((await request(host)).stats.participated, 1)
+    for (const spectrum of ['waveRemote', 'recap', 'explorer', undefined]) {
+      const next = await moveTo(intro(spectrum))
+      assert.equal(next.stats.ready, 0)
+      assert.equal(next.stats.elsewhere, 1)
+      assert.equal(next.stats.participated, 0)
+      await request(student, guide, at(next, { ...ping, ...intro(spectrum) }))
+      assert.equal((await request(host)).stats.ready, 1)
+    }
+  })
+
+  await t.test('spectrum questions keep private tallies, reject late votes and start empty in a new class', async () => {
+    const screen = '/api/rounds?scene=waveScreen'
+    const remote = '/api/rounds?scene=waveRemote'
+    const { room } = await moveTo(intro('waveScreen'))
+    const cmd = (action, vote, revision = 0) => ({ id: id(), action, room, revision, vote })
+    await request(student, '/api/rounds?scene=recap', undefined, 400)
+    await request(student, screen, cmd('vote', 5), 400)
+    await request(student, remote, cmd('vote', 1), 409)
+    await request(host, remote, cmd('reveal'), 409)
+    await request(student, screen, cmd('vote', 2))
+    const edited = await request(student, screen, cmd('vote', 4))
+    assert.equal(edited.choice, 4)
+    assert.equal(edited.counts, undefined)
+    assert.deepEqual(edited.totals, [1])
+    assert.equal((await request(host, screen)).counts, undefined)
+    await request(student, screen + '&private=1', undefined, 403)
+    assert.deepEqual((await request(host, screen + '&private=1')).counts, [[0, 0, 0, 0, 1]])
+    await moveTo(intro('waveRemote'))
+    await request(student, screen, cmd('vote', 1), 409)
+    await request(host, screen, cmd('reset'), 409)
+    assert.deepEqual((await request(student, remote)).totals, [0])
+    await request(student, remote, cmd('vote', 1))
+    await request(host, remote, cmd('reveal'))
+    assert.deepEqual((await request(student, remote)).counts, [[0, 1, 0, 0, 0]])
+    assert.equal((await request(student, screen)).counts, undefined)
+    await moveTo(intro('waveScreen'))
+    assert.equal((await request(student, screen)).choice, 4)
+    const events = (await request(owner, '/api/export')).filter(e => e.type === 'vote')
+    assert.deepEqual(events.map(e => [e.scene, e.step, e.detail.option]),
+      [['waveScreen', 0, 2], ['waveScreen', 0, 4], ['waveRemote', 0, 1]])
+    const ended = await request(host, guide, at(await request(host), { action: 'end' }))
+    await request(host, guide, at(ended, { ...start, target: intro('waveRemote') }))
+    const fresh = await request(student, remote)
+    assert.equal(fresh.phase, 'open')
+    assert.deepEqual(fresh.totals, [0])
+    assert.equal(fresh.choice, null)
+    await request(student, remote, cmd('vote', 0), 409)
+  })
+
+  await t.test('a class of 36 can vote on every spectrum question in sequence', async () => {
+    const { questions, bands } = spectrumData
+    assert.equal(new Set(questions.map(q=>q.id)).size, questions.length)
+    for (const question of questions) {
+      const { room } = await moveTo(intro(question.id))
+      const poll = '/api/rounds?scene=' + question.id
+      assert.ok(bands[question.correct] && question.prompt && question.answer)
+      const fresh = await request(student, poll)
+      assert.deepEqual(fresh.totals, [0])
+      const votes = await Promise.all(students.map((cookie, i) => request(cookie, poll, {
+        action:'vote', vote:i % bands.length, room, revision:0, id:id()
+      })))
+      assert.ok(votes.every(v=>!v.counts))
+      const shared = await request(host, poll, { action:'reveal', room, revision:0, id:id() })
+      assert.deepEqual(shared.counts, [[8,7,7,7,7]])
+      assert.deepEqual((await request(student, poll)).counts, shared.counts)
+    }
   })
 })

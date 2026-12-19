@@ -15,8 +15,8 @@ const error=status=>json({error:status},status)
 const parseCookie=(req,key)=>req.headers.get('cookie')?.split(/; */).find(item=>item.startsWith(key+'='))?.slice(key.length+1)||''
 const nameFor=id=>id.startsWith('s')?'Student '+id.slice(1,7).toUpperCase():id.startsWith('h')?'Host '+id.slice(1,5):id.startsWith('o')?'Owner':'Visitor'
 const media=/^\/(?:(?:photos|media|scenes)\/[\w-]+\.(?:jpg|png)|media\/[\w-]+\.webp)$/
-const scripts=/^\/(?:guide|recovery|challenges|qr|landsat9|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes|prism|drought|hazards|contributors|presenter)\.js$/
-const styles=/^\/(?:guide|recovery|challenges|lab|polls|classroom-ui|careers|edition|passes|prism|drought|hazards|contributors|forest)\.css$/
+const scripts=/^\/(?:spectrum-data|spectrum|guide|recovery|challenges|qr|landsat9|lessons|live|observations|scales|activity|polls|classroom-ui|nisar-data|careers|edition|passes|prism|drought|hazards|contributors|presenter)\.js$/
+const styles=/^\/(?:spectrum|guide|recovery|challenges|lab|polls|classroom-ui|careers|edition|passes|prism|drought|hazards|contributors|forest)\.css$/
 // Only the public artwork and type used on the sign-in screen load without a session.
 const loginArt=/^\/media\/(?:(?:b1|wadi|fireafter|floodafter|orbit)\.jpg|orbit\.mp4|DM-Sans-(?:400|700)\.woff)$/
 function videoResponse(file,range){

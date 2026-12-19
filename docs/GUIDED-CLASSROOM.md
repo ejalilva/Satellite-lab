@@ -25,6 +25,19 @@ The Node classroom supports one live lesson at a time. All signed-in classroom p
 3. Choose **Open second vote**, then **Close & reveal**. Both distributions appear. For a quick question, reveal directly after round one.
 4. **New poll** starts the question over. The owner activity export retains pseudonymous events. Avoid promising that no records exist. No names or individual vote histories are shown to the class.
 
+## Where on the spectrum?
+
+Start the guided class before students join. From the opening poll, choose **Start spectrum game** on the console. You can also start it beside the wavelength slider on the projector. Outside a guided class, **Play the spectrum game** offers individual practice without submitting votes.
+
+1. Ask “How many kinds of waves have you used just to answer a poll?” Start with the phone screen, then keep the same phone and ask how the vote reaches the router.
+2. Give everyone time to choose a band. Only the presenter console shows the distribution during voting. Use **Close & discuss** and a second vote when the room splits, or **Close & reveal** for a quick answer. Each dot shows one final vote for this question. The band widths are schematic.
+3. Use **Next question** to move the class together. Pause after the remote and warm skin. Ask why a camera for one might miss the other. For a short version, jump to **Soil moisture** in the activity list after those first four examples. The other examples cover a 5G call, reheating food and sunburn.
+4. Choose **Show recap** for all eight examples, including any you skipped. **Explore wavelengths** brings back the original slider. Ask which invisible signals an animal might sense, then continue to the bee and pit viper.
+
+Returning to an earlier question restores its votes. Choose **New poll** to replay it. Students can always use **Rejoin class**. Wait for the new question title before using controls on a second device.
+
+The wavelength labels are examples. See [Vishay on remote controls](https://www.vishay.com/docs/80073/general.pdf), [NASA on infrared](https://science.nasa.gov/wp-content/uploads/2023/09/Electromagnetic_Math.pdf), [Wi-Fi bands](https://www.intel.com/content/www/us/en/products/docs/wireless/2-4-vs-5ghz.html), [FCC C-band](https://docs.fcc.gov/public/attachments/doc-409407a1.pdf), [oven wavelengths](https://wpcdn.web.wsu.edu/wp-labs/uploads/sites/1254/2016/04/Tang255.pdf) and [NASA on SMAP](https://science.nasa.gov/science-research/earth-science/a-decade-of-global-water-cycle-monitoring-nasa-soil-moisture-active-passive-mission/).
+
 ## Agriculture challenge
 
 Students get one of twelve tiles in the western three quarters of the image. With 36 browser identities there are three per tile. Each student starts with a private view of their own labels and paints near the ring. Saved labels already go to the class. Choose **Compare class labels** to see pooled examples and inspect disagreement. Everyone needs at least two categories across the selected training examples.

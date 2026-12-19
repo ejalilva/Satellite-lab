@@ -8,18 +8,40 @@
  const optical=['farms','fire','flood']
  const topics={start:'Welcome',farms:'Agriculture',fire:'Wildfire',flood:'Floods',trees:'GEDI',et:'OpenET',gravity:'GRACE',bloom:'PACE',rain:'IMERG',lhasa:'Landslides',end:'Closing'}
  const steps=['Opening poll','Look','Lenses','Indices','Train AI','Sensors','Careers','Saved maps','Opportunities']
- const name=t=>t.scene==='start'||t.scene==='end'?steps[t.step]:topics[t.scene]+(optical.includes(t.scene)?' · '+steps[t.step]:'')
+ const spectrum=window.labSpectrum
+ const questions=spectrum?.questions||[]
+ const waveOrder=questions.length?[...questions.map(q=>q.id),'recap','explorer']:[]
+ const nextWave=t=>t.scene==='start'?waveOrder[waveOrder.indexOf(t.spectrum)+1]:undefined
+ const waveTarget=spectrum=>({scene:'start',step:0,spectrum})
+ function name(t){
+   if(t.spectrum==='recap')return 'Spectrum recap'
+   if(t.spectrum==='explorer')return 'Explore wavelengths'
+   const i=waveOrder.indexOf(t.spectrum)
+   if(i>=0)return 'Spectrum '+(i+1)+' / '+questions.length+' · '+questions[i].name
+   return t.scene==='start'||t.scene==='end'?steps[t.step]:topics[t.scene]+(optical.includes(t.scene)?' · '+steps[t.step]:'')
+ }
  const spot=t=>optical.includes(t.scene)&&t.step<=4
- const here=()=>({scene:S.step===0?'start':S.step>=6?'end':S.id,step:S.step})
- const same=(a,b)=>a.scene===b.scene&&a.step===b.step
+ const here=()=>S.step===0?waveTarget(spectrum?.current()):{scene:S.step>=6?'end':S.id,step:S.step}
+ const same=(a,b)=>a.scene===b.scene&&a.step===b.step&&a.spectrum===b.spectrum
  const send=data=>classroomAPI('/api/guide',data)
  const text=(key,value)=>{const el=id(key);if(el&&el.textContent!==String(value))el.textContent=value}
- const key=t=>t.scene+'/'+t.step
+ const key=t=>t.scene+'/'+t.step+(t.spectrum?'/'+t.spectrum:'')
  let g, timer, operating=false, syncing=false, help='',participated=false, firstReady
  let observed='', lastRoute='', applyToken=0, followPending=false, delay=0, clock=0, down=false
  window.labRoom='default'
  window.labSeat=null
  window.labRoomReady=new Promise(resolve=>{firstReady=resolve})
+ // The presenter and projector may be two tabs. Send only refresh hints.
+ // The server remains authoritative, including on separate devices.
+ if(staff && window.BroadcastChannel){
+   const channel=new BroadcastChannel('satellite-lab-presenter')
+   channel.onmessage=({data})=>{
+     if(data==='guide')soon()
+     else if(data==='poll')window.dispatchEvent(new Event('lab-refresh-poll'))
+   }
+   window.addEventListener('lab-change-poll',()=>channel.postMessage('poll'))
+   window.addEventListener('lab-change-guide',()=>channel.postMessage('guide'))
+ }
  const strip=document.createElement('div')
  strip.id='lessonBar'
  strip.hidden=true
@@ -38,7 +60,8 @@
        <section class="guideBox"><div class="guideTop"><span class="gc-tag">Lesson</span><span id="guideState"></span></div>
         <h2 id="guideTitle">Connecting…</h2>
         <label for="guideDest">Activity</label><select id="guideDest"></select>
-        <div class="guideRow"><button class="btn go" id="guideGo">Start class</button><button class="btn sm" id="guideGather">Bring everyone here</button></div>
+        <div class="guideRow"><button class="btn go" id="guideGo">Start class</button><button class="btn sm" id="guideGather">Bring everyone here</button>
+         <button class="btn sm" id="guideWaveNext" hidden></button></div>
         <div id="guidePacing"><div class="guideRow"><select id="guideTime" aria-label="Exploration time"><option value="0">No time limit</option><option value="30">30 seconds</option><option selected value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select><button class="btn sm" id="guideExplore">Explore</button></div>
         <p class="small">Use Spotlight on the projector to share your zoom and bands.</p></div>
         <p id="guideIntro" class="small">Start a fresh class for everyone signed in to this classroom. Polls and map labels start empty.</p>
@@ -59,16 +82,18 @@
        <button class="btn sm" id="guideEnd">End guided class</button>
       </div></div>`
      document.body.append(pane)
-     const option=(scene,step)=>id('guideDest').add(new Option(name({scene,step}),scene+'/'+step))
+     const option=t=>id('guideDest').add(new Option(name(t),key(t)))
      for(const scene of Object.keys(topics)){
        const list=scene==='start'?[0]:scene==='end'?[6,7,8]:optical.includes(scene)?[1,2,3,4,5]:[1]
-       list.forEach(step=>option(scene,step))
+       list.forEach(step=>option({scene,step}))
+       if(scene==='start')waveOrder.forEach(wave=>option(waveTarget(wave)))
      }
      id('guideGo').disabled=true
      id('guideGo').onclick=()=>{
-       const [scene,step]=id('guideDest').value.split('/')
-       command(g.mode==='off'?'start':'move','follow',{scene,step:+step})
+       const [scene,step,spectrum]=id('guideDest').value.split('/')
+       command(g.mode==='off'?'start':'move','follow',{scene,step:+step,spectrum})
      }
+     id('guideWaveNext').onclick=()=>command('move','follow',waveTarget(nextWave(g.target)))
      id('guideGather').onclick=()=>command('move','follow',g.target)
      id('guideExplore').onclick=()=>command('move','explore',g.target,+id('guideTime').value)
      id('guideReset').onclick=()=>command('clearHelp')
@@ -115,6 +140,9 @@
      id('gFollow').onclick=()=>command('move','follow',here())
      id('gExplore').onclick=()=>command('move','explore',here(),60)
      id('gSpot').onclick=()=>command('move','spotlight',snapshot())
+     window.labGuideSpectrum=async wave=>{
+       if(g&&g.mode!=='off'&&await command('move','follow',waveTarget(wave)))await apply(true)
+     }
    }else{
      id('gRejoin').onclick=()=>{if(g?.mode!=='off')apply(true);soon()}
      const toggle=on=>{id('signalList').hidden=!on;id('gHelp').setAttribute('aria-expanded',String(on))}
@@ -155,6 +183,10 @@
    id('guideGo').disabled=down
    text('guideTitle',active?name(t):'Ready to start')
    text('guideGo',active?'Go to activity':'Start class')
+   const next=nextWave(t)
+   id('guideWaveNext').hidden=!active||!next
+   id('guideWaveNext').disabled=down
+   if(next)text('guideWaveNext',!t.spectrum?'Start spectrum game':next==='recap'?'Show recap':next==='explorer'?'Explore wavelengths':'Next question →')
    for(const k of ['guidePeople','guideFeedback','guidePacing','guideGather','guideEnd'])id(k).hidden=!active
    id('guideIntro').hidden=active
    const s=g.stats
@@ -178,7 +210,8 @@
    id('guideTraining').hidden=t.step!==4
    text('guideTraining',s.labeled+' contributed labels · '+s.trained+' ran a model')
    id('guidePhoto').hidden=!spot(t)||!(s.error+s.loading)
-   const poll=t.scene==='start'?'leaf':t.scene==='farms'&&t.step===3?'farmNDVI':t.scene==='farms'&&t.step===4?'farmAI':t.step===1?t.scene:null
+   const poll=t.spectrum?questions.find(q=>q.id===t.spectrum)?.id:
+     t.scene==='start'?'leaf':t.scene==='farms'&&t.step===3?'farmNDVI':t.scene==='farms'&&t.step===4?'farmAI':t.step===1?t.scene:null
    id('guidePollBox').hidden=!poll
    window.labPollControls?.(id('guidePoll'),poll)
  }
@@ -197,6 +230,7 @@
  function signature(){return JSON.stringify(g?.mode==='spotlight'?snapshot():here())}
  function state(){
    const t=here()
+   if(t.spectrum&&!spectrum.ready())return 'loading'
    if(t.step===1 && missions[S.id]?.focus){
      const load=id('obsLoad')
      if(load&&!load.hidden)return load.textContent.includes('unavailable')?'error':'loading'
@@ -211,7 +245,7 @@
  function report(){
    const t=here()
    const known=Object.hasOwn(topics,t.scene)
-   return {action:'ping',room:g.room,revision:g.revision,scene:known?t.scene:'start',step:known?t.step:0,
+   return {action:'ping',room:g.room,revision:g.revision,scene:known?t.scene:'start',step:known?t.step:0,spectrum:t.spectrum,
      status:state(),active:!document.hidden,help,helpEpoch:g.helpEpoch,participated,trained:t.step===4&&!!(Object.keys(S.models).length||!id('gcMaps').hidden)}
  }
  async function apply(force=false){
@@ -226,7 +260,10 @@
      const changed=!same(here(),t)
      if(changed||force){
        document.body.classList.remove('voteOnly')
-       if(t.step===0||t.step>=6)setStep(t.step)
+       if(t.spectrum){
+         if(S.step!==0)setStep(0)
+         spectrum?.show(t.spectrum)
+       }else if(t.step===0||t.step>=6)setStep(t.step)
        else if(S.id!==t.scene||force&&state()==='error'||force&&!S.scene?._after&&optical.includes(t.scene)){
          if(S.id===t.scene&&missions[S.id]?.focus)stopObservation()
          await start(t.scene,t.step)
@@ -273,12 +310,14 @@
    const prev=g, changed=!g||g.room!==data.room, moved=!g||g.revision!==data.revision
    clock=data.serverNow-Date.now()
    g=data
+   if(g.mode==='off'&&g.target.spectrum)g.target={scene:'start',step:0}
    down=false
    if(changed||prev.helpEpoch!==g.helpEpoch)help=''
    if(changed||window.labSeat!==(g.seat??null)){
      window.labRoom=g.room;window.labSeat=g.seat??null
      if(changed&&prev&&!remote){
        ++applyToken;syncing=false;followPending=false;farmReturn=null
+       if(spectrum?.current())spectrum.show()
        if(S.training){S.token++;S.training=GC.busy=false}
        dropModels()
        id('gcMaps').hidden=true
@@ -290,7 +329,8 @@
    if(remote&&(!prev||!same(prev.target,g.target)))id('guideDest').value=key(g.target)
    if(moved&&!remote&&g.mode!=='off'){
      const onlySignal=prev&&!changed&&(prev.helpEpoch!==g.helpEpoch||prev.fallback!==g.fallback)&&same(prev.target,g.target)&&prev.mode===g.mode
-     if(!local&&!onlySignal&&(g.mode!=='explore'||!prev||changed||!same(g.target,prev.target)))apply()
+     if(changed&&g.target.spectrum)apply(true)
+     else if(!local&&!onlySignal&&(g.mode!=='explore'||!prev||changed||!same(g.target,prev.target)))apply()
      if(!staff&&prev&&!changed&&g.fallback!==prev.fallback&&same(here(),g.target)&&['error','loading'].includes(state()))window.labPhotoFallback?.()
    }
    if(local||!observed)observed=signature()
@@ -306,9 +346,11 @@
    try{
      const data=await send({room:g.room,revision:g.revision,action,mode,target,seconds})
      accept(data,true)
+     window.dispatchEvent(new Event('lab-change-guide'))
      // A rapid lens change may have landed while the previous update was in flight.
      if(!remote && (action==='start'||action==='move'))observed=sent
      text('guideMsg','')
+     return true
    }catch(e){
      text('guideMsg',e.status===409?'The class moved elsewhere. Refreshing controls…':'Could not update the class. Check the connection and retry.')
      soon()

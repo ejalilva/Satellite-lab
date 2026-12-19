@@ -1,8 +1,14 @@
 // One live classroom per service. A new run gets new polls, contributions and seats.
 // Keep the current checkpoint in SQLite so a restart or a missed message is harmless.
+import spectrumData from '../app/scripts/spectrum-data.js'
+
 const optical = ['farms','fire','flood']
-function route(scene,step) {
+const spectrumStops = new Set(['recap','explorer',...spectrumData.questions.map(q=>q.id)])
+// Each introduction activity shares step zero. Track which one a device has reached.
+const deviceScene = t=>t.spectrum ? 'start/'+t.spectrum : t.scene
+function route({scene,step,spectrum}) {
   if (!Number.isInteger(step)) return false
+  if (spectrum!==undefined && (scene!=='start'||!spectrumStops.has(spectrum))) return false
   if (scene==='start') return step===0
   if (scene==='end') return step>=6 && step<=8
   if (optical.includes(scene)) return step>=1 && step<=5
@@ -10,8 +16,9 @@ function route(scene,step) {
 }
 const band = n=>Number.isInteger(n)&&n>=0&&n<=8
 function checkpoint(t,mode) {
-  if (!t || !route(t.scene,t.step)) return null
+  if (!t || !route(t)) return null
   const {scene,step}=t, target={scene,step}
+  if (t.spectrum) target.spectrum=t.spectrum
   if (mode!=='spotlight') return target
   if (!optical.includes(scene)||step>4) return null
   if (t.view) {
@@ -57,7 +64,7 @@ export async function guide({sql,now,actor,role,post,request,readJSON,json,error
     if(b.action==='ping'){
       if(presenter)return error(403)
       if(g.mode==='off'||b.room!==g.room)return error(409)
-      if(!route(b.scene,b.step)||!['ready','loading','error','photo'].includes(b.status)||
+      if(!route(b)||!['ready','loading','error','photo'].includes(b.status)||
          !['','stuck','explain','slow'].includes(b.help)||typeof b.active!=='boolean')return error(400)
       const help=(b.helpEpoch??0)===g.helpEpoch ? b.help : ''
       // Allocate once, atomically, even when two browsers join simultaneously.
@@ -66,7 +73,7 @@ export async function guide({sql,now,actor,role,post,request,readJSON,json,error
         ON CONFLICT(room,actor) DO UPDATE SET scene=excluded.scene,step=excluded.step,
         status=excluded.status,help=excluded.help,active=excluded.active,
         participated=excluded.participated,trained_scene=COALESCE(excluded.trained_scene,lesson_devices.trained_scene),touched=excluded.touched`,
-        g.room,actor,g.room,b.scene,b.step,b.status,help,+b.active,b.participated===true?1:0,b.step===4&&b.trained===true?b.scene:null,now).run()
+        g.room,actor,g.room,deviceScene(b),b.step,b.status,help,+b.active,b.participated===true?1:0,b.step===4&&b.trained===true?b.scene:null,now).run()
     }else{
       if(!presenter)return error(403)
       if(!['start','move','clearHelp','fallback','end'].includes(b.action))return error(400)
@@ -104,7 +111,7 @@ export async function guide({sql,now,actor,role,post,request,readJSON,json,error
       if(now-d.touched>18000){stats.offline++;continue}
       if(!d.active){stats.away++;continue}
       if(d.help)stats.help[d.help]++
-      if(d.scene!==g.target.scene||d.step!==g.target.step){stats.elsewhere++;continue}
+      if(d.scene!==deviceScene(g.target)||d.step!==g.target.step){stats.elsewhere++;continue}
       stats[d.status]++
       if(d.participated)stats.participated++
     }

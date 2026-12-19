@@ -17,12 +17,12 @@ window.renderClassPoll = (() => {
   }
   const first = {
     prompt:byId('leafQuestion').textContent,
-    options:['See heat in the dark','See through clouds','Spot stressed plants before they turn brown','See water underground']
+    options:['Because it’s green. Next question!', 'It absorbs mostly green light.', 'It reflects more green light.']
   }
   function getPoll(scene) {
     if (scene==='farms') scene='farmFields'
     const wave=window.labSpectrumData?.questions.find(q=>q.id===scene)
-    const lesson = wave?{...wave,options:window.labSpectrumData.bands}:scene==='leaf'?first:scene==='farmFields'?missions.farms:
+    const lesson = wave?{...wave,options:window.labSpectrumData.bands}:scene==='leafGreen'?first:scene==='farmFields'?missions.farms:
       scene==='farmNDVI'?thresholdLesson:scene==='farmAI'?trainingLesson:missions[scene]
     if (!lesson?.options) return null
     if (!polls.has(scene)) polls.set(scene,{scene,lesson,token:0})
@@ -86,6 +86,7 @@ window.renderClassPoll = (() => {
     if (p.status) setText(p.status,p.message||'')
     if (presenter?.poll===p) presenter.draw()
     if (control?.poll===p) control.draw()
+    if (p.scene==='leafGreen')byId('leafAnswer').hidden=live()?p.data?.phase!=='revealed':p.practice==null
     if (p.scene==='farmAI')byId('aiExplain').hidden=p.data?.phase!=='revealed'
     if (p.scene==='farmNDVI'||(p.scene==='farmFields' && S.id==='farms')||p.scene===S.id) {
       const info=p.scene==='farmNDVI'?byId('thresholdDiscussion').closest('details'):byId('reveal')
@@ -175,10 +176,10 @@ window.renderClassPoll = (() => {
     tick()
   })
   document.addEventListener('DOMContentLoaded',()=>{
-    for (const [prefix,scene] of [['leaf','leaf'],['field','farmFields'],['threshold','farmNDVI'],['ai','farmAI']]) {
+    for (const [prefix,scene] of [['leaf','leafGreen'],['field','farmFields'],['threshold','farmNDVI'],['ai','farmAI']]) {
       const p=getPoll(scene)
       mount(p,byId(prefix+'Poll'),byId(prefix+'Total'),byId(prefix+'Status'))
-      if (window.classHost && scene!=='leaf') {
+      if (window.classHost && prefix!=='leaf') {
         const button=node('button','btn sm poll-present','Present poll')
         button.id=prefix+'Results'
         button.setAttribute('aria-haspopup','dialog')

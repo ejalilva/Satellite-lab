@@ -3,7 +3,8 @@
 import spectrumData from '../app/scripts/spectrum-data.js'
 
 const spectrum = Object.fromEntries(spectrumData.questions.map(q=>[q.id,spectrumData.bands.length]))
-const sizes = {leaf:4, farmFields:3, farmNDVI:3, farmAI:3, flood:3, fire:3, bloom:3, et:3,
+// The previous four-choice superpower poll used "leaf". Keep its ballots separate.
+const sizes = {leaf:4, leafGreen:3, farmFields:3, farmNDVI:3, farmAI:3, flood:3, fire:3, bloom:3, et:3,
   rain:3, lhasa:3, drought:3, gravity:3, trees:4,...spectrum}
 const commands = {
   close:  ["phase='open'", "phase='discuss'"],
@@ -33,7 +34,7 @@ export async function rounds({DB,sql,now,actor,role,request,u,post,readJSON,json
     // cannot cross a close, second round or reset. Retries never replay edits.
     const requestId = actor+':poll:'+b.id
     const isSpectrum = Object.hasOwn(spectrum,scene)
-    const step = scene==='leaf'||isSpectrum?0:scene==='farmNDVI'?3:scene==='farmAI'?4:1
+    const step = scene==='leaf'||scene==='leafGreen'||isSpectrum?0:scene==='farmNDVI'?3:scene==='farmAI'?4:1
     const [condition,change] = vote ? ["phase='open'"] : commands[b.action]
     // A phone can still be displaying the last device while the class moves on.
     // Check the current checkpoint inside the same transaction as the ballot.

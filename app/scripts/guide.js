@@ -211,7 +211,7 @@
    text('guideTraining',s.labeled+' contributed labels · '+s.trained+' ran a model')
    id('guidePhoto').hidden=!spot(t)||!(s.error+s.loading)
    const poll=t.spectrum?questions.find(q=>q.id===t.spectrum)?.id:
-     t.scene==='start'?'leaf':t.scene==='farms'&&t.step===3?'farmNDVI':t.scene==='farms'&&t.step===4?'farmAI':t.step===1?t.scene:null
+     t.scene==='start'?'leafGreen':t.scene==='farms'&&t.step===3?'farmNDVI':t.scene==='farms'&&t.step===4?'farmAI':t.step===1?t.scene:null
    id('guidePollBox').hidden=!poll
    window.labPollControls?.(id('guidePoll'),poll)
  }

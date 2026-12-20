@@ -96,7 +96,7 @@ a{color:var(--link)}
 .pick h1{font-size:clamp(36px,6.4vw,72px);max-width:17ch}
 .pick h2{font-size:clamp(28px,4.4vw,48px);margin-top:52px;max-width:20ch}
 .pick .lead{font-size:clamp(17px,2.1vw,21px);max-width:60ch;margin-top:18px;color:var(--ink2)}
-/* the opening: the same thing seen in two kinds of light, and a ruler of wavelengths */
+/* Eye, camera and animal vision */
 .see{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
 .see figure{margin:0;min-width:0}
 .see svg{display:block;width:100%;height:auto}
@@ -125,14 +125,6 @@ a{color:var(--link)}
 .shot .seg button{padding:7px 10px;font-size:14px}
 .shot figcaption{font-size:14.5px;min-height:5.8em}
 .shot small{font-size:12px;color:var(--ink2)}
-.wavebox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px}
-.wavebox svg{display:block;width:100%;height:auto;cursor:pointer}
-.wavebox text{font:500 11.5px var(--body);fill:var(--ink2)}
-.devs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
-.dev{border:0;background:none;padding:0;color:var(--ink2);font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;opacity:.75}
-.dev img{display:block;width:100%;max-width:64px;height:auto;border-radius:50%}
-.dev[aria-pressed="true"]{opacity:1;color:var(--ink);font-weight:700}
-.dev[aria-pressed="true"] img{outline:3px solid var(--ink);outline-offset:1px}
 .cards{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:34px}
 .card{grid-column:span 3;text-align:left;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;transition:transform .12s, box-shadow .12s}
 .card:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--ink)}
@@ -351,7 +343,7 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
 #leafPoll{margin:12px 0 6px}
 #leafPoll button{font-size:16px;cursor:pointer}
 #leafPoll button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--choice)}
-.animalDemo,.light .wavebox{margin-top:14px}
+.animalDemo{margin-top:14px}
 .animalStory .small{margin-top:12px}
 @media(min-width:850px){
   .animalStory{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:32px;padding-top:28px}
@@ -450,24 +442,10 @@ html[data-look="poster"]{--paper:#081725;--card:#102738;--field:#0B1C2B;--ink:#F
         <figcaption><b>A camera.</b> A lens focuses light on a sensor. Color filters help the sensor measure red, green and blue light separately.</figcaption>
       </figure></div>
     </section>
-    <section id="spectrumGame" hidden aria-labelledby="spectrumQuestion"></section>
-    <section class="light" id="waveExplorer" aria-labelledby="waveTitle">
-      <div>
-        <h2 id="waveTitle">What makes red, green and blue light different?</h2>
-        <p>Light travels as an electromagnetic wave. The distance between peaks is its wavelength. Red light has a longer wavelength than blue light.</p>
-        <div id="spectrumLaunch" hidden>
-          <p>How many kinds of waves have you used today?</p>
-          <button class="btn go" id="playSpectrum" type="button">Play the spectrum game</button>
-        </div>
-      </div><div>
-      <div class="wavebox">
-        <svg id="waveSvg" viewBox="0 0 560 122" role="img" aria-label="A wave drawn at the chosen wavelength, above a ruler that runs from ultraviolet through visible light, infrared and heat to microwaves"></svg>
-        <input type="range" id="waveIn" min="0" max="1000" step="1" value="70" aria-label="Wavelength, from short to long">
-        <div class="devs" id="devs" role="group" aria-label="Things that use each kind of light"></div>
-        <p class="read" id="waveRead" aria-live="polite"></p>
-        <p class="small" style="margin-top:8px">Drag from blue to red. Watch the peaks spread apart. Scale compressed. Images from NASA.</p>
-      </div>
-      </div>
+    <section id="spectrumLesson" aria-labelledby="waveTitle">
+      <h2 id="waveTitle">What makes red, green and blue light different?</h2>
+      <p>Light travels as an electromagnetic wave. <strong>Wavelength</strong> is the distance from one peak to the next. <strong>Frequency</strong> is how many peaks pass a point each second. From red to green to blue, the waves get shorter and the frequency gets higher.</p>
+      <div id="spectrumGame" role="group" aria-labelledby="spectrumQuestion"></div>
     </section>
     <div class="animalStory">
     <div class="starter">
@@ -2130,66 +2108,7 @@ async function setEye(kind){
   $("#eyeRead").textContent = kind==="heat" ? "Tap the image to read the temperature of a spot." : "Bright means a strong echo. Black means the pulse bounced away.";
 }
 
-/* ---------- the opening: light is a wave ---------- */
-const LMIN=Math.log10(200), LMAX=Math.log10(4e8);        // the ruler runs from 200 nanometers to 40 centimeters, each step ten times longer
-const ZONES=[
-  {to:400,      name:"Ultraviolet", who:"Shorter waves, higher frequency and more energy per photon than visible light. Sunscreen helps protect your skin from UV."},
-  {to:700,      name:"Visible light", who:"The only waves your eyes catch."},
-  {to:2500,     name:"Near and shortwave infrared", who:"Invisible to you. Sentinel-2 and Landsat record it, and plants shine in it."},
-  {to:5000,     name:"Mid infrared", who:"Satellites watch here to spot wildfires."},
-  {to:30000,    name:"Thermal infrared", who:"Your warm body emits it. Pit vipers sense it. So does Landsat."},
-  {to:1e6,      name:"Far infrared", who:"The air soaks up most of it, so few satellites look here."},
-  {to:Infinity, name:"Microwaves", who:"Phones use microwaves to communicate. Radar satellites use echoes to map Earth through clouds."}
-];
-// Everyday things at the wavelength they use. The round pictures are cut from NASA's diagram of the electromagnetic spectrum.
-const DEVICES=[
-  {nm:320,   name:"Sunburn",        img:"photos/ems-sunburn.png"},
-  {nm:550,   name:"Your eye",       img:"photos/ems-eye.png"},
-  {nm:940,   name:"TV remote",      img:"photos/ems-remote.png"},
-  {nm:1e4,   name:"Body heat",      img:"photos/ems-body.png"},
-  {nm:1.2e8, name:"Microwave oven", img:"photos/ems-oven.png"},
-  {nm:3e8,   name:"Cell phone",     img:"photos/ems-phone.png"}
-];
-const WAVE={nm:550, W:560, x0:12, x1:548};
-const nmOf = v => Math.pow(10, LMIN+v/1000*(LMAX-LMIN));
-const wavePos = nm => (Math.log10(nm)-LMIN)/(LMAX-LMIN);
-const two = v => Number(v.toPrecision(2)).toLocaleString("en-US");
-const fmtWave = nm => nm<1000 ? `${Math.round(nm/10)*10} nanometers` : nm<1e6 ? `${two(nm/1e3)} micrometers` : nm<1e7 ? `${two(nm/1e6)} millimeters` : `${two(nm/1e7)} centimeters`;
-function fmtFreq(nm){ const hz=2.998e17/nm; return hz>=1e12 ? `${two(hz/1e12)} trillion` : `${two(hz/1e9)} billion`; }
-const wavePeriod = () => 7+wavePos(WAVE.nm)*150;           // how long one wave is drawn on screen
-function buildWave(){
-  const svg=$("#waveSvg"), W=Math.max(280,Math.min(620,(svg.parentNode.clientWidth||588)-28)), x0=12, x1=W-12;
-  Object.assign(WAVE,{W,x0,x1});
-  svg.setAttribute("viewBox",`0 0 ${W} 122`);
-  const X=nm=>x0+wavePos(nm)*(x1-x0), P=wavePeriod(), mx=X(WAVE.nm);
-  const seg=(a,b,fill)=>`<rect x="${X(a).toFixed(1)}" y="70" width="${(X(b)-X(a)).toFixed(1)}" height="16" fill="${fill}"/>`;
-  const lab=(a,b,t)=>`<text x="${((X(a)+X(b))/2).toFixed(1)}" y="104" text-anchor="middle">${t}</text>`;
-  const col = WAVE.nm>=400 && WAVE.nm<=700 ? `hsl(${Math.round(270*(700-WAVE.nm)/300)},78%,46%)` : "var(--ink)";
-  svg.innerHTML=`<defs><linearGradient id="wvis" x1="0" x2="1"><stop offset="0" stop-color="#6A3FD6"/><stop offset=".3" stop-color="#2C7BE5"/><stop offset=".5" stop-color="#19B36B"/><stop offset=".7" stop-color="#F2C81A"/><stop offset="1" stop-color="#E8452C"/></linearGradient></defs>`
-    +`<path d="M${x0},5 v8 M${x0},9 h${P.toFixed(1)} M${(x0+P).toFixed(1)},5 v8" fill="none" style="stroke:var(--ink2)" stroke-width="1.5"/><text x="${(x0+P+6).toFixed(1)}" y="13">one wavelength</text>`
-    +`<path id="wavePath" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:${col}"/>`
-    +seg(200,400,"#8E6BE0")+seg(400,700,"url(#wvis)")+seg(700,5000,"#9B2433")+seg(5000,3e4,"#D2562B")+seg(3e4,1e6,"#8F8790")+seg(1e6,4e8,"#59647C")
-    +`<text x="${(X(400)-10).toFixed(1)}" y="64">your eyes</text>`
-    +lab(200,400,"UV")+lab(700,5000,"infrared")+lab(5000,3e4,"heat")+(W>=400?lab(3e4,1e6,"far infrared"):"")+lab(1e6,4e8,"microwaves")
-    +`<path d="M${mx.toFixed(1)},66 v24" fill="none" style="stroke:var(--ink)" stroke-width="3"/><path d="M${(mx-6).toFixed(1)},116 h12 l-6,-9z" style="fill:var(--ink)"/>`;
-  wavePath();
-}
-function wavePath(){
-  const el=$("#wavePath"); if(!el) return;
-  const {x0,x1}=WAVE, k=2*Math.PI/wavePeriod(); let d="";
-  for(let x=x0;x<=x1;x+=1) d+=(x===x0?"M":"L")+x+","+(35-14*Math.sin(k*(x-x0))).toFixed(1);
-  el.setAttribute("d",d);
-}
-function setWave(nm,fromSlider){
-  WAVE.nm=nm; if(!fromSlider) $("#waveIn").value=Math.round(wavePos(nm)*1000);
-  const z=ZONES.find(z=>nm<z.to);
-  let near=null, gap=0.06;                                  // the device within about 15 percent of this wavelength, if any
-  DEVICES.forEach(d=>{ const g=Math.abs(Math.log10(d.nm/nm)); if(g<gap){ gap=g; near=d; } });
-  $$("#devs .dev").forEach((b,i)=>b.setAttribute("aria-pressed", String(DEVICES[i]===near)));
-  $("#waveRead").innerHTML=`Wavelength: ${fmtWave(nm)}<small>Frequency: about ${fmtFreq(nm)} waves a second.<br>${z.name}. ${z.who}</small>`;
-  buildWave();
-}
-function initLight(){
+function initAnimalVision(){
   // each photo is looked for in the photos folder first, then on its original site
   $$(".pic img").forEach(im=>{
     im.onerror=()=>{ if(!im.dataset.tried){ im.dataset.tried="1"; im.src=im.dataset.remote; } else im.closest(".pic").classList.add("missing"); };
@@ -2200,18 +2119,12 @@ function initLight(){
     fig.querySelector(".pic").dataset.show=b.dataset.show;
     seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
     fig.querySelector("figcaption").textContent=b.dataset.cap;
-    setWave(+b.dataset.nm);
   }));
-  $("#devs").innerHTML=DEVICES.map((d,i)=>`<button class="dev" data-i="${i}" aria-pressed="false"><img src="${d.img}" alt="" width="144" height="144">${esc(d.name)}</button>`).join("");
-  $("#devs").addEventListener("click",e=>{ const b=e.target.closest(".dev"); if(b) setWave(DEVICES[+b.dataset.i].nm); });
   $$(".ibtn").forEach(b=>b.addEventListener("click",()=>{
     const panel=$("#"+b.getAttribute("aria-controls")), open=panel.hidden;
     $$(".info").forEach(x=>{ x.hidden=true; }); $$(".ibtn").forEach(x=>x.setAttribute("aria-expanded","false"));
     if(open){ panel.hidden=false; b.setAttribute("aria-expanded","true"); }
   }));
-  $("#waveIn").addEventListener("input",e=>setWave(nmOf(+e.target.value),true));
-
-  setWave(550);
 }
 
 /* ---------- screens ---------- */
@@ -2356,7 +2269,6 @@ function setStep(n, quiet){
     if(!short){setChip(); syncZoom(); render();}
   }
   if(!gcActive())$("#gcTiles").hidden=true;
-  if(n===0) buildWave();
   if(n===6) fillYou();
   if(!quiet){ try{ history.replaceState(null,"", n===0 ? location.pathname+location.search : n>=6&&!S.id?`#end/${n}`:`#${S.id}/${n}`); }catch(e){} window.scrollTo(0,0); }
 }
@@ -2737,8 +2649,8 @@ function init(){
   const stop=()=>{ if(!painting) return; GC.drawing=painting=false; if(gcActive()){gcSave();gcSync(true);return;} if(S.model) S.dirty=true; syncModel(); };
   view.addEventListener("pointerup",stop); view.addEventListener("pointercancel",stop);
 
-  let rz=0; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.step===2) drawSpectrum(); if(S.step===0) buildWave(); },150); });
-  initLight();
+  let rz=0; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.step===2) drawSpectrum(); },150); });
+  initAnimalVision();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) $$(".see svg").forEach(v=>{ if(v.pauseAnimations) v.pauseAnimations(); });
   // Deep links work both on first load and when following another invitation in the same tab.
   function openRoute(){

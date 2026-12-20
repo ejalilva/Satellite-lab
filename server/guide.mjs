@@ -3,7 +3,7 @@
 import spectrumData from '../app/scripts/spectrum-data.js'
 
 const optical = ['farms','fire','flood']
-const spectrumStops = new Set(['recap','explorer',...spectrumData.questions.map(q=>q.id)])
+const spectrumStops = new Set(['recap',...spectrumData.questions.map(q=>q.id)])
 // Each introduction activity shares step zero. Track which one a device has reached.
 const deviceScene = t=>t.spectrum ? 'start/'+t.spectrum : t.scene
 function route({scene,step,spectrum}) {
@@ -48,7 +48,10 @@ export async function guide({sql,now,actor,role,post,request,readJSON,json,error
   const presenter=role!=='student'
   async function read(){
     const r=await sql('SELECT * FROM lesson_guide WHERE singleton=1').first()
-    return {room:r.room,revision:r.revision,mode:r.mode,target:JSON.parse(r.target),
+    const target=JSON.parse(r.target)
+    // A class saved on the retired wavelength slider resumes at the recap.
+    if(target.spectrum==='explorer')target.spectrum='recap'
+    return {room:r.room,revision:r.revision,mode:r.mode,target,
       until:r.until_time,helpEpoch:r.help_epoch,fallback:r.fallback,expires:r.expires}
   }
   let g=await read()

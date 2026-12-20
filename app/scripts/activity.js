@@ -15,7 +15,7 @@
     'gcOverlap','gcTie','gcNext','gcUnpin','forestExample','forestTracks','lhasaRain','qrDeck','closeCodes','printCodes','copyLesson','openVote',
     'collect','printViews','seeViews','tipLinks','stageJump','removeView',
     'swipeScenes','swipeRange','studyView','missionNav','missionFilter','comparePixels','nirDemo','dimLight','resetLight','jumpJobs','careerJob','careerStage','gcLearn','gcNasaOpen','naLoad','naPlus','naMinus','naCase','naDate',
-    'geo','retry','together','waveIn','chR','chG','chB','redDemo','ixA','ixB',
+    'geo','retry','together','chR','chG','chB','redDemo','ixA','ixB',
     'vScore','vMine','thr','dBelow','dAbove','gcSource','gcRgb','gcCir','gcSwir',
     'gcGrid','gcReset','vLabels','vMap','clearLab','baseline','gcAlg','gcEqual',
     'stFew','stBad','stOff','kmBtn','checkBtn','home','next','again','back',
@@ -24,7 +24,7 @@
   ])
   const options = new Set([
     ...controlIDs, ...scenes,
-    'lin','rf','nn','few','bad','all','mine','wave','device','place','goal',
+    'lin','rf','nn','few','bad','all','mine','place','goal',
     'rgb','cir','swir','nat','edge','ndvi','water','burn','algae',
     'sun','radar','heat','soil','pace','before','after','play','pause','ended',
     'seeked','volumechange','ratechange','error','keyboard','drag','tap',
@@ -181,7 +181,7 @@
   }).observe(byID('fail'),{attributes:true,attributeFilter:['hidden']})
 
   function click(event) {
-    const el = event.target.closest('button,a,summary,[data-b],#waveSvg')
+    const el = event.target.closest('button,a,summary,[data-b]')
     if (!el || el.disabled || el.hasAttribute('data-vote')) return
     const {id,dataset:d} = el
     if (el.tagName==='SUMMARY') {
@@ -202,10 +202,8 @@
     if (d.scene) return record('navigation',{target:d.scene})
     if (id==='home'||id==='back'||id==='next'||id==='again'||id==='together')
       return record('navigation',{control:id})
-    if (id==='waveSvg') return record('control',{control:'wave'})
     if (d.show) return record('image_mode',{control:'animal',value:+d.nm})
     if (el.matches('.ibtn')) return record('panel',{control:el.getAttribute('aria-controls'),open:el.getAttribute('aria-expanded')!=='true'})
-    if (el.matches('.dev')) return record('choice',{control:'device',index:+d.i})
     if (el.closest('#hits')) return record('choice',{control:'place'})
     if (d.choice !== undefined) return record('choice',{control:'layer',index:+d.choice})
     if (d.b !== undefined) return record('choice',{control:'band',value:+d.b})

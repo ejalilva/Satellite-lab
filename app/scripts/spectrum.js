@@ -3,10 +3,8 @@
 ;(() => {
   const {questions,bands,bandAt}=window.labSpectrumData
   const el=id=>document.getElementById(id)
-  const game=el('spectrumGame'), explorer=el('waveExplorer')
-  const play=el('playSpectrum'), launch=el('spectrumLaunch')
+  const game=el('spectrumGame')
   const guided=()=>!!window.labRoom && window.labRoom!=='default'
-  const move=id=>guided()?window.labGuideSpectrum?.(id):show(id)
   const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
   const icons={
     phone:'<g stroke="#142e47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 24 34)"><rect x="9" y="8" width="30" height="51" rx="7" fill="#99b5ce"/><rect x="13" y="13" width="22" height="39" rx="3" fill="#23bc97" stroke-width="2"/><path d="M15 39V16H33Z" fill="#56deaf" stroke="none"/><path d="M21 16h6M22 55.5h4" stroke-width="2.5"/><path fill="white" stroke="none" d="M17 25q0-3 4-3l3 6-2.5 2a15 15 0 006 7l2-2 4 4q-1 5-5 4Q18 38 17 25"/></g><path d="M45 9q8 5 7 15M49 3q12 7 10 22M42 15q4 3 3 7" fill="none" stroke="#1374ce" stroke-width="4"/></g>',
@@ -36,39 +34,31 @@
       <path d="${curve}" fill="none" stroke="url(#spLight)" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     </svg>`
 
-  let current, connected=true, cleanup
-  function updateLaunch(){
-    launch.hidden=guided()&&!window.classHost
-    play.textContent=guided()?'Start spectrum game':'Play the spectrum game'
-  }
-  play.onclick=()=>move(questions[0].id)
-  updateLaunch()
-  window.addEventListener('lab-room',updateLaunch)
-
+  let current, room, connected=true, cleanup
+  // Keep the opening poll active and the page still until a presenter
+  // explicitly opens a spectrum vote.
   function show(id){
     cleanup?.()
-    cleanup=null
     window.labSpectrumPoll()
-    current=id
+    room=window.labRoom||'default'
+    current=guided()?id:undefined
     connected=true
-    const index=questions.findIndex(q=>q.id===id)
-    game.replaceChildren()
-    game.hidden=index<0 && id!=='recap'
-    explorer.hidden=!game.hidden
-    if(game.hidden){
-      if(id==='explorer'){
-        buildWave()
-        scrollBelowHeader(explorer)
-      }
-      return
+    cleanup=board(current)
+    if(current){
+      el('spectrumQuestion').focus({preventScroll:true})
+      // Include the explanation on the first question when it fits above
+      // the board. On small screens keep the voting surface within reach.
+      const lesson=el('spectrumLesson')
+      const header=document.querySelector('header.top')
+      const fits=lesson.offsetHeight+(header?.offsetHeight||0)+16<=window.innerHeight
+      scrollBelowHeader(current===questions[0].id&&fits?lesson:game)
     }
-    cleanup=board(index)
-    el('spectrumQuestion').focus({preventScroll:true})
-    scrollBelowHeader(game)
   }
 
-  function board(index){
-    const recap=index===-1, practice=!guided()&&!recap, live=!practice&&!recap
+  function board(id){
+    const recap=id==='recap', practice=!guided(), live=!practice&&!recap
+    const waiting=live&&!id
+    const index=id?questions.findIndex(q=>q.id===id):0
     const presenter=guided()&&window.classHost
     const active=questions[index]||questions[0], next=questions[index+1]
     const objects=live?[active]:questions
@@ -80,12 +70,16 @@
       <div class="sp-meta"><b>Electromagnetic spectrum</b><span id="spCount"></span></div>
       <header class="sp-heading">
         ${live?`<div class="sp-tray">${card(active)}</div>`:''}
-        <div><h2 id="spectrumQuestion" tabindex="-1">${live?active.prompt:recap?'Where the signals belong':'Match the signals'}</h2>
+        <div><h3 id="spectrumQuestion" tabindex="-1">${live?active.prompt:recap?'Where the signals belong':'Match the signals'}</h3>
         <p id="spInstruction"></p></div>
       </header>
       ${live?'':`<div class="sp-tray" role="group" aria-label="Objects to place">${questions.map(card).join('')}</div>
       <p id="spPrompt"></p>`}
-      <div class="sp-axis"><span>← Longer waves</span><small>Illustration · not to scale</small><span>Shorter waves →</span></div>
+      <div class="sp-axis">
+        <span><b></b>Lower frequency</span>
+        <small>Illustration · not to scale</small>
+        <span><b></b>Higher frequency</span>
+      </div>
       <div class="sp-track" role="slider" aria-label="Place an object on the spectrum" aria-describedby="spInstruction spKeys" tabindex="0" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500">
         <div class="sp-glow"></div>
         ${wave}
@@ -98,11 +92,10 @@
       <p id="spectrumStatus" role="status"></p>
       <div class="sp-answer" aria-live="polite" hidden></div>
       <div class="sp-actions">
-        <button class="btn go" type="button" id="spectrumReveal" hidden>${practice?'Check placements':'Close & reveal'}</button>
+        <button class="btn go" type="button" id="spectrumReveal" hidden>${practice?'Check placements':waiting?'Open voting':'Close & reveal'}</button>
         <button class="btn go" type="button" id="spectrumNext" hidden>${next?'Next question →':'Show recap'}</button>
         <button class="btn sm" type="button" id="spKey" hidden>Show answers</button>
         <button class="btn sm" type="button" id="spClear" hidden>Start over</button>
-        <button class="btn sm" type="button" id="spectrumExit" hidden>${recap?'Explore wavelengths':'Back to wavelengths'}</button>
       </div>`
     const track=game.querySelector('.sp-track'), ribbon=track.querySelector('.sp-ribbon')
     const marks=track.querySelector('.sp-marks'), dots=track.querySelector('.sp-dots')
@@ -110,7 +103,6 @@
     const pieces=[...game.querySelectorAll('.sp-piece')], status=el('spectrumStatus')
     const feedback=game.querySelector('.sp-answer'), instruction=el('spInstruction')
     const reveal=el('spectrumReveal'), advance=el('spectrumNext'), reset=el('spClear'), answerKey=el('spKey')
-    const exit=el('spectrumExit')
     const ghost=document.createElement('div')
     ghost.className='sp-ghost'
     ghost.hidden=true
@@ -200,6 +192,7 @@
       track.setAttribute('aria-valuetext',key?label(selected.correct):mine==null?'Unplaced':bandName(mine))
       set(el('spCount'),live?`Signal ${index+1} / ${questions.length}`:recap?'Recap':key?'Answer key':`${choices.size} / ${questions.length} placed`)
       set(instruction,recap||key?'Choose an icon to find out how it uses light.':
+        waiting?'Which part of the wave would you choose?':
         revealed?'Each dot represents one class vote.':
         live&&poll?.phase==='discuss'?'Compare your reasoning with a neighbor.':
         presenter?'Place the icon on your own device.':
@@ -231,7 +224,8 @@
       }
       let note=''
       if(live){
-        if(!poll)note='Connecting to the class…'
+        if(waiting)note=presenter?'Open voting when the class is ready.':'Your presenter will open voting.'
+        else if(!poll)note='Connecting to the class…'
         else if(revealed){
           const correct=poll.counts[round-1][active.correct]
           note=(mine!=null?'Your pick · '+bandName(mine)+'   /   ':'')+correct+' of '+total+' matched'+(round===2?' · First vote '+poll.counts[0][active.correct]+' of '+poll.totals[0]:'')
@@ -251,14 +245,13 @@
         const content=`<strong>${label(selected.correct)} · ${selected.wavelength}</strong><p>${selected.answer}</p>`
         if(feedback.innerHTML!==content)feedback.innerHTML=content
       }else feedback.replaceChildren()
-      reveal.hidden=practice?key||checked:!presenter||recap||!poll||revealed
+      reveal.hidden=practice ? key||checked : !presenter||recap||(!waiting&&!poll)||revealed
       reveal.disabled=practice?!choices.size:!!pending
       advance.hidden=!presenter||!revealed
       advance.disabled=!!pending
       answerKey.hidden=!practice||(!checked&&!key)
       set(answerKey,key?'My placements':'Show answers')
       reset.hidden=!practice||!choices.size
-      exit.hidden=!(practice||presenter)
     }
 
     function choose(q){
@@ -346,15 +339,15 @@
     game.onpointerup=finish
     game.onpointercancel=game.onlostpointercapture=stop
     reveal.onclick=()=>{
+      if(waiting)return window.labGuideSpectrum(active.id)
       if(!practice)return act('reveal')
       checked=true
       if(!choices.has(selected))selected=choices.keys().next().value
       render()
     }
-    advance.onclick=()=>move(next?.id||'recap')
+    advance.onclick=()=>window.labGuideSpectrum(next?.id||'recap')
     answerKey.onclick=()=>{key=!key;render()}
     reset.onclick=()=>{key=checked=false;choices.clear();choose(questions[0])}
-    exit.onclick=()=>move('explorer')
 
     function fit(){
       vertical=window.matchMedia('(max-width:680px)').matches
@@ -362,15 +355,15 @@
       track.setAttribute('aria-orientation',vertical?'vertical':'horizontal')
       line.setAttribute('viewBox',vertical?'0 0 100 1000':'0 0 1000 100')
       line.querySelector('path').setAttribute('transform',vertical?'matrix(0 1 -1 0 100 0)':'translate(0)')
-      const ends=game.querySelectorAll('.sp-axis span')
-      set(ends[0],vertical?'Longer at top':'← Longer waves')
-      set(ends[1],vertical?'Shorter below ↓':'Shorter waves →')
+      const ends=game.querySelectorAll('.sp-axis b')
+      set(ends[0],vertical?'↑ Longer waves':'← Longer wavelength')
+      set(ends[1],vertical?'Shorter waves ↓':'Shorter wavelength →')
       render()
     }
     fit()
     const observer=new ResizeObserver(fit)
     observer.observe(track)
-    if(live)window.labSpectrumPoll(active.id,(data,saving,message,send)=>{
+    if(live&&!waiting)window.labSpectrumPoll(active.id,(data,saving,message,send)=>{
       act=send
       if(poll?.revision!==data?.revision)stop()
       poll=data
@@ -390,4 +383,8 @@
     }
   }
   window.labSpectrum={questions,current:()=>current,ready:()=>connected,show}
+  window.addEventListener('lab-room',()=>{
+    if(room!==window.labRoom)show()
+  })
+  show()
 })()

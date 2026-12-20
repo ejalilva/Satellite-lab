@@ -187,15 +187,27 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
   const moveTo = async (target, status) => request(host, guide,
     at(await request(host), { action: 'move', mode: 'follow', target }), status)
 
-  await t.test('readiness tracks the exact spectrum activity, including recap and explorer', async () => {
+  await t.test('the introduction puts one spectrum game between the eye and animal examples', async () => {
+    const res = await fetch(base, { headers: { cookie: student } })
+    assert.equal(res.status, 200)
+    const page = await res.text()
+    const intro = page.slice(page.indexOf('id="gcScience"'), page.indexOf('class="animalStory"'))
+    assert.equal(page.match(/id="spectrumGame"/g)?.length, 1)
+    assert.match(intro, /electromagnetic wave[\s\S]*Wavelength[\s\S]*Frequency[\s\S]*id="spectrumGame"/)
+    assert.doesNotMatch(intro, /type="range"|id="playSpectrum"|id="waveExplorer"|id="devs"/)
+    assert.match(page, /id="swipeRange"/)
+  })
+
+  await t.test('readiness tracks each spectrum question and ends with the recap', async () => {
     await moveTo(intro('unknown'), 400)
+    await moveTo(intro('explorer'), 400)
     await moveTo({ ...target, spectrum: 'waveScreen' }, 400)
     const first = await moveTo(intro('waveScreen'))
     assert.deepEqual((await request(student)).target, intro('waveScreen'))
     await request(student, guide, at(first, { ...ping, ...intro('unknown') }), 400)
     await request(student, guide, at(first, { ...ping, ...intro('waveScreen'), participated: true }))
     assert.equal((await request(host)).stats.participated, 1)
-    for (const spectrum of ['waveRemote', 'recap', 'explorer', undefined]) {
+    for (const spectrum of ['waveRemote', 'recap', undefined]) {
       const next = await moveTo(intro(spectrum))
       assert.equal(next.stats.ready, 0)
       assert.equal(next.stats.elsewhere, 1)
@@ -203,6 +215,18 @@ test('guided classroom on an isolated server', { timeout: 30000 }, async t => {
       await request(student, guide, at(next, { ...ping, ...intro(spectrum) }))
       assert.equal((await request(host)).stats.ready, 1)
     }
+  })
+
+  await t.test('a class left on the old slider resumes at the spectrum recap', async () => {
+    const db = new DatabaseSync(join(dir, 'lab.sqlite'))
+    try {
+      db.prepare('UPDATE lesson_guide SET target=? WHERE singleton=1').run(JSON.stringify(intro('explorer')))
+    } finally { db.close() }
+    const resumed = await request(student)
+    assert.deepEqual(resumed.target, intro('recap'))
+    await request(student, guide, at(resumed, { ...ping, ...intro('recap') }))
+    assert.equal((await request(host)).stats.ready, 1)
+    await moveTo(intro('waveCell'))
   })
 
   await t.test('spectrum questions keep private tallies, reject late votes and start empty in a new class', async () => {

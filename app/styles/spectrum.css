@@ -1,12 +1,14 @@
-#spectrumLaunch{margin-top:24px}
-#spectrumLaunch p{font-weight:700;margin-bottom:12px}
+#spectrumLesson{margin-top:clamp(32px,4vw,56px)}
+#spectrumLesson #waveTitle{max-width:none;margin:0;font:700 clamp(27px,3.2vw,44px)/1.12 var(--display);letter-spacing:-.04em;text-wrap:balance}
+#spectrumLesson>p{max-width:90ch;margin:12px 0 20px;font-size:clamp(16px,1.5vw,19px);line-height:1.48;color:var(--ink2);text-wrap:pretty}
+#spectrumLesson>p strong{color:var(--ink)}
 #spectrumGame{
  --sp-miss:#ff947e;--sp-surface:#091a2b;--sp-net:#96c9f40c;
- margin:38px auto 0;padding:clamp(14px,2vw,26px);border:1px solid var(--line);
+ margin:0 auto;padding:clamp(14px,2vw,26px);border:1px solid var(--line);
  border-radius:var(--r-lg);background:var(--card);min-width:0
 }
 html[data-theme=light] #spectrumGame{--sp-miss:#b33b27;--sp-surface:#f4f8fc;--sp-net:#2445610d}
-#spectrumGame h2{max-width:46ch;margin:0;font:700 clamp(26px,2.8vw,39px)/1.12 var(--display);letter-spacing:-.04em;text-transform:none;outline:none}
+#spectrumGame h3{max-width:46ch;margin:0;font:700 clamp(26px,2.8vw,39px)/1.12 var(--display);letter-spacing:-.04em;text-transform:none;outline:none}
 .sp-meta,.sp-heading,.sp-axis,.sp-actions{display:flex;align-items:center;gap:12px}
 .sp-meta,.sp-axis{justify-content:space-between}
 .sp-meta{margin-bottom:10px;color:var(--ink2);font-size:14px;font-variant-numeric:tabular-nums}
@@ -38,6 +40,9 @@ html[data-theme=light] #spectrumGame{--sp-miss:#b33b27;--sp-surface:#f4f8fc;--sp
 .sp-piece[data-result=right]>span:after,.sp-pin.answer:after,.sp-pin.right:after{content:'✓'}
 .sp-piece[data-result=miss]>span:after,.sp-pin.miss:after{content:'×';background:var(--sp-miss);color:var(--paper)}
 .sp-axis{margin:18px 0 8px;color:var(--ink2);font-size:14px;font-weight:600}
+.sp-axis span{color:var(--ink2);font-weight:400;line-height:1.35}
+.sp-axis span:last-child{text-align:right}
+.sp-axis b{display:block;color:var(--ink)}
 .sp-axis small{display:flex;flex:1;gap:10px;align-items:center;font-weight:400}
 .sp-axis small:before,.sp-axis small:after{content:"";flex:1;border-top:1px solid var(--line)}
 .sp-track{
@@ -87,7 +92,7 @@ html[data-theme=light] .sp-wave{filter:saturate(1.6) brightness(.77)}
  #spectrumGame{padding:13px 10px}
  .sp-meta{font-size:12px;gap:4px}
  .sp-meta b{font-size:10px;letter-spacing:.055em}
- #spectrumGame h2{font-size:clamp(19px,5.2vw,26px)}
+ #spectrumGame h3{font-size:clamp(19px,5.2vw,26px)}
  #spInstruction,#spectrumStatus,#spPrompt{font-size:14px;margin-top:7px}
  .sp-heading{gap:8px}
  .sp-heading .sp-tray{margin:0}
@@ -98,7 +103,7 @@ html[data-theme=light] .sp-wave{filter:saturate(1.6) brightness(.77)}
  .sp-piece{font-size:11px}
  .sp-tray:not(.sp-heading .sp-tray) .sp-piece b{display:none}
  #spPrompt{min-height:2.8em}
- .sp-axis{margin-top:10px;font-size:12px}
+ .sp-axis{margin-top:10px;font-size:12px;gap:5px}
  .sp-axis small{display:none}
  .sp-track,.sp-track.sp-results{--label:clamp(83px,24vw,112px);--rail:7px;--dot-space:6px;height:clamp(340px,48svh,460px)}
  .sp-track.sp-results{--dot-space:62px}

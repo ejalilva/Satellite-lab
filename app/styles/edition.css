@@ -233,8 +233,8 @@ body[data-step="7"]>footer{display:none}
 .recipe b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#ff9082;margin-right:6px;color:#051c2d;font:700 13px/1 var(--body)}
 .recipe span:nth-of-type(2) b{background:#8dedba}
 .recipe span:nth-of-type(3) b{background:#8abdff}
-#swipeMap,#waveSvg{touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
-#swipeRange,#swipeMap canvas,#swipeMap span,#waveSvg>*{pointer-events:none}
+#swipeMap{touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+#swipeRange,#swipeMap canvas,#swipeMap span{pointer-events:none}
 #swipeMap .cutLine,#coverShot{transition:none}
 #coverShot{will-change:clip-path}
 #swipeMap .cutLine{filter:none;box-shadow:1px 0 3px #0006}

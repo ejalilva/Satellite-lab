@@ -56,7 +56,6 @@
     for(const name of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(name,end)
   }
   draggable(swipe,slider,t=>Math.round(t*1000)/10)
-  draggable(id('waveSvg'),id('waveIn'),t=>Math.round((t*WAVE.W-WAVE.x0)*1000/(WAVE.x1-WAVE.x0)))
 
   async function show(name){
     const token=++version

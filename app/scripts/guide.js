@@ -10,12 +10,11 @@
  const steps=['Opening poll','Look','Lenses','Indices','Train AI','Sensors','Careers','Saved maps','Opportunities']
  const spectrum=window.labSpectrum
  const questions=spectrum?.questions||[]
- const waveOrder=questions.length?[...questions.map(q=>q.id),'recap','explorer']:[]
+ const waveOrder=questions.length?[...questions.map(q=>q.id),'recap']:[]
  const nextWave=t=>t.scene==='start'?waveOrder[waveOrder.indexOf(t.spectrum)+1]:undefined
  const waveTarget=spectrum=>({scene:'start',step:0,spectrum})
  function name(t){
    if(t.spectrum==='recap')return 'Spectrum recap'
-   if(t.spectrum==='explorer')return 'Explore wavelengths'
    const i=waveOrder.indexOf(t.spectrum)
    if(i>=0)return 'Spectrum '+(i+1)+' / '+questions.length+' · '+questions[i].name
    return t.scene==='start'||t.scene==='end'?steps[t.step]:topics[t.scene]+(optical.includes(t.scene)?' · '+steps[t.step]:'')
@@ -186,7 +185,7 @@
    const next=nextWave(t)
    id('guideWaveNext').hidden=!active||!next
    id('guideWaveNext').disabled=down
-   if(next)text('guideWaveNext',!t.spectrum?'Start spectrum game':next==='recap'?'Show recap':next==='explorer'?'Explore wavelengths':'Next question →')
+   if(next)text('guideWaveNext',!t.spectrum?'Open spectrum voting':next==='recap'?'Show recap':'Next question →')
    for(const k of ['guidePeople','guideFeedback','guidePacing','guideGather','guideEnd'])id(k).hidden=!active
    id('guideIntro').hidden=active
    const s=g.stats
@@ -317,7 +316,6 @@
      window.labRoom=g.room;window.labSeat=g.seat??null
      if(changed&&prev&&!remote){
        ++applyToken;syncing=false;followPending=false;farmReturn=null
-       if(spectrum?.current())spectrum.show()
        if(S.training){S.token++;S.training=GC.busy=false}
        dropModels()
        id('gcMaps').hidden=true

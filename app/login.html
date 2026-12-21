@@ -763,7 +763,8 @@ form.oninput=()=>{error.textContent=''};
       if(result.ok&&(await result.json()).ok){
         password.value='';location.reload();return;
       }
-      error.textContent=result.status===429?'Too many attempts. Try again in 10 minutes.':
+      const minutes=Math.max(1,Math.ceil((Number(result.headers.get('Retry-After'))||600)/60));
+      error.textContent=result.status===429?'Too many attempts. Try again in '+minutes+(minutes===1?' minute.':' minutes.'):
         result.status>=500?'The classroom is unavailable. Try again shortly.':
         guest?'This code is invalid or expired. Ask for a new one.':'Check your username and password.';
       password.focus();password.select();

@@ -1,4 +1,5 @@
 // Node 22.13+ adapter. The hosted Worker and this local server use the same request handler.
+import {isIP} from 'node:net'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
 import {Readable} from 'node:stream'
@@ -93,7 +94,11 @@ export function classServer({guestOnly=false,phone=null}={}){
      if(file==='login.html'&&guestOnly)return data.replace('</head>','<style>#back{display:none!important}</style></head>')
      return data
    }
-   const reply=await handle(request,{DB,CLASSROOM_AUTH,guestOnly},page,req.socket.remoteAddress)
+   // Only use the edge-provided client address on the hosted Render service.
+   const client=main&&process.env.RENDER==='true'&&process.env.CLASSROOM_HTTPS==='1'
+     ? req.headers['cf-connecting-ip'] : undefined
+   const address=isIP(client||'')?client:req.socket.remoteAddress
+   const reply=await handle(request,{DB,CLASSROOM_AUTH,guestOnly},page,address)
    const headers=Object.fromEntries(reply.headers)
    if(headers['set-cookie'])headers['set-cookie']=reply.headers.getSetCookie()
    res.writeHead(reply.status,headers)

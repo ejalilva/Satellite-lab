@@ -24,6 +24,11 @@
   dialog.setAttribute('aria-labelledby','passTitle')
   dialog.innerHTML=`
     <header><h2 id="passTitle">Invite people</h2><button class="btn sm" id="passClose">Close</button></header>
+    <details id="loginAlerts">
+      <summary>Sign-in alerts</summary>
+      <p>Last 50 blocks in 30 days. A network ID can represent several people on shared Wi-Fi. Each block lasts 10 minutes.</p>
+      <div aria-live="polite">Checking for sign-in alerts…</div>
+    </details>
     <p>Share the link and send the code privately.</p>
     <form>
       <label>Access
@@ -62,6 +67,43 @@
   const status=find('[role=status]'), issued=find('#issued'), code=find('code'), form=find('form')
   const expires=p=>new Date(p.expires).toLocaleString([], {month:'short', day:'numeric',hour:'numeric',minute:'2-digit'})
   const label=p=>(p.oneUse?'One sign-in':'Group')+' · '+p.id.slice(0,6)+' · Expires '+expires(p)
+  const alerts=find('#loginAlerts'), historyBox=alerts.querySelector('div')
+  const date=ms=>new Date(ms).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+  let seen=0, newest=0, checking=false
+  try{seen=Number(localStorage.getItem('lab.lastBlock'))||0}catch{}
+  function acknowledge(){
+    if(!dialog.open||!alerts.open||!newest)return
+    seen=newest
+    try{localStorage.setItem('lab.lastBlock',String(seen))}catch{}
+    open.textContent='Invite people'
+  }
+  alerts.ontoggle=acknowledge
+  async function refreshAlerts(){
+    if(document.hidden||checking)return
+    checking=true
+    try{
+      const response=await fetch('/api/login-alerts',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+      if(!response.ok)throw Error()
+      const {alerts:rows}=await response.json()
+      newest=rows[0]?.id||0
+      const unread=rows.filter(r=>r.id>seen).length
+      open.textContent=unread?'Invite people · '+unread+' alert'+(unread===1?'':'s'):'Invite people'
+      alerts.querySelector('summary').textContent='Sign-in alerts ('+rows.length+')'
+      historyBox.replaceChildren()
+      if(!rows.length)historyBox.textContent='No recent blocks.'
+      for(const row of rows){
+        const p=document.createElement('p')
+        p.textContent=date(row.at)+' · '+row.kind+' · '+row.failures+' failures · Network '+row.source+
+          (row.until>Date.now()?' · Blocked until '+date(row.until):' · Block expired')
+        historyBox.append(p)
+      }
+      acknowledge()
+    }catch{historyBox.textContent='Could not load sign-in alerts. Reopen to retry.'}
+    finally{checking=false}
+  }
+  refreshAlerts()
+  setInterval(refreshAlerts,20000)
+  document.addEventListener('visibilitychange',refreshAlerts)
   let generation=0, busy=false
   function forget(){
     code.textContent=''
@@ -165,6 +207,8 @@
   find('#passRefresh').onclick=()=>run()
   dialog.onclose=()=>{generation++;busy=false;forget();find('ul').replaceChildren()}
   open.onclick=()=>{
+    alerts.open=newest>seen
+    refreshAlerts()
     mission.value=''
     updateLink();dialog.showModal();run()
   }

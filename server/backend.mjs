@@ -162,15 +162,37 @@ export async function handle(request,env,asset,address='local'){
  const log=(actor,type,scene=null,step=null,detail={},id=null)=>sql(insert,id,now,actor,type,scene,step,JSON.stringify(detail),null)
  if(path==='/api/login'&&post){
    const {username,password}=await readJSON(request,1024)
-   const bucket=await digest(authMarker+':'+address+':'+Math.floor(now/600000))
-   const locked=await sql('SELECT failures FROM login_limits WHERE bucket=?',bucket).first()
-   if(locked?.failures>=25)return error(429)
+   const guest=username===undefined
+   const kind=guest?'Guest code':'Account password'
+   const source=await digest(authMarker+':network:'+address)
+   const bucket=await digest(source+':'+kind)
+   const limit=5, cooldown=600000
+   const blocked=until=>{
+     const res=error(429)
+     res.headers.set('Retry-After',String(Math.max(1,Math.ceil((until-Date.now())/1000))))
+     return res
+   }
+   const lockQuery='SELECT until_time FROM login_limits WHERE bucket=? AND failures>=? AND until_time>?'
+   const lock=()=>sql(lockQuery,bucket,limit,Date.now()).first()
+   const locked=await lock()
+   if(locked)return blocked(locked.until_time)
    const rejectLogin=async()=>{
-     await DB.batch([sql('INSERT INTO login_limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET failures=failures+1',bucket,now+600000),log('-','login_failed')])
-     return error(401)
+     const at=Date.now(), until=at+cooldown
+     const detail=JSON.stringify({kind,source:source.slice(0,10),failures:limit,until})
+     // One transaction counts concurrent failures and records only the transition to blocked.
+     await DB.batch([
+       sql(`INSERT INTO login_limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET
+         failures=CASE WHEN until_time<=? THEN 1 ELSE failures+1 END,
+         until_time=excluded.until_time WHERE until_time<=? OR failures<?`,bucket,until,at,at,limit),
+       sql(`INSERT INTO activity(created,actor,type,detail)
+         SELECT ?, '-', CASE WHEN failures=? THEN 'login_blocked' ELSE 'login_failed' END,
+         CASE WHEN failures=? THEN ? ELSE '{}' END FROM login_limits WHERE bucket=? AND changes()=1`,
+         at,limit,limit,detail,bucket)
+     ])
+     const current=await lock()
+     return current?blocked(current.until_time):error(401)
    }
    if(typeof password!=='string')return await rejectLogin()
-   const guest=username===undefined
    if(env.guestOnly&&!guest)return error(403)
    const role=guest?'student':typeof username==='string'?username.trim().toLowerCase():''
    if(!guest&&(!secureCompare(await digest(password),roles.includes(role)?auth[role]:auth.student)||!roles.includes(role)))return await rejectLogin()
@@ -190,8 +212,9 @@ export async function handle(request,env,asset,address='local'){
      const [issued]=await DB.batch([
        sql(`INSERT INTO pass_sessions(token,actor,pass_id,expires)
          SELECT ?,?,id,MIN(expires,?) FROM classroom_passes
-         WHERE id=? AND revoked=0 AND expires>? AND (one_use=0 OR uses=0)`,
-         session,actor,now+lifetime*1000,pass.id,now),
+         WHERE id=? AND revoked=0 AND expires>? AND (one_use=0 OR uses=0)
+         AND NOT EXISTS (${lockQuery})`,
+         session,actor,now+lifetime*1000,pass.id,now,bucket,limit,Date.now()),
        sql('UPDATE classroom_passes SET uses=uses+1 WHERE id=? AND '+granted,pass.id,session),
        sql('DELETE FROM access_sessions WHERE token=? AND '+granted,tokenHash,session),
        sql('DELETE FROM pass_sessions WHERE token=? AND '+granted,tokenHash,session),
@@ -201,9 +224,14 @@ export async function handle(request,env,asset,address='local'){
      ])
      if(!issued.meta.changes)return await rejectLogin()
    }else{
-     await DB.batch([...expiredCleanup(sql,now),sql('DELETE FROM access_sessions WHERE token=?',tokenHash),
-       sql('DELETE FROM pass_sessions WHERE token=?',tokenHash),
-       sql('INSERT INTO access_sessions VALUES(?,?,?,?)',session,actor,role+':'+authMarker,now+lifetime*1000),log(actor,'login')])
+     const [issued]=await DB.batch([
+       sql(`INSERT INTO access_sessions SELECT ?,?,?,? WHERE NOT EXISTS (${lockQuery})`,
+         session,actor,role+':'+authMarker,now+lifetime*1000,bucket,limit,Date.now()),
+       sql("INSERT INTO activity(created,actor,type,detail) SELECT ?,?,'login','{}' WHERE changes()=1",now,actor),
+       sql('DELETE FROM access_sessions WHERE token=? AND EXISTS (SELECT 1 FROM access_sessions WHERE token=?)',tokenHash,session),
+       sql('DELETE FROM pass_sessions WHERE token=? AND EXISTS (SELECT 1 FROM access_sessions WHERE token=?)',tokenHash,session),
+       ...expiredCleanup(sql,now)])
+     if(!issued.meta.changes)return blocked((await lock())?.until_time||Date.now())
    }
    const res=json({ok:true})
    res.headers.append('Set-Cookie',cookie('orbit',sid,age))
@@ -244,6 +272,11 @@ export async function handle(request,env,asset,address='local'){
    return data?response(data,200,mime):error(404)
  }
  if(get&&path==='/api/me')return json({role,id:actor,name:nameFor(actor)})
+ if(get&&path==='/api/login-alerts'){
+   if(role!=='owner')return error(403)
+   const rows=await sql("SELECT seq,created,detail FROM activity WHERE type='login_blocked' AND created>=? ORDER BY seq DESC LIMIT 50",now-month).all()
+   return json({alerts:rows.results.map(row=>({id:row.seq,at:row.created,...JSON.parse(row.detail)}))})
+ }
  if(path==='/api/passes'||path==='/api/passes/revoke'){
    if(role!=='owner')return error(403)
    if(get&&path==='/api/passes'){
